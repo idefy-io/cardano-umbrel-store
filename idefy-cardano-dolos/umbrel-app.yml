@@ -5,22 +5,21 @@ storage:
 category: crypto
 name: Cardano Node
 version: "1.6.6"
-tagline: Lightweight Cardano Preprod data node with a local Blockfrost-compatible API
+tagline: Cardano Preprod data node with local Blockfrost API
 description: >-
-  Runs TxPipe Dolos v1.6.6, a lightweight Cardano data node, on Cardano Preprod.
-  On first start it bootstraps from a Mithril snapshot and then follows the
-  chain from a public Preprod relay, keeping a rolling ~30-day history window.
+  Powered by TxPipe Dolos v1.6.6 on Cardano Preprod, packaged by IDEFY for
+  umbrelOS. It bootstraps quickly from a Mithril snapshot, maintains a rolling
+  ~30-day history, and uses automatic zero-restart multi-relay failover to stay
+  synced without manual intervention.
 
+  The live dashboard tracks sync state, chain tip, block progress, peer
+  latency, and relay connectivity on an interactive globe. For local tooling,
+  the node exposes a Blockfrost-compatible API (MiniBF), MiniKupo, UTxO RPC,
+  and a node-to-client socket—bound strictly to the internal Umbrel network.
 
-  A small status dashboard shows sync state, chain tip, and disk usage. Dolos
-  serves MiniBF (Blockfrost-compatible), MiniKupo, UTxO RPC and a
-  node-to-client socket on the internal Umbrel network only; nothing is
-  exposed to your LAN by default.
-
-
-  Dolos is a data node: it trusts its upstream relay and does not
-  independently validate consensus. It holds no signing keys and never
-  produces blocks.
+  Dolos is a lightweight data node, not a block producer. It trusts its
+  upstream Preprod relays rather than independently validating consensus, holds
+  no signing keys, and never produces blocks.
 releaseNotes: ""
 developer: IDEFY
 website: https://docs.txpipe.io/dolos
