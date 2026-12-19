@@ -28,10 +28,9 @@ services:
     # N2C socket stay on the internal umbrel_main_network in v0.1.
 
   dashboard:
-    # Tag-only until the publish-dashboard workflow on main pushes the
-    # multi-arch image. Pin immediately after that with:
-    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:<index digest>
-    image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0
+    # Multi-arch index from .github/workflows/publish-dashboard.yml
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819)
+    image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd1bb8ff8dbf213f66294dab3c748d649db14caf2cd1550
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
