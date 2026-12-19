@@ -1,4 +1,4 @@
-// IDEFY Cardano Data Node (Dolos) status dashboard + multi-relay failover proxy v0.3.
+// IDEFY Cardano Data Node (Dolos) status dashboard + multi-relay failover proxy v0.3.1.
 // Zero-dependency Go HTTP server: static status UI, embedded brand assets and
 // fonts, /api/status JSON, /healthz.
 package main
@@ -29,7 +29,7 @@ import (
 var webFS embed.FS
 
 const (
-	dashboardVersion = "0.3.0"
+	dashboardVersion = "0.3.1"
 	historyCapacity  = 60
 	historyInterval  = 10 * time.Second
 	bootstrapMarker  = ".idefy-bootstrap-complete"
@@ -153,41 +153,61 @@ type endpoint struct {
 
 // configured is read from the read-only dolos.toml in the data dir.
 type configured struct {
-	Available          bool   `json:"available"`
-	Source             string `json:"source"`
-	File               string `json:"file"`
-	UpstreamPeer       string `json:"upstream_peer_address,omitempty"`
-	MithrilAggregator  string `json:"mithril_aggregator,omitempty"`
-	MiniBFListen       string `json:"minibf_listen_address,omitempty"`
-	MiniKupoListen     string `json:"minikupo_listen_address,omitempty"`
-	GRPCListen         string `json:"grpc_listen_address,omitempty"`
-	OuroborosListen    string `json:"ouroboros_listen_path,omitempty"`
-	MaxHistorySeconds  *int64 `json:"max_history_seconds,omitempty"`
-	Error              string `json:"error,omitempty"`
+	Available         bool   `json:"available"`
+	Source            string `json:"source"`
+	File              string `json:"file"`
+	UpstreamPeer      string `json:"upstream_peer_address,omitempty"`
+	MithrilAggregator string `json:"mithril_aggregator,omitempty"`
+	MiniBFListen      string `json:"minibf_listen_address,omitempty"`
+	MiniKupoListen    string `json:"minikupo_listen_address,omitempty"`
+	GRPCListen        string `json:"grpc_listen_address,omitempty"`
+	OuroborosListen   string `json:"ouroboros_listen_path,omitempty"`
+	MaxHistorySeconds *int64 `json:"max_history_seconds,omitempty"`
+	Error             string `json:"error,omitempty"`
 }
 
 type bootstrapInfo struct {
-	Complete         bool    `json:"complete"`
-	InProgress       bool    `json:"in_progress"`
-	SnapshotPresent  bool    `json:"snapshot_present"`
-	SnapshotBytes    *uint64 `json:"snapshot_bytes,omitempty"`
-	SnapshotHuman    string  `json:"snapshot_human,omitempty"`
-	SnapshotFiles    *int    `json:"snapshot_files,omitempty"`
-	ElapsedSeconds   *int64  `json:"elapsed_seconds,omitempty"`
-	Stage            string  `json:"stage"`
-	StageDetail      string  `json:"stage_detail"`
-	PercentComplete  *float64 `json:"percent_complete"` // always null: Dolos exposes no snapshot total to measure against
-	MeasurementNote  string  `json:"measurement_note"`
+	Complete        bool     `json:"complete"`
+	InProgress      bool     `json:"in_progress"`
+	SnapshotPresent bool     `json:"snapshot_present"`
+	SnapshotBytes   *uint64  `json:"snapshot_bytes,omitempty"`
+	SnapshotHuman   string   `json:"snapshot_human,omitempty"`
+	SnapshotFiles   *int     `json:"snapshot_files,omitempty"`
+	ElapsedSeconds  *int64   `json:"elapsed_seconds,omitempty"`
+	Stage           string   `json:"stage"`
+	StageDetail     string   `json:"stage_detail"`
+	PercentComplete *float64 `json:"percent_complete"` // v0.3.1: parsed Mithril progress when available, else null
+	MeasurementNote string   `json:"measurement_note"`
+
+	// v0.3.1 structured bootstrap progress (parsed from the Mithril log captured
+	// by the entrypoint, falling back to the snapshot/ directory size).
+	Percent         *float64 `json:"percent"`
+	DownloadedBytes *uint64  `json:"downloaded_bytes,omitempty"`
+	DownloadedHuman string   `json:"downloaded_human,omitempty"`
+	TotalBytes      *uint64  `json:"total_bytes,omitempty"`
+	TotalHuman      string   `json:"total_human,omitempty"`
+	FilesDone       *int64   `json:"files_done,omitempty"`
+	FilesTotal      *int64   `json:"files_total,omitempty"`
+	Phase           string   `json:"phase,omitempty"`
+	PhaseKey        string   `json:"phase_key,omitempty"`
+	ElapsedHuman    string   `json:"elapsed_human,omitempty"`
+	RateHuman       string   `json:"rate_human,omitempty"`
+	ETAHuman        string   `json:"eta_human,omitempty"`
+	ETASeconds      *int64   `json:"eta_seconds,omitempty"`
+	ProgressSource  string   `json:"progress_source,omitempty"`
+	LogAvailable    bool     `json:"log_available"`
+	Indeterminate   bool     `json:"indeterminate"`
+	RawLogs         []string `json:"raw_logs"`
 }
 
 type connection struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Kind     string `json:"kind"`   // upstream | bootstrap | local_api
-	Target   string `json:"target"`
-	Status   string `json:"status"` // reachable | not_reachable | configured | present | not_observed | not_configured | unknown
-	Source   string `json:"source"` // probed | configured | inferred from tip age | observed on disk
-	Detail   string `json:"detail,omitempty"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Kind   string `json:"kind"` // upstream | bootstrap | local_api
+	Target string `json:"target"`
+	Status string `json:"status"` // reachable | not_reachable | configured | present | not_observed | not_configured | unknown
+	Source string `json:"source"` // probed | configured | inferred from tip age | observed on disk
+	Detail string `json:"detail,omitempty"`
 }
 
 type connectionsInfo struct {
@@ -256,9 +276,9 @@ type server struct {
 	client *http.Client
 	proxy  *relayProxy
 
-	blocksMu       sync.Mutex
-	blocksTipHash  string
-	blocksCached   []minibfBlock
+	blocksMu      sync.Mutex
+	blocksTipHash string
+	blocksCached  []minibfBlock
 
 	mu       sync.Mutex
 	diskAt   time.Time
@@ -499,6 +519,7 @@ func (s *server) bootstrap(now time.Time, marker, minibfReachable bool, hasTip b
 	if marker {
 		b.Stage = "complete"
 		b.StageDetail = "Bootstrap completion marker present."
+		b.RawLogs = []string{}
 		return b // bytes/elapsed omitted (0) once complete
 	}
 	b.InProgress = true
@@ -527,7 +548,99 @@ func (s *server) bootstrap(now time.Time, marker, minibfReachable bool, hasTip b
 		b.Stage = "starting"
 		b.StageDetail = "Bootstrap not finished; no snapshot files observed yet."
 	}
+	s.attachBootstrapProgress(&b, bytes, el)
 	return b
+}
+
+// attachBootstrapProgress fills the v0.3.1 structured progress fields.
+func (s *server) attachBootstrapProgress(b *bootstrapInfo, snapBytes uint64, elapsed int64) {
+	b.RawLogs = []string{}
+	var p bootstrapProgress
+	if raw, ok := readTail(filepath.Join(s.cfg.dataDir, bootstrapLogName), bootstrapTailMax); ok && len(raw) > 0 {
+		p = parseBootstrapLog(raw)
+	} else {
+		p = bootstrapProgress{Source: "snapshot_dir", RawLogs: []string{}}
+	}
+
+	// Phase: prefer the log; otherwise infer from disk/API state.
+	if p.PhaseKey == "" || p.PhaseKey == "starting" {
+		switch b.Stage {
+		case "finishing":
+			p.PhaseKey, p.Phase = "starting_node", "Starting node"
+		case "snapshot":
+			if p.PhaseKey == "" || !p.LogAvailable {
+				p.PhaseKey, p.Phase = "downloading", "Downloading snapshot"
+			}
+		default:
+			if p.Phase == "" {
+				p.PhaseKey, p.Phase = "starting", "Preparing bootstrap"
+			}
+		}
+	}
+	if b.Stage == "finishing" && p.PhaseKey != "starting_node" {
+		p.PhaseKey, p.Phase = "starting_node", "Starting node"
+	}
+
+	// Downloaded bytes: prefer byte stats from the log; otherwise snapshot dir size.
+	if p.DownloadedBytes == nil && snapBytes > 0 {
+		v := snapBytes
+		p.DownloadedBytes = &v
+		p.DownloadedHuman = humanBytes(v)
+		if p.Source != "mithril_log" {
+			p.Source = "snapshot_dir"
+		}
+	}
+
+	// Elapsed: prefer the indicatif elapsed clock from the log (survives dashboard restarts).
+	el := elapsed
+	if p.ElapsedSeconds != nil && *p.ElapsedSeconds > 0 {
+		el = *p.ElapsedSeconds
+	}
+	b.ElapsedSeconds = &el
+
+	// Rate + ETA derived from progress over elapsed time.
+	if el > 5 {
+		if p.DownloadedBytes != nil && *p.DownloadedBytes > 0 && p.PhaseKey == "downloading" {
+			rate := float64(*p.DownloadedBytes) / float64(el)
+			if rate > 0 {
+				p.RateHuman = humanBytes(uint64(rate)) + "/s"
+				if p.TotalBytes != nil && *p.TotalBytes > *p.DownloadedBytes {
+					eta := int64(float64(*p.TotalBytes-*p.DownloadedBytes) / rate)
+					p.ETASeconds = &eta
+					p.ETAHuman = fmtDurationHuman(eta)
+				}
+			}
+		}
+		if p.Percent != nil && *p.Percent > 0.5 && *p.Percent < 100 && p.ETAHuman == "" {
+			eta := int64(float64(el) * (100 - *p.Percent) / *p.Percent)
+			p.ETASeconds = &eta
+			p.ETAHuman = fmtDurationHuman(eta)
+		}
+	}
+
+	b.Percent = p.Percent
+	b.PercentComplete = p.Percent
+	b.DownloadedBytes = p.DownloadedBytes
+	b.DownloadedHuman = p.DownloadedHuman
+	b.TotalBytes = p.TotalBytes
+	b.TotalHuman = p.TotalHuman
+	b.FilesDone = p.FilesDone
+	b.FilesTotal = p.FilesTotal
+	b.Phase = p.Phase
+	b.PhaseKey = p.PhaseKey
+	b.ElapsedHuman = fmtDurationHuman(el)
+	b.RateHuman = p.RateHuman
+	b.ETAHuman = p.ETAHuman
+	b.ETASeconds = p.ETASeconds
+	b.ProgressSource = p.Source
+	b.LogAvailable = p.LogAvailable
+	b.Indeterminate = p.Percent == nil
+	b.RawLogs = p.RawLogs
+	if p.LogAvailable {
+		b.MeasurementNote = "Progress parsed from the Mithril bootstrap log captured by the entrypoint; raw lines are kept only for the collapsed log drawer."
+	} else {
+		b.MeasurementNote = "No Mithril bootstrap log captured yet; bytes are the size of the snapshot/ directory and no percentage is shown."
+	}
 }
 
 // ---- connections (truthful: each item says where its status comes from) ----

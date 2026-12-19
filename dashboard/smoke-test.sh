@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local smoke tests for the dashboard (v0.3) against mocked Dolos MiniBF & TCP relays.
+# Local smoke tests for the dashboard (v0.3.1) against mocked Dolos MiniBF & TCP relays.
 # Usage: ./smoke-test.sh [path-to-dashboard-binary]
 set -uo pipefail
 BIN="${1:-/tmp/dash}"
@@ -99,7 +99,7 @@ check "font content-type woff2" "font/woff2" "$(curl -s -o /dev/null -w '%{conte
 check "brand mark served" 200 "$(code http://127.0.0.1:39101/assets/brand/idefy-mark-vermilion.svg)"
 check "asset traversal blocked (307 redirect to cleaned path, no file leak)" 307 "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:39101/assets/../main.go)"
 check "no external CDN refs in HTML" 0 "$(curl -s http://127.0.0.1:39101/ | grep -cE '(src|href)=\"https?://' || true)"
-contains "GET / has auto-refresh" "$(curl -s http://127.0.0.1:39101/)" "setInterval(refresh, 10000)"
+contains "GET / has auto-refresh" "$(curl -s http://127.0.0.1:39101/)" "scheduleNext(st)"
 check "GET /api/status 200" 200 "$(code http://127.0.0.1:39101/api/status)"
 S=$(curl -s http://127.0.0.1:39101/api/status)
 check "state synced" synced "$(echo "$S" | jq_ 'd["state"]')"
@@ -140,7 +140,7 @@ check "state unreachable" unreachable "$(curl -s http://127.0.0.1:39105/api/stat
 
 echo "== v0.2: dolos.toml parsing (read-only config in data dir)"
 S=$(curl -s http://127.0.0.1:39101/api/status)
-check "dashboard_version 0.3.0" 0.3.0 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
+check "dashboard_version 0.3.1" 0.3.1 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
 check "configured available" True "$(echo "$S" | jq_ 'd["configured"]["available"]')"
 check "upstream peer_address parsed" "preprod-node.world.dev.cardano.org:30000" "$(echo "$S" | jq_ 'd["configured"]["upstream_peer_address"]')"
 check "mithril aggregator parsed" "https://aggregator.release-preprod.api.mithril.network/aggregator" "$(echo "$S" | jq_ 'd["configured"]["mithril_aggregator"]')"
@@ -359,6 +359,121 @@ APP_DATA_DIR="$UPG_DIR" bash "$HERE/../idefy-cardano-dolos/hooks/pre-start"
 check "pre-start creates data/dashboard" True "$([[ -d "$UPG_DIR/data/dashboard" ]] && echo True || echo False)"
 contains "pre-start upgrades seed dolos.toml to dashboard:30010" "$(cat "$UPG_DIR/config/dolos.toml")" 'peer_address = "dashboard:30010"'
 contains "pre-start upgrades existing data dolos.toml to dashboard:30010" "$(cat "$UPG_DIR/data/dolos/dolos.toml")" 'peer_address = "dashboard:30010"'
+
+
+echo "== v0.3.1: Mithril bootstrap log parsing (structured progress, sticky stats, noise filtering)"
+mkdir -p "$WORK/bootlog/snapshot/immutable"
+head -c 5242880 /dev/zero > "$WORK/bootlog/snapshot/immutable/00001.chunk"
+python3 - "$WORK/bootlog/.idefy-bootstrap.log" <<'PY'
+import sys
+esc = "\x1b"
+spin = "\u2819"
+lines = [
+  "Script started on 2026-12-19 12:40:10-07:00 [COMMAND=\"dolos bootstrap mithril\"]",
+  spin + " [00:00:00] ---------------------------------------- 0/0 files downloading immutable files",
+  spin + " [00:00:03] validating cert: f50bc09b5512903fbf96b8f15c4ba009ea0a381bc5cd746a9066831d5a5c290e",
+  spin + " [00:00:26] certificate chain validated",
+  esc + "[2K" + spin + " [00:01:02] ##>------------------------------------- 400/6573 files downloading immutable files" + esc + "[1A",
+  "-- Decode relay command",
+  esc + "[2K" + spin + " [00:01:42] ########>------------------------------- 4866/6573 files downloading immutable files",
+  "-- Decode relay command",
+  spin + " [00:01:43] validating cert: 44c9e8225a3ff0bccb379e96aa8b54effa7d8199ede1c6350bd4c24dd9a89a86",
+]
+open(sys.argv[1], "wb").write(("\r".join(lines) + "\r").encode())
+PY
+start_dash 39111 http://127.0.0.1:39999 "$WORK/bootlog"
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "v0.3.1 dashboard_version" 0.3.1 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
+check "bootlog state bootstrapping" bootstrapping "$(echo "$S" | jq_ 'd["state"]')"
+check "bootlog progress source mithril_log" mithril_log "$(echo "$S" | jq_ 'd["bootstrap"]["progress_source"]')"
+check "bootlog files_done sticky 4866 (noise line did not overwrite)" 4866 "$(echo "$S" | jq_ 'd["bootstrap"]["files_done"]')"
+check "bootlog files_total 6573" 6573 "$(echo "$S" | jq_ 'd["bootstrap"]["files_total"]')"
+check "bootlog percent ~74.0" True "$(echo "$S" | jq_ '73.9 < d["bootstrap"]["percent"] < 74.1')"
+check "bootlog percent_complete mirrors percent" True "$(echo "$S" | jq_ 'd["bootstrap"]["percent_complete"] == d["bootstrap"]["percent"]')"
+check "bootlog phase downloading (late cert redraw does not regress phase)" "Downloading snapshot" "$(echo "$S" | jq_ 'd["bootstrap"]["phase"]')"
+check "bootlog elapsed from indicatif clock 1m 43s" "1m 43s" "$(echo "$S" | jq_ 'd["bootstrap"]["elapsed_human"]')"
+check "bootlog eta derived" True "$(echo "$S" | jq_ 'd["bootstrap"].get("eta_human") is not None')"
+check "bootlog raw_logs capped <= 40" True "$(echo "$S" | jq_ 'len(d["bootstrap"]["raw_logs"]) <= 40')"
+check "bootlog raw_logs free of ANSI escapes" 0 "$(echo "$S" | jq_ 'd["bootstrap"]["raw_logs"]' | grep -c $'\x1b' || true)"
+check "bootlog raw_logs drop Script header" 0 "$(echo "$S" | jq_ '"\n".join(d["bootstrap"]["raw_logs"])' | grep -c 'Script started' || true)"
+contains "bootlog raw_logs keep noise only in drawer list" "$(echo "$S" | jq_ '"\n".join(d["bootstrap"]["raw_logs"])')" "Decode relay command"
+check "bootlog indeterminate false" False "$(echo "$S" | jq_ 'd["bootstrap"]["indeterminate"]')"
+
+echo "== v0.3.1: byte-style Mithril progress line (percent + GiB pair)"
+printf '8.3%% 4.51 GiB / 54.33 GiB downloaded\r-- Decode relay command\r\n' > "$WORK/bootlog/.idefy-bootstrap.log"
+sleep 0.2
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "byte-style percent 8.3" 8.3 "$(echo "$S" | jq_ 'd["bootstrap"]["percent"]')"
+check "byte-style downloaded 4.51 GiB" "4.51 GiB" "$(echo "$S" | jq_ 'd["bootstrap"]["downloaded_human"]')"
+check "byte-style total 54.33 GiB" "54.33 GiB" "$(echo "$S" | jq_ 'd["bootstrap"]["total_human"]')"
+printf -- '-- Decode relay command\r\n' >> "$WORK/bootlog/.idefy-bootstrap.log"
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "trailing noise keeps last stats (downloaded 4.51 GiB)" "4.51 GiB" "$(echo "$S" | jq_ 'd["bootstrap"]["downloaded_human"]')"
+
+echo "== v0.3.1: ledger rebuild phase from import progress"
+printf '\r%s [00:12:10] #####>-----  4000000/8000000   900 slots/s (eta: 1h 14m) importing immutable db\r' $'\xe2\xa0\x8b' > "$WORK/bootlog/.idefy-bootstrap.log"
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "rebuild phase label" "Rebuilding ledger" "$(echo "$S" | jq_ 'd["bootstrap"]["phase"]')"
+check "rebuild percent 50" 50 "$(echo "$S" | jq_ 'int(d["bootstrap"]["percent"])')"
+check "rebuild eta from log" "1h 14m" "$(echo "$S" | jq_ 'd["bootstrap"]["eta_human"]')"
+
+echo "== v0.3.1: no bootstrap log -> snapshot dir fallback, indeterminate"
+S=$(curl -s http://127.0.0.1:39104/api/status)
+check "fallback progress source snapshot_dir" snapshot_dir "$(echo "$S" | jq_ 'd["bootstrap"]["progress_source"]')"
+check "fallback percent null" None "$(echo "$S" | jq_ 'd["bootstrap"]["percent"]')"
+check "fallback indeterminate" True "$(echo "$S" | jq_ 'd["bootstrap"]["indeterminate"]')"
+check "fallback downloaded = snapshot bytes" 4194312 "$(echo "$S" | jq_ 'd["bootstrap"]["downloaded_bytes"]')"
+check "fallback phase label" "Downloading snapshot" "$(echo "$S" | jq_ 'd["bootstrap"]["phase"]')"
+check "fallback raw_logs empty list" 0 "$(echo "$S" | jq_ 'len(d["bootstrap"]["raw_logs"])')"
+
+echo "== v0.3.1: UI markup"
+H=$(curl -s http://127.0.0.1:39101/)
+contains "UI has fixed bootstrap progress panel" "$H" 'id="boot-panel"'
+contains "UI log drawer fixed height 140px" "$H" "height:140px;"
+contains "UI has Show bootstrap log toggle" "$H" "Show bootstrap log"
+contains "UI header Cardano Node" "$H" '<div class="brand-title">Cardano Node</div>'
+contains "UI subtitle IDEFY v1.6.6" "$H" "IDEFY v1.6.6"
+contains "Insights attribution Dashboard v0.3.1" "$H" "Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.1"
+contains "Insights KPI grid" "$H" 'id="kpi-grid"'
+contains "Insights relay RTT bars" "$H" 'id="rtt-bars"'
+contains "Insights block cadence chart" "$H" 'id="cadence-chart"'
+check "completed bootstrap omits raw_logs content" 0 "$(curl -s http://127.0.0.1:39101/api/status | jq_ 'len(d["bootstrap"]["raw_logs"])')"
+
+echo "== v0.3.1: entrypoint captures Mithril output under pseudo-TTY"
+EP="$WORK/ep"
+mkdir -p "$EP/seed" "$EP/data" "$EP/bin"
+UPG2="$WORK/ep-app"
+mkdir -p "$UPG2/data/dolos"
+cp "$HERE/dolos.toml.fixture" "$UPG2/dolos.toml"
+for g in byron.json shelley.json alonzo.json conway.json; do echo '{}' > "$UPG2/$g"; done
+APP_DATA_DIR="$UPG2" bash "$HERE/../idefy-cardano-dolos/hooks/pre-start"
+contains "generated entrypoint defines run_bootstrap" "$(cat "$UPG2/config/dolos-entrypoint.sh")" "run_bootstrap()"
+contains "generated entrypoint records .idefy-bootstrap.log" "$(cat "$UPG2/config/dolos-entrypoint.sh")" ".idefy-bootstrap.log"
+check "generated entrypoint syntax ok" 0 "$(bash -n "$UPG2/config/dolos-entrypoint.sh"; echo $?)"
+for f in dolos.toml byron.json shelley.json alonzo.json conway.json; do echo '{}' > "$EP/seed/$f"; done
+cat > "$EP/bin/dolos" <<'EOF'
+#!/bin/bash
+if [[ "$1" == "bootstrap" ]]; then
+  if [[ -t 2 ]]; then echo "stderr-is-tty" >&2; else echo "stderr-not-tty" >&2; fi
+  printf '  [00:00:05] ##>---- 123/6573 files downloading immutable files\r'
+  exit "$FAKE_RC_VALUE"
+fi
+echo "daemon started"
+exit 0
+EOF
+chmod +x "$EP/bin/dolos"
+export FAKE_RC_VALUE=0
+PATH="$EP/bin:$PATH" SEED_DIR="$EP/seed" DATA_DIR="$EP/data" bash "$UPG2/config/dolos-entrypoint.sh" > "$EP/out.txt" 2>&1
+check "entrypoint exit 0" True "$([[ -f "$EP/data/.idefy-bootstrap-complete" ]] && echo True || echo False)"
+contains "bootstrap ran under a pseudo-TTY" "$(cat "$EP/data/.idefy-bootstrap.log")" "stderr-is-tty"
+contains "bootstrap progress captured in log" "$(cat "$EP/data/.idefy-bootstrap.log")" "123/6573 files"
+contains "bootstrap output still on container stdout" "$(cat "$EP/out.txt")" "123/6573 files"
+contains "daemon still started after bootstrap" "$(cat "$EP/out.txt")" "daemon started"
+rm -f "$EP/data/.idefy-bootstrap-complete"
+export FAKE_RC_VALUE=3
+PATH="$EP/bin:$PATH" SEED_DIR="$EP/seed" DATA_DIR="$EP/data" bash "$UPG2/config/dolos-entrypoint.sh" > "$EP/out2.txt" 2>&1
+check "bootstrap failure propagates exit code 3" 3 "$?"
+export FAKE_RC_VALUE=0
 
 echo "== unknown path"
 check "unknown path 404" 404 "$(code http://127.0.0.1:39101/nope)"

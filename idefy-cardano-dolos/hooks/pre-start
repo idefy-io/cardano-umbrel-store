@@ -59,6 +59,26 @@ MARKER=".idefy-bootstrap-complete"
 
 log() { echo "[idefy-entrypoint] $*"; }
 
+# v0.3.1: capture Mithril bootstrap output for the dashboard progress bar.
+# Dolos draws progress with indicatif, which prints nothing when stderr is not a
+# terminal (the normal Docker case). Running it under a pseudo-TTY (util-linux
+# "script", included in the dolos image) makes indicatif draw, and the typescript
+# is written to /data/.idefy-bootstrap.log, which the dashboard reads read-only.
+# Output still reaches container stdout, so container logs are unchanged.
+# Falls back to plain execution if no pseudo-TTY can be allocated.
+BOOT_LOG="${DATA_DIR}/.idefy-bootstrap.log"
+run_bootstrap() {
+  : > "${BOOT_LOG}" 2>/dev/null || true
+  local rc=0
+  if [[ -w "${BOOT_LOG}" ]] && command -v script >/dev/null 2>&1 &&
+     script -qefc true /dev/null >/dev/null 2>&1; then
+    script -qefc "dolos bootstrap mithril $*" "${BOOT_LOG}" || rc=$?
+  else
+    dolos bootstrap mithril "$@" || rc=$?
+  fi
+  return "${rc}"
+}
+
 mkdir -p "${DATA_DIR}"
 cd "${DATA_DIR}"
 
@@ -81,15 +101,15 @@ log "seeded dolos.toml and genesis files into ${DATA_DIR}"
 #    resumes from immutable files already in ./snapshot.
 if [[ ! -f "${MARKER}" ]] && [[ -d data ]] && [[ -n "$(ls -A data 2>/dev/null)" ]]; then
   log "previous bootstrap did not finish; clearing partial stores and re-bootstrapping"
-  dolos bootstrap mithril --force
+  run_bootstrap --force
   touch "${MARKER}"
 elif [[ ! -f "${MARKER}" ]]; then
   # 3. Fresh install (or first start after upgrade from a completed store).
-  dolos bootstrap mithril --skip-if-data
+  run_bootstrap --skip-if-data
   touch "${MARKER}"
 else
   # 4. Normal restart: data exists, bootstrap is skipped.
-  dolos bootstrap mithril --skip-if-data
+  run_bootstrap --skip-if-data
 fi
 
 log "bootstrap step done; starting dolos daemon"
