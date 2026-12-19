@@ -5,7 +5,7 @@
 # *.template + hooks/ on every app update. Plain files such as config/ are only
 # copied at install. So this hook, on every start:
 #   1. creates data/db, data/ipc, data/config and data/dashboard;
-#   2. copies the freshly rendered topology.<network>.json and the LSM overlay
+#   2. copies the freshly rendered topology.<network>.json and the config overlay
 #      into config/;
 #   3. writes relay-entrypoint.sh into config/ from the copy embedded below.
 # The entrypoint is embedded here rather than shipped as a *.template because
@@ -115,9 +115,9 @@ copy_atomic_rw() {
 
 render_config() {
   resolve_p2p_settings
-  # Merge the LSM / metrics / P2P overlay into the image's enveloped network
-  # config. Genesis file references stay relative, so copy genesis/checkpoints
-  # files next to the rendered config.
+  # Merge the V2InMemory / metrics / P2P overlay into the image's enveloped
+  # network config. Genesis file references stay relative, so copy genesis/
+  # checkpoints files next to the rendered config.
   jq -S \
     --argjson overlay "$(cat "${SEED_DIR}/config.lsm.overlay.json")" \
     --arg mode "${DIFFUSION_MODE}" \
@@ -274,7 +274,7 @@ COLLECTOR_PID=$!
 while [[ "${STOP_REQUESTED}" -eq 0 ]]; do
   rm -f "${RELOAD_MARKER}"
   render_config
-  log "network=${NETWORK} diffusion=${DIFFUSION_MODE} peerSharing=${PEER_SHARING} backend=LSM"
+  log "network=${NETWORK} diffusion=${DIFFUSION_MODE} peerSharing=${PEER_SHARING} backend=V2InMemory"
   log "starting cardano-node 11.2.4"
 
   # NETWORK must be unset so the image entrypoint uses custom mode with our

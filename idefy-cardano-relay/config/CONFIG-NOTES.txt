@@ -5,16 +5,22 @@ Verified against the cardano-node 11.2.4 binary extracted from
 ghcr.io/intersectmbo/cardano-node:11.2.4 (linux/amd64) on 19 Dec 2026,
 using `cardano-node config resolve` and `cardano-node config schema`.
 
-1. Ledger backend (UTxO-HD OnDisk / LSM)
+1. Ledger backend (UTxO-HD InMemory / V2InMemory)
    The image configs (/opt/cardano/config/{preprod,mainnet}/config.json) ship
-   "LedgerDB": { "Backend": "V2InMemory" }.
-   cardano-node 11.2.4 accepts the LSM backend as an object:
+   "LedgerDB": { "Backend": "V2InMemory" } as a JSON string, matching the
+   cardano-config v2 schema (const "V2InMemory", default "V2InMemory") and the
+   Haskell codec (literalTextValueCodec V2InMemory "V2InMemory"). Backend is
+   optional; omitting it keeps the image default. The object form
+   { "V2InMemory": {} } is not in the schema.
+   cardano-node 11.2.4 also accepts the LSM backend as an object:
      "Backend": { "LSM": {} }
-   or the string "V2LSM" (migrated with a warning).
-   "V1LSM" is REJECTED:
+   or the string "V2LSM" (migrated to the LSM object). "V1LSM" is REJECTED:
      Error in $.LedgerDB.Backend: Expected "V2InMemory" but got "V1LSM"
-   The V1 LedgerDB was removed before 11.2.4. config.lsm.overlay.json therefore
-   uses { "LSM": {} }.
+   LSM calls Linux io_uring (setupURing). Docker's default seccomp profile on
+   Umbrel blocks that syscall, and Umbrel's app linter forbids privileged /
+   security_opt, so this overlay must NOT select LSM. config.lsm.overlay.json
+   therefore sets the canonical string "V2InMemory" explicitly so jq merge
+   replaces any leftover LSM object.
 
 2. Peer sharing
    In the 11.2.4 envelope schema, Configuration.Network.PeerSharing is a

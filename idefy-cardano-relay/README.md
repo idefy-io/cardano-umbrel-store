@@ -21,7 +21,7 @@ dashboard  ── scrapes ──►  node: Prometheus http://node:12798/metrics
                                   ▼
                      node: Haskell cardano-node 11.2.4
                      ghcr.io/intersectmbo/cardano-node:11.2.4 (pinned by digest)
-                     UTxO-HD OnDisk ledger backend (LSM)
+                     UTxO-HD InMemory ledger backend (V2InMemory)
                      P2P, outbound-only by default
 ```
 
@@ -70,7 +70,7 @@ These were checked with `cardano-node config resolve` and
 
 | Setting | Scaffold value | Note |
 | --- | --- | --- |
-| Ledger backend | `"Backend": { "LSM": {} }` | `"V1LSM"` is **rejected** by 11.2.4. `"V2LSM"` is accepted as a non-canonical alias. The image default is `"V2InMemory"`. |
+| Ledger backend | `"Backend": "V2InMemory"` | Canonical 11.2.4 / cardano-config v2 string (image default). LSM `{ "LSM": {} }` uses `io_uring`, which Umbrel's Docker seccomp profile blocks. `"V1LSM"` is **rejected**. |
 | Diffusion | `"DiffusionMode": "InitiatorOnly"` | Outbound-only. The default is `InitiatorAndResponder`. |
 | Peer sharing | `"PeerSharing": false` | A boolean in 11.2.4. The resolved default is `true`. The strings `PeerSharingEnabled` / `PeerSharingDisabled` are not used. |
 | Prometheus | `PrometheusSimple suffix 0.0.0.0 12798` | The image binds `127.0.0.1`, which the dashboard container cannot reach. Port 12798 stays on the internal network. |

@@ -2,9 +2,7 @@
   "Configuration": {
     "Storage": {
       "LedgerDB": {
-        "Backend": {
-          "LSM": {}
-        }
+        "Backend": "V2InMemory"
       }
     },
     "Network": {
