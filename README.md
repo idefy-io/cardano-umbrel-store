@@ -71,13 +71,13 @@ The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-d
 - **Triggers:** `push` to `main` when `dashboard/**` or the workflow file changes, and `workflow_dispatch`.
 - **Platforms:** `linux/amd64` and `linux/arm64`.
 - **Tags:**
-  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0` (dashboard v0.3; was `0.1.0` for the first release)
+  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1` (dashboard v0.3; was `0.1.0` for the first release)
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
 
-`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the verified `0.3.0` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50526507660):
+`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the verified `0.3.1` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50534163487):
 
 ```yaml
-image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:bb2464af920fb5441781ed766d24af7a3047956ab1ffa5f0d5e41fa6f08bb2a5
+image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1@sha256:3d79e1b8d53fda17d70b3f22e541066503717e6f1d4545a1ecc4656189afb087
 ```
 
 After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
@@ -92,8 +92,8 @@ In v0.3, the `dashboard` container also runs a zero-dependency Go raw TCP failov
 
 ### Dashboard v0.3 release flow
 
-1. Merge dashboard source changes to `main`. Because `dashboard/**` changed, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0` and `:latest` (multi-arch).
-2. `docker-compose.yml` pins the published `0.3.0` multi-arch index (`linux/amd64` + `linux/arm64`): `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:bb2464af920fb5441781ed766d24af7a3047956ab1ffa5f0d5e41fa6f08bb2a5`.
+1. Merge dashboard source changes to `main`. Because `dashboard/**` changed, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1` and `:latest` (multi-arch).
+2. `docker-compose.yml` pins the published `0.3.1` multi-arch index (`linux/amd64` + `linux/arm64`): `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1@sha256:3d79e1b8d53fda17d70b3f22e541066503717e6f1d4545a1ecc4656189afb087`.
 3. After a later dashboard rebuild, copy the new multi-arch index digest from the job summary (`steps.build.outputs.digest`) and open a follow-up PR that updates the pin, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
 
 Dashboard v0.2 reads `dolos.toml` and the `snapshot/` directory from the already mounted read-only data dir (`/dolos`); no compose volume or environment changes are needed.
