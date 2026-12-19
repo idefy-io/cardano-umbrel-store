@@ -20,6 +20,9 @@ for d in data/db data/ipc data/config data/dashboard; do
   mkdir -p "${APP_DIR}/${d}"
   chown 1000:1000 "${APP_DIR}/${d}" 2>/dev/null || true
 done
+# Nix-store copies land as mode 0444; make existing files owner-writable so
+# later restarts can overwrite them.
+chmod -R u+w "${APP_DIR}/data/config" 2>/dev/null || true
 mkdir -p "${SEED}"
 
 for f in topology.preprod.json topology.mainnet.json config.lsm.overlay.json; do
@@ -98,6 +101,18 @@ resolve_p2p_settings() {
   esac
 }
 
+# Image config files are Nix store copies (mode 0444). Copy via a writable
+# temp file so a later restart/reload can overwrite them in place.
+copy_atomic_rw() {
+  local src="$1"
+  local dst="$2"
+  local tmp="${dst}.tmp"
+  rm -f "${tmp}"
+  cp "${src}" "${tmp}"
+  chmod 0644 "${tmp}"
+  mv -f "${tmp}" "${dst}"
+}
+
 render_config() {
   resolve_p2p_settings
   # Merge the LSM / metrics / P2P overlay into the image's enveloped network
@@ -111,21 +126,22 @@ render_config() {
      | .Configuration.Network.DiffusionMode = $mode
      | .Configuration.Network.PeerSharing = $share' \
     "${BASE}/config.json" > "${CFG_DIR}/.config.json.tmp"
+  chmod 0644 "${CFG_DIR}/.config.json.tmp"
   mv -f "${CFG_DIR}/.config.json.tmp" "${CFG_DIR}/config.json"
 
   for f in byron-genesis.json shelley-genesis.json alonzo-genesis.json conway-genesis.json checkpoints.json; do
     if [[ -r "${BASE}/${f}" ]]; then
-      cp "${BASE}/${f}" "${CFG_DIR}/${f}"
+      copy_atomic_rw "${BASE}/${f}" "${CFG_DIR}/${f}"
     fi
   done
 
   if [[ -r "${SEED_DIR}/topology.${NETWORK}.json" ]]; then
-    cp "${SEED_DIR}/topology.${NETWORK}.json" "${CFG_DIR}/topology.json"
+    copy_atomic_rw "${SEED_DIR}/topology.${NETWORK}.json" "${CFG_DIR}/topology.json"
   else
     log "packaged topology for ${NETWORK} not found; using image topology"
-    cp "${BASE}/topology.json" "${CFG_DIR}/topology.json"
+    copy_atomic_rw "${BASE}/topology.json" "${CFG_DIR}/topology.json"
   fi
-  cp "${BASE}/peer-snapshot.json" "${CFG_DIR}/peer-snapshot.json"
+  copy_atomic_rw "${BASE}/peer-snapshot.json" "${CFG_DIR}/peer-snapshot.json"
 }
 
 # Pure bash + jq parser for `ss -tinH state established` (no awk required).
