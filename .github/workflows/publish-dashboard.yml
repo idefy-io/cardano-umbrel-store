@@ -45,13 +45,13 @@ jobs:
           provenance: false
           sbom: false
           tags: |
-            ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0
+            ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0
             ghcr.io/idefy-io/cardano-dolos-dashboard:latest
           labels: |
             org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
             org.opencontainers.image.title=IDEFY Cardano Dolos dashboard
             org.opencontainers.image.description=Status dashboard for the IDEFY Cardano Data Node (Dolos) Umbrel app
-            org.opencontainers.image.version=0.2.0
+            org.opencontainers.image.version=0.3.0
 
       - name: Write digest to job summary
         env:
@@ -71,6 +71,6 @@ jobs:
             echo "Pin in \`idefy-cardano-dolos/docker-compose.yml\`:"
             echo
             echo "\`\`\`yaml"
-            echo "image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0@${DIGEST}"
+            echo "image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@${DIGEST}"
             echo "\`\`\`"
           } >> "${GITHUB_STEP_SUMMARY}"

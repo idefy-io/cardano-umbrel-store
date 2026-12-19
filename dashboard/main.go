@@ -1,4 +1,4 @@
-// IDEFY Cardano Data Node (Dolos) status dashboard v0.2.
+// IDEFY Cardano Data Node (Dolos) status dashboard + multi-relay failover proxy v0.3.
 // Zero-dependency Go HTTP server: static status UI, embedded brand assets and
 // fonts, /api/status JSON, /healthz.
 package main
@@ -29,7 +29,7 @@ import (
 var webFS embed.FS
 
 const (
-	dashboardVersion = "0.2.0"
+	dashboardVersion = "0.3.0"
 	historyCapacity  = 60
 	historyInterval  = 10 * time.Second
 	bootstrapMarker  = ".idefy-bootstrap-complete"
@@ -50,6 +50,7 @@ type config struct {
 	network     string
 	syncedLag   time.Duration
 	httpTimeout time.Duration
+	proxy       proxyConfig
 }
 
 func envOr(k, d string) string {
@@ -64,14 +65,37 @@ func loadConfig() config {
 	if err != nil || b <= 0 {
 		b = 150
 	}
+	probeSec, err := strconv.Atoi(envOr("RELAY_PROBE_INTERVAL_SECONDS", "30"))
+	if err != nil || probeSec < 1 {
+		probeSec = 30
+	}
+	stallSec, err := strconv.ParseInt(envOr("STALL_THRESHOLD_SECONDS", "180"), 10, 64)
+	if err != nil || stallSec < 5 {
+		stallSec = 180
+	}
+	cooldownSec, err := strconv.Atoi(envOr("FAILOVER_COOLDOWN_SECONDS", "60"))
+	if err != nil || cooldownSec < 1 {
+		cooldownSec = 60
+	}
+	allowLoop := envOr("ALLOW_LOOPBACK_RELAYS", "0") == "1" || strings.EqualFold(envOr("ALLOW_LOOPBACK_RELAYS", "0"), "true")
+	netName := envOr("CARDANO_NETWORK", "Preprod")
 	return config{
 		port:        envOr("PORT", "8080"),
 		minibf:      strings.TrimRight(envOr("DOLOS_MINIBF_URL", "http://dolos:3000"), "/"),
 		dataDir:     envOr("DOLOS_DATA_DIR", "/dolos"),
 		budgetGB:    b,
-		network:     envOr("CARDANO_NETWORK", "Preprod"),
+		network:     netName,
 		syncedLag:   10 * time.Minute,
 		httpTimeout: 3 * time.Second,
+		proxy: proxyConfig{
+			listenAddr:     envOr("RELAY_PROXY_LISTEN", ":30010"),
+			configPath:     envOr("RELAYS_CONFIG_PATH", "/dashboard-data/relays.json"),
+			probeInterval:  time.Duration(probeSec) * time.Second,
+			stallThreshold: stallSec,
+			cooldown:       time.Duration(cooldownSec) * time.Second,
+			allowLoopback:  allowLoop,
+			network:        netName,
+		},
 	}
 }
 
@@ -83,6 +107,18 @@ type minibfBlock struct {
 	Slot   *int64 `json:"slot"`
 	Epoch  *int64 `json:"epoch"`
 	TxCnt  *int64 `json:"tx_count"`
+	Size   *int64 `json:"size"`
+}
+
+type recentBlock struct {
+	Height     *int64 `json:"height"`
+	Slot       *int64 `json:"slot"`
+	Epoch      *int64 `json:"epoch"`
+	Hash       string `json:"hash"`
+	Time       *int64 `json:"time_unix"`
+	AgeSeconds *int64 `json:"age_seconds"`
+	TxCount    *int64 `json:"tx_count"`
+	Size       *int64 `json:"size,omitempty"`
 }
 
 type tipInfo struct {
@@ -197,6 +233,8 @@ type status struct {
 	Bootstrap       bootstrapInfo   `json:"bootstrap"`
 	Connections     connectionsInfo `json:"connections"`
 	TipHistory      historyInfo     `json:"tip_history"`
+	RelayPool       RelayPoolStatus `json:"relay_pool"`
+	RecentBlocks    []recentBlock   `json:"recent_blocks"`
 }
 
 var endpoints = []endpoint{
@@ -216,6 +254,11 @@ var securityNotes = []string{
 type server struct {
 	cfg    config
 	client *http.Client
+	proxy  *relayProxy
+
+	blocksMu       sync.Mutex
+	blocksTipHash  string
+	blocksCached   []minibfBlock
 
 	mu       sync.Mutex
 	diskAt   time.Time
@@ -645,6 +688,7 @@ func (s *server) collect(ctx context.Context) status {
 		st.UpstreamErrors = append(st.UpstreamErrors, fmt.Sprintf("GET /health: HTTP %d", code))
 	}
 
+	var latestBlock *minibfBlock
 	if st.MinibfReachable {
 		code, body, err := s.get(ctx, "/blocks/latest")
 		switch {
@@ -655,6 +699,7 @@ func (s *server) collect(ctx context.Context) status {
 			if err := json.Unmarshal(body, &b); err != nil {
 				st.UpstreamErrors = append(st.UpstreamErrors, "GET /blocks/latest: invalid JSON")
 			} else {
+				latestBlock = &b
 				t := &tipInfo{Slot: b.Slot, Epoch: b.Epoch, Height: b.Height, Hash: b.Hash, Time: b.Time, TxCount: b.TxCnt}
 				if b.Time != nil {
 					t.TimeISO = time.Unix(*b.Time, 0).UTC().Format(time.RFC3339)
@@ -692,10 +737,76 @@ func (s *server) collect(ctx context.Context) status {
 		st.StateDetail = "Dolos API is not responding and no chain data was found."
 	}
 
+	if latestBlock != nil {
+		st.RecentBlocks = s.recentBlocks(ctx, *latestBlock, now)
+	}
+	if s.proxy != nil {
+		var tipAge *int64
+		if st.Tip != nil {
+			tipAge = st.Tip.AgeSeconds
+		}
+		s.proxy.CheckTipStall(st.MinibfReachable, tipAge)
+		st.RelayPool = s.proxy.Status()
+	}
 	st.Configured = s.readDolosConfig()
 	st.Bootstrap = s.bootstrap(now, st.BootstrapMarker, st.MinibfReachable, st.Tip != nil)
 	st.Connections = s.connections(&st, st.Configured)
 	return st
+}
+
+// recentBlocks returns up to 5 latest blocks (latest + 4 previous) from MiniBF,
+// cached by tip hash so we never hammer MiniBF between blocks.
+func (s *server) recentBlocks(ctx context.Context, latest minibfBlock, now time.Time) []recentBlock {
+	var raw []minibfBlock
+	s.blocksMu.Lock()
+	if latest.Hash != "" && latest.Hash == s.blocksTipHash && len(s.blocksCached) > 0 {
+		raw = append([]minibfBlock(nil), s.blocksCached...)
+	}
+	s.blocksMu.Unlock()
+
+	if len(raw) == 0 {
+		raw = []minibfBlock{latest}
+		if latest.Hash != "" {
+			code, body, err := s.get(ctx, "/blocks/"+latest.Hash+"/previous?count=4&order=desc")
+			if err == nil && code == http.StatusOK {
+				var prev []minibfBlock
+				if json.Unmarshal(body, &prev) == nil {
+					for _, pb := range prev {
+						if len(raw) >= 5 {
+							break
+						}
+						raw = append(raw, pb)
+					}
+				}
+			}
+		}
+		s.blocksMu.Lock()
+		s.blocksTipHash = latest.Hash
+		s.blocksCached = append([]minibfBlock(nil), raw...)
+		s.blocksMu.Unlock()
+	}
+
+	out := make([]recentBlock, 0, len(raw))
+	for _, b := range raw {
+		rb := recentBlock{
+			Height:  b.Height,
+			Slot:    b.Slot,
+			Epoch:   b.Epoch,
+			Hash:    b.Hash,
+			Time:    b.Time,
+			TxCount: b.TxCnt,
+			Size:    b.Size,
+		}
+		if b.Time != nil {
+			age := now.Unix() - *b.Time
+			if age < 0 {
+				age = 0
+			}
+			rb.AgeSeconds = &age
+		}
+		out = append(out, rb)
+	}
+	return out
 }
 
 func (s *server) routes() http.Handler {
@@ -730,6 +841,75 @@ func (s *server) routes() http.Handler {
 			_, _ = w.Write(b)
 		}
 	}
+	writeJSON := func(w http.ResponseWriter, code int, v any) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(code)
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(v)
+	}
+	writeErr := func(w http.ResponseWriter, code int, msg string) {
+		writeJSON(w, code, map[string]string{"error": msg})
+	}
+	mux.HandleFunc("GET /api/relays", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, s.proxy.Status())
+	})
+	mux.HandleFunc("POST /api/relays", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 8192)
+		var req struct {
+			Name    string `json:"name"`
+			Address string `json:"address"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeErr(w, http.StatusBadRequest, "invalid JSON payload")
+			return
+		}
+		st, err := s.proxy.AddRelay(req.Name, req.Address)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusCreated, st)
+	})
+	mux.HandleFunc("PUT /api/relays", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 8192)
+		var req struct {
+			Order []string `json:"order"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeErr(w, http.StatusBadRequest, "invalid JSON payload")
+			return
+		}
+		st, err := s.proxy.ReorderRelays(req.Order)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, st)
+	})
+	mux.HandleFunc("DELETE /api/relays/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimSpace(r.PathValue("id"))
+		st, err := s.proxy.DeleteRelay(id)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, st)
+	})
+	mux.HandleFunc("POST /api/relays/failover", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
+		var req struct {
+			TargetID string `json:"target_id"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		st, err := s.proxy.ManualFailover(strings.TrimSpace(req.TargetID))
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, st)
+	})
 	mux.HandleFunc("GET /{$}", serveFile("index.html", "no-store"))
 	mux.HandleFunc("GET /favicon.svg", serveFile("brand/idefy-favicon.svg", "public, max-age=86400"))
 	mux.HandleFunc("GET /favicon.ico", serveFile("brand/idefy-favicon.svg", "public, max-age=86400"))
@@ -755,7 +935,11 @@ func securityHeaders(next http.Handler) http.Handler {
 
 func main() {
 	cfg := loadConfig()
-	s := &server{cfg: cfg, client: &http.Client{Timeout: cfg.httpTimeout}}
+	proxy := newRelayProxy(cfg.proxy)
+	if err := proxy.Start(); err != nil {
+		log.Fatalf("relay-proxy failed to start: %v", err)
+	}
+	s := &server{cfg: cfg, client: &http.Client{Timeout: cfg.httpTimeout}, proxy: proxy}
 	go s.sampleLoop()
 	srv := &http.Server{
 		Addr:              ":" + cfg.port,

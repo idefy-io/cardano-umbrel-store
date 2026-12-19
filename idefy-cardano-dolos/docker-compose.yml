@@ -25,14 +25,13 @@ services:
       - ${APP_DATA_DIR}/data/dolos:/data
       - ${APP_DATA_DIR}/config:/seed:ro
     # No host ports: MiniBF :3000, MiniKupo :1442, UTxO RPC :50051 and the
-    # N2C socket stay on the internal umbrel_main_network in v0.1.
+    # N2C socket stay on the internal umbrel_main_network.
 
   dashboard:
-    # Dashboard v0.2 is staged in dashboard/ but not yet published. Keep this 0.1.0 pin
-    # until the 0.2.0 multi-arch image is built, then replace with:
-    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0@sha256:<0.2.0 index digest>
-    # Multi-arch index from .github/workflows/publish-dashboard.yml
-    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819)
+    # Dashboard v0.3 (multi-relay TCP failover proxy + Concept 4 UI) is staged in
+    # dashboard/ and will publish on merge to main. Keep the published pin here
+    # until the 0.3.0 multi-arch image builds, then replace in a follow-up PR with:
+    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:<0.3.0 index digest>
     image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd1bb8ff8dbf213f66294dab3c748d649db14caf2cd1550
     user: "1000:1000"
     restart: on-failure
@@ -44,5 +43,11 @@ services:
       DOLOS_DATA_DIR: /dolos
       DISK_BUDGET_GB: "150"
       CARDANO_NETWORK: Preprod
+      RELAY_PROXY_LISTEN: ":30010"
+      RELAYS_CONFIG_PATH: /dashboard-data/relays.json
+      STALL_THRESHOLD_SECONDS: "180"
     volumes:
+      # Dolos ledger data stays strictly read-only.
       - ${APP_DATA_DIR}/data/dolos:/dolos:ro
+      # Dedicated writable mount for dashboard relay pool config (relays.json).
+      - ${APP_DATA_DIR}/data/dashboard:/dashboard-data

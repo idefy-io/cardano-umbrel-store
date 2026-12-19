@@ -3,8 +3,11 @@
 #   - storage.path "./data" -> "data" (same directory, relative to /data workdir)
 #   - added [serve.minibf] :3000 and [serve.minikupo] :1442 (the example leaves them off;
 #     `dolos init` enables both by default). All APIs bind inside the container only.
+# v0.3: routes through the internal multi-relay TCP failover proxy in the
+# dashboard container (default pool: Cardano Foundation + Demeter TxPipe +
+# user-configured custom relays in /dashboard-data/relays.json).
 [upstream]
-peer_address = "preprod-node.world.dev.cardano.org:30000"
+peer_address = "dashboard:30010"
 
 [storage]
 version = "v3"

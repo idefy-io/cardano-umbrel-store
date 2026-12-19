@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0B0D">
-<title>IDEFY · Cardano Data Node (Dolos)</title>
+<title>Cardano Node — IDEFY</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   /* Self-hosted, subset brand fonts (SIL OFL 1.1, see assets/fonts/OFL.txt). No CDN. */
@@ -13,140 +13,698 @@
   @font-face { font-family:"Inter"; src:url("assets/fonts/inter.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
   @font-face { font-family:"Geist Mono"; src:url("assets/fonts/geist-mono.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
 
-  /* IDEFY brand tokens v1.0 (Concept 4 Original, "The Break"). Mirrors /idefy-brand/tokens.css. */
+  /* IDEFY brand tokens v1.0 (Concept 4 Original, "The Break") */
   :root {
-    --idefy-obsidian:#0B0B0D; --idefy-charcoal:#18181B; --idefy-vermilion:#FF4D2E; --idefy-alabaster:#F7F7F5;
-    --idefy-warm-gray:#A1A1AA; --idefy-border:#27272A; --idefy-vermilion-hover:#FF6A50; --idefy-vermilion-active:#E63F22; --idefy-surface-raised:#202024; --idefy-ink-on-accent:#0B0B0D;
-    --color-bg:var(--idefy-obsidian); --color-surface:var(--idefy-charcoal); --color-text:var(--idefy-alabaster);
-    --color-text-muted:var(--idefy-warm-gray); --color-border:var(--idefy-border); --color-border-strong:#3F3F46;
-    --color-accent:var(--idefy-vermilion); --color-accent-hover:var(--idefy-vermilion-hover); --color-accent-active:var(--idefy-vermilion-active); --color-on-accent:var(--idefy-ink-on-accent); --color-text-accent:var(--idefy-vermilion); --color-focus-ring:var(--idefy-vermilion);
-    --color-success:#5EEAD4; --color-warning:#FBBF24; --color-danger:#F87171;
+    --idefy-obsidian:#0B0B0D;
+    --idefy-charcoal:#18181B;
+    --idefy-surface-raised:#202024;
+    --idefy-vermilion:#FF4D2E;
+    --idefy-vermilion-hover:#FF6A50;
+    --idefy-vermilion-active:#E63F22;
+    --idefy-alabaster:#F7F7F5;
+    --idefy-warm-gray:#A1A1AA;
+    --idefy-border:#27272A;
+    --idefy-border-strong:#3F3F46;
+    --idefy-ink-on-accent:#0B0B0D;
 
-    /* Typography: CMO final tokens (Outfit / Inter / Geist Mono). Swap here only. */
+    --color-bg:var(--idefy-obsidian);
+    --color-surface:var(--idefy-charcoal);
+    --color-text:var(--idefy-alabaster);
+    --color-text-muted:var(--idefy-warm-gray);
+    --color-border:var(--idefy-border);
+    --color-border-strong:var(--idefy-border-strong);
+    --color-accent:var(--idefy-vermilion);
+    --color-accent-hover:var(--idefy-vermilion-hover);
+    --color-accent-active:var(--idefy-vermilion-active);
+    --color-on-accent:var(--idefy-ink-on-accent);
+    --color-success:#5EEAD4;
+    --color-warning:#FBBF24;
+    --color-danger:#F87171;
+
     --font-display:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono:"Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-    --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-full:9999px;
+    --radius-sm:8px;
+    --radius-md:12px;
+    --radius-lg:18px;
+    --radius-xl:22px;
+    --radius-full:9999px;
   }
+
   * { box-sizing:border-box; }
   html, body { max-width:100%; overflow-x:hidden; }
-  body { margin:0; background:var(--color-bg); color:var(--color-text); font:15px/1.55 var(--font-sans); -webkit-font-smoothing:antialiased; }
-  main { max-width:1240px; margin:0 auto; padding:20px 24px 48px; }
+  body {
+    margin:0;
+    background:
+      radial-gradient(ellipse 80% 50% at 30% -10%, rgba(255,77,46,.07), transparent 60%),
+      var(--color-bg);
+    color:var(--color-text);
+    font:14.5px/1.5 var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  main { max-width:1240px; margin:0 auto; padding:18px 24px 104px; }
   h1,h2,h3 { font-family:var(--font-display); margin:0; letter-spacing:-0.02em; }
-  code, .mono { font-family:var(--font-mono); font-size:13px; }
-  .eyebrow { font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-muted); }
+  code, .mono { font-family:var(--font-mono); font-size:12.5px; }
+  .eyebrow {
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--color-text-muted);
+  }
   button { font:inherit; cursor:pointer; }
-  :focus-visible { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
+  :focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 
   /* Header */
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0 20px; border-bottom:1px solid var(--color-border); }
-  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
-  .brand img.mark { height:34px; width:auto; display:block; }
-  .wordmark { font-family:var(--font-display); text-transform:uppercase; letter-spacing:.04em; font-weight:500; font-size:19px; }
-  .brand .sep { width:1px; height:24px; background:var(--color-border-strong); }
-  .brand .app { font-family:var(--font-display); font-size:16px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .brand .app small { color:var(--color-text-muted); font-weight:400; margin-left:6px; font-family:var(--font-mono); font-size:12px; }
-  .net-chip { font-family:var(--font-mono); font-size:12px; padding:4px 10px; border:1px solid var(--color-border); border-radius:var(--radius-full); color:var(--color-text-muted); }
-  .actions { display:flex; align-items:center; gap:10px; }
-  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:var(--radius-md); padding:9px 16px; border:1px solid transparent; font-weight:600; font-size:14px; }
+  header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:4px 0 18px;
+  }
+  .brand { display:flex; align-items:center; gap:13px; min-width:0; }
+  .brand img.mark { height:34px; width:auto; display:block; flex:none; }
+  .brand-titles { min-width:0; }
+  .brand-title {
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .brand-sub {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:2px;
+    font-size:12.5px;
+    color:var(--color-text-muted);
+  }
+  .net-chip {
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    padding:1px 7px;
+    border:1px solid var(--color-border-strong);
+    border-radius:var(--radius-full);
+    color:var(--color-text-muted);
+    letter-spacing:.03em;
+  }
+  .actions { display:flex; align-items:center; gap:10px; flex:none; }
+  .btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border-radius:var(--radius-full);
+    padding:9px 18px;
+    border:1px solid transparent;
+    font-weight:600;
+    font-size:13.5px;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .btn:active { transform:translateY(1px); }
   .btn-primary { background:var(--color-accent); color:var(--color-on-accent); }
   .btn-primary:hover { background:var(--color-accent-hover); }
-  .btn-primary:active { background:var(--color-accent-active); }
-  .btn-ghost { background:transparent; color:var(--color-text); border-color:var(--color-border-strong); }
-  .btn-ghost:hover { background:var(--idefy-surface-raised); }
-
-  /* Hero row */
-  .hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.05fr); gap:16px; margin-top:20px; align-items:stretch; }
-  .card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:20px; min-width:0; }
-  .hero-status { display:flex; flex-direction:column; justify-content:center; background:transparent; border-color:transparent; padding-left:4px; }
-  .state-line { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--color-text-muted); flex:none; }
-  .s-synced .dot { background:var(--color-success); box-shadow:0 0 0 4px rgba(94,234,212,.12); }
-  .s-syncing .dot, .s-bootstrapping .dot { background:var(--color-warning); box-shadow:0 0 0 4px rgba(251,191,36,.12); }
-  .s-unreachable .dot { background:var(--color-danger); box-shadow:0 0 0 4px rgba(248,113,113,.12); }
-  .state-word { font-family:var(--font-display); font-weight:600; font-size:clamp(38px,4.2vw,60px); line-height:1.02; letter-spacing:-0.03em; overflow-wrap:normal; word-break:normal; hyphens:manual; }
-  .state-sub { color:var(--color-text-muted); font-size:16px; margin-top:12px; max-width:36ch; }
-  .state-sub b { color:var(--color-text); font-weight:500; }
-  .hero-metrics { display:flex; gap:24px; margin-top:22px; flex-wrap:wrap; }
-  .hero-metrics div { min-width:0; }
-  .hero-metrics .v { font-family:var(--font-mono); font-size:18px; margin-top:2px; font-variant-numeric:tabular-nums; }
-
-  .globe-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; background:radial-gradient(circle at 50% 45%, #131316 0%, var(--color-surface) 70%); overflow:hidden; }
-  .globe-card canvas { width:100%; max-width:360px; aspect-ratio:1/1; height:auto; display:block; }
-  .globe-caption { font-family:var(--font-mono); font-size:11.5px; color:var(--color-text-muted); text-align:center; padding:4px 8px 6px; overflow-wrap:anywhere; }
-  .globe-caption .arc-key { color:var(--color-accent); }
-
-  .conn h2, .card h2 { font-size:13px; font-family:var(--font-mono); font-weight:400; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:12px; }
-  .conn-list { list-style:none; margin:0; padding:0; }
-  .conn-list li { padding:10px 0; border-top:1px solid var(--color-border); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; }
-  .conn-list li:first-child { border-top:0; padding-top:0; }
-  .conn-name { font-weight:500; display:flex; align-items:center; gap:8px; }
-  .conn-target { grid-column:1 / -1; font-family:var(--font-mono); font-size:12.5px; color:var(--color-text); overflow-wrap:anywhere; }
-  .conn-src { grid-column:1 / -1; font-size:12px; color:var(--color-text-muted); }
-  .tag { font-family:var(--font-mono); font-size:11px; padding:2px 8px; border-radius:var(--radius-full); border:1px solid var(--color-border-strong); color:var(--color-text-muted); white-space:nowrap; }
-  .tag.ok { color:var(--color-success); border-color:rgba(94,234,212,.35); }
-  .tag.warn { color:var(--color-warning); border-color:rgba(251,191,36,.35); }
-  .cdot { width:7px; height:7px; border-radius:50%; background:var(--color-text-muted); flex:none; }
-  .cdot.ok { background:var(--color-success); } .cdot.warn { background:var(--color-warning); } .cdot.accent { background:var(--color-accent); }
-  .conn-foot { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-
-  /* Lower grid */
-  .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:16px; }
-  .grid .span2 { grid-column:span 2; }
-  dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:7px 16px; margin:0; }
-  dt { color:var(--color-text-muted); } dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; min-width:0; }
-  .hash-row { display:flex; align-items:flex-start; gap:8px; min-width:0; }
-  .hash-row code { overflow-wrap:anywhere; word-break:break-all; }
-  .copy { flex:none; background:transparent; border:1px solid var(--color-border-strong); color:var(--color-text-muted); border-radius:var(--radius-sm); padding:2px 8px; font-size:12px; font-family:var(--font-mono); }
-  .copy:hover { color:var(--color-text); background:var(--idefy-surface-raised); }
-  .copy.done { color:var(--color-success); border-color:rgba(94,234,212,.4); }
-  .bar { height:8px; background:var(--idefy-obsidian); border-radius:999px; overflow:hidden; border:1px solid var(--color-border); margin-top:12px; }
-  .bar > div { height:100%; width:0; background:var(--color-accent); transition:width .3s; }
-  .bar > div.warn { background:var(--color-warning); } .bar > div.bad { background:var(--color-danger); }
-  .spark { width:100%; height:120px; display:block; margin-top:6px; }
-  .spark-meta { display:flex; justify-content:space-between; gap:8px; color:var(--color-text-muted); font-family:var(--font-mono); font-size:11.5px; margin-top:6px; flex-wrap:wrap; }
-  .boot-big { font-family:var(--font-display); font-size:30px; font-weight:600; letter-spacing:-0.02em; }
-  .muted { color:var(--color-text-muted); }
-  .small { font-size:12.5px; }
-  ul.notes { margin:0; padding-left:18px; color:var(--color-text-muted); font-size:13.5px; } ul.notes li { margin:4px 0; }
-  footer { color:var(--color-text-muted); font-size:12.5px; margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
-  footer a { color:var(--color-text-muted); }
-
-  /* Connect drawer */
-  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:opacity .2s; z-index:40; }
-  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(480px,100vw); background:var(--color-surface); border-left:1px solid var(--color-border); transform:translateX(100%); transition:transform .25s ease; z-index:50; display:flex; flex-direction:column; }
-  body.drawer-open .scrim { opacity:1; pointer-events:auto; }
-  body.drawer-open .drawer { transform:none; }
-  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid var(--color-border); }
-  .drawer-head h2 { font-size:20px; }
-  .drawer-body { overflow-y:auto; padding:16px 20px 32px; }
-  .conn-item { border:1px solid var(--color-border); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; background:var(--idefy-obsidian); }
-  .conn-item .row { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-  .conn-item .val { font-family:var(--font-mono); font-size:13px; margin-top:6px; overflow-wrap:anywhere; }
-  pre { margin:8px 0 0; padding:10px; background:#050506; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:var(--font-mono); font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--color-text); }
-  .icon-btn { background:transparent; border:1px solid var(--color-border-strong); color:var(--color-text); border-radius:var(--radius-sm); width:34px; height:34px; font-size:18px; line-height:1; }
-
-  @media (max-width: 1024px) {
-    .hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-    .hero .conn { grid-column:1 / -1; }
-    .grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
-    .grid .span2 { grid-column:span 2; }
+  .btn-surface {
+    background:var(--idefy-surface-raised);
+    color:var(--color-text);
+    border-color:var(--color-border-strong);
   }
-  @media (max-width: 680px) {
-    main { padding:14px 14px 40px; }
-    .hero, .grid { grid-template-columns:minmax(0,1fr); }
-    .grid .span2 { grid-column:auto; }
-    .hero-status { padding:4px 2px 0; }
-    .brand .app small { display:none; }
-    .brand .sep, .net-chip { display:none; }
-    .globe-card canvas { max-width:300px; }
-    dl { grid-template-columns:minmax(0,1fr); gap:2px; }
-    dl dd { margin-bottom:8px; }
-    .state-word { font-size:44px; }
+  .btn-surface:hover { background:#27272C; border-color:#52525B; }
+  .btn-ghost {
+    background:transparent;
+    color:var(--color-text-muted);
+    border-color:var(--color-border);
+    padding:6px 12px;
+    font-size:12.5px;
+    border-radius:var(--radius-sm);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .drawer, .scrim, .bar > div { transition:none; }
+  .btn-ghost:hover { color:var(--color-text); border-color:var(--color-border-strong); background:var(--idefy-surface-raised); }
+  .btn-danger {
+    background:rgba(248,113,113,.1);
+    color:var(--color-danger);
+    border-color:rgba(248,113,113,.3);
+    padding:6px 11px;
+    font-size:12px;
+    border-radius:var(--radius-sm);
+  }
+  .btn-danger:hover { background:rgba(248,113,113,.18); }
+
+  /* Card base */
+  .card {
+    background:var(--color-surface);
+    border:1px solid var(--color-border);
+    border-radius:var(--radius-xl);
+    padding:20px 22px;
+    min-width:0;
+    position:relative;
+  }
+
+  /* Views / Tabs */
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* HOME: Top Bento Row */
+  .home-bento {
+    display:grid;
+    grid-template-columns:minmax(0, 1.55fr) minmax(0, 1fr);
+    gap:16px;
+    align-items:stretch;
+  }
+
+  /* Hero Dot-Matrix Globe Card */
+  .hero-globe-card {
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:460px;
+    padding:20px 24px 22px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 52% 46%, rgba(255,77,46,.08) 0%, rgba(24,24,27,0) 58%),
+      linear-gradient(180deg, #18181B 0%, #121215 100%);
+  }
+  .hero-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    z-index:2;
+  }
+  .uptime-pill {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--color-text);
+  }
+  .live-dot {
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--color-success);
+    box-shadow:0 0 0 4px rgba(94,234,212,.16), 0 0 12px rgba(94,234,212,.55);
+    flex:none;
+  }
+  .live-dot.warn { background:var(--color-warning); box-shadow:0 0 0 4px rgba(251,191,36,.16), 0 0 12px rgba(251,191,36,.5); }
+  .live-dot.err { background:var(--color-danger); box-shadow:0 0 0 4px rgba(248,113,113,.18); }
+
+  .active-relay-chip {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 11px;
+    border-radius:var(--radius-full);
+    background:rgba(11,11,13,.65);
+    border:1px solid var(--color-border-strong);
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--color-text);
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .active-relay-chip .arc-dot {
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--color-accent);
+    box-shadow:0 0 8px var(--color-accent);
+    flex:none;
+  }
+
+  .globe-stage {
+    position:relative;
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:4px 0;
+    min-height:270px;
+  }
+  .globe-stage canvas {
+    width:100%;
+    max-width:440px;
+    height:auto;
+    aspect-ratio:4 / 3;
+    display:block;    cursor:grab;
+    touch-action:pan-y;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .globe-stage canvas.dragging { cursor:grabbing; }
+
+  .hero-bottom {
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    z-index:2;
+  }
+  .hero-status-block .label {
+    font-size:13px;
+    color:var(--color-text-muted);
+    margin-bottom:2px;
+  }
+  .hero-headline {
+    font-family:var(--font-display);
+    font-size:clamp(28px, 3.2vw, 38px);
+    font-weight:600;
+    letter-spacing:-0.03em;
+    line-height:1.08;
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .hero-pct {
+    color:var(--color-accent);
+    font-family:var(--font-mono);
+    font-size:clamp(22px, 2.4vw, 28px);
+    font-weight:500;
+  }
+  .hero-sub {
+    margin-top:6px;
+    font-size:13px;
+    color:var(--color-text-muted);
+    font-family:var(--font-mono);
+  }
+  .globe-legend {
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--color-text-muted);
+    text-align:right;
+    line-height:1.5;
+  }
+  .globe-legend .lg-act { color:var(--color-accent); }
+
+  /* Connections Donut Card */
+  .connections-card {
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:14px;
+  }
+  .card-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .pill {
+    font-family:var(--font-mono);
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:var(--radius-full);
+    border:1px solid var(--color-border-strong);
+    color:var(--color-text-muted);
+    white-space:nowrap;
+  }
+  .pill.accent { color:var(--color-accent); border-color:rgba(255,77,46,.4); background:rgba(255,77,46,.08); }
+  .pill.ok { color:var(--color-success); border-color:rgba(94,234,212,.35); background:rgba(94,234,212,.07); }
+  .pill.err { color:var(--color-danger); border-color:rgba(248,113,113,.35); background:rgba(248,113,113,.08); }
+
+  .donut-wrap {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:4px 0 2px;
+  }
+  .donut-box {
+    position:relative;
+    width:176px;
+    height:176px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .donut-box svg { width:176px; height:176px; transform:rotate(-90deg); }
+  .donut-center {
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    pointer-events:none;
+  }
+  .donut-num {
+    font-family:var(--font-display);
+    font-size:44px;
+    font-weight:600;
+    line-height:1;
+    letter-spacing:-0.03em;
+  }
+  .donut-sub {
+    font-size:12px;
+    color:var(--color-text-muted);
+    margin-top:4px;
+  }
+
+  .donut-legend {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:8px;
+    width:100%;
+    padding:10px 12px;
+    background:rgba(11,11,13,.55);
+    border:1px solid var(--color-border);
+    border-radius:var(--radius-md);
+  }
+  .leg-item { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .leg-top { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--color-text-muted); }
+  .leg-swatch { width:8px; height:8px; border-radius:50%; flex:none; }
+  .leg-val { font-family:var(--font-mono); font-size:14px; font-weight:600; color:var(--color-text); }
+
+  .relay-mini-list {
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .relay-mini-list li {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 11px;
+    border-radius:var(--radius-md);
+    background:rgba(32,32,36,.55);
+    border:1px solid var(--color-border);
+  }
+  .relay-mini-left { display:flex; align-items:center; gap:9px; min-width:0; }
+  .relay-mini-name {
+    font-weight:500;
+    font-size:13px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .relay-mini-addr {
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--color-text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .relay-mini-rtt {
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--color-text);
+    white-space:nowrap;
+    flex:none;
+  }
+  .conn-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding-top:2px;
+  }
+
+  /* Latest Blocks 5-tile row */
+  .blocks-card { margin-top:16px; }
+  .blocks-grid {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+  .block-tile {
+    position:relative;
+    border-radius:var(--radius-lg);
+    padding:15px 15px 14px;
+    border:1px solid var(--color-border);
+    background-color:#131316;
+    background-image:
+      radial-gradient(rgba(255,77,46,.22) 1px, transparent 1px),
+      radial-gradient(circle at 85% 15%, rgba(255,77,46,.14), transparent 62%);
+    background-size:14px 14px, 100% 100%;
+    min-height:122px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .block-tile.latest {
+    border-color:rgba(255,77,46,.5);
+    box-shadow:inset 0 0 28px rgba(255,77,46,.08);
+  }
+  .block-num {
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    color:var(--color-text);
+  }
+  .block-tile.latest .block-num { color:var(--color-accent); }
+  .block-meta {
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--color-text-muted);
+    margin-top:4px;
+  }
+  .block-foot {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    margin-top:14px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--color-text-muted);
+  }
+  .blocks-empty {
+    padding:18px 0 4px;
+    color:var(--color-text-muted);
+    font-size:13.5px;
+  }
+
+  /* INSIGHTS TAB */
+  .insights-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+  }
+  .kv-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+  .kv {
+    padding:11px 13px;
+    border-radius:var(--radius-md);
+    background:rgba(11,11,13,.55);
+    border:1px solid var(--color-border);
+  }
+  .kv .k { font-family:var(--font-mono); font-size:11px; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.05em; }
+  .kv .v { font-family:var(--font-mono); font-size:15px; font-weight:600; margin-top:4px; color:var(--color-text); overflow-wrap:anywhere; }
+  .spark-wrap { margin-top:14px; }
+  .spark-wrap svg { width:100%; height:110px; display:block; }
+  .bar-track {
+    width:100%;
+    height:10px;
+    background:#0B0B0D;
+    border:1px solid var(--color-border);
+    border-radius:var(--radius-full);
+    overflow:hidden;
+    margin:12px 0 8px;
+  }
+  .bar-fill {
+    height:100%;
+    background:linear-gradient(90deg, var(--color-accent), #FF7A63);
+    border-radius:var(--radius-full);
+    width:0%;
+    transition:width .35s ease;
+  }
+  .ep-list { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:9px; }
+  .ep-list li {
+    padding:10px 12px;
+    border-radius:var(--radius-md);
+    background:rgba(11,11,13,.55);
+    border:1px solid var(--color-border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .sec-list { margin:12px 0 0; padding-left:18px; color:var(--color-text-muted); font-size:13px; }
+  .sec-list li { margin-bottom:6px; }
+
+  /* SETTINGS TAB */
+  .settings-grid {
+    display:grid;
+    grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .relay-table {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:14px;
+  }
+  .relay-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px 14px;
+    border-radius:var(--radius-lg);
+    background:rgba(11,11,13,.6);
+    border:1px solid var(--color-border);
+    flex-wrap:wrap;
+  }
+  .relay-row.is-active {
+    border-color:rgba(255,77,46,.5);
+    background:linear-gradient(90deg, rgba(255,77,46,.07), rgba(11,11,13,.6));
+  }
+  .relay-row-info { min-width:0; flex:1; }
+  .relay-row-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .relay-rank { font-family:var(--font-mono); font-size:11.5px; color:var(--color-text-muted); }
+  .relay-row-name { font-weight:600; font-size:14.5px; }
+  .relay-row-addr { font-family:var(--font-mono); font-size:12px; color:var(--color-text-muted); margin-top:3px; overflow-wrap:anywhere; }
+  .relay-row-stats { font-family:var(--font-mono); font-size:11.5px; color:var(--color-text-muted); margin-top:4px; }
+  .relay-row-actions { display:flex; align-items:center; gap:6px; flex:none; }
+
+  .form-field { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+  .form-field label { font-size:12.5px; color:var(--color-text-muted); font-family:var(--font-mono); }
+  .form-field input {
+    background:#0B0B0D;
+    border:1px solid var(--color-border-strong);
+    border-radius:var(--radius-sm);
+    padding:10px 12px;
+    color:var(--color-text);
+    font:13.5px var(--font-mono);
+    width:100%;
+  }
+  .form-field input:focus { outline:none; border-color:var(--color-accent); }
+  .toast {
+    margin-top:12px;
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    font-size:12.5px;
+    font-family:var(--font-mono);
+    display:none;
+  }
+  .toast.show { display:block; }
+  .toast.ok { background:rgba(94,234,212,.1); border:1px solid rgba(94,234,212,.35); color:var(--color-success); }
+  .toast.err { background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.35); color:var(--color-danger); }
+
+  /* Floating Bottom Pill Navigation Bar */
+  .bottom-nav-wrap {
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:20px;
+    display:flex;
+    justify-content:center;
+    pointer-events:none;
+    z-index:40;
+    padding:0 16px;
+  }
+  .bottom-nav {
+    pointer-events:auto;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:6px;
+    background:rgba(24,24,27,.88);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--color-border-strong);
+    border-radius:var(--radius-full);
+    box-shadow:0 14px 36px rgba(0,0,0,.6);
+  }
+  .nav-tab {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 18px;
+    border-radius:var(--radius-full);
+    border:0;
+    background:transparent;
+    color:var(--color-text-muted);
+    font-size:13.5px;
+    font-weight:500;
+    transition:background .15s ease, color .15s ease;
+  }
+  .nav-tab:hover { color:var(--color-text); }
+  .nav-tab.active {
+    background:var(--color-accent);
+    color:var(--color-on-accent);
+    font-weight:600;
+  }
+  .nav-tab svg { width:16px; height:16px; flex:none; }
+
+  /* Connect Modal Drawer */
+  .modal-backdrop {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.68);
+    backdrop-filter:blur(6px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:60;
+  }
+  .modal-backdrop.open { display:flex; }
+  .modal {
+    width:100%;
+    max-width:540px;
+    background:var(--color-surface);
+    border:1px solid var(--color-border-strong);
+    border-radius:var(--radius-xl);
+    padding:22px 24px;
+    box-shadow:0 24px 64px rgba(0,0,0,.65);
+  }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .copy-btn {
+    padding:5px 10px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--color-border-strong);
+    background:var(--idefy-surface-raised);
+    color:var(--color-text);
+    font-family:var(--font-mono);
+    font-size:11.5px;
+  }
+  .copy-btn:hover { border-color:var(--color-accent); color:var(--color-accent); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .home-bento, .insights-grid, .settings-grid { grid-template-columns:1fr; }
+    .blocks-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .hero-globe-card { min-height:400px; }
+  }
+  @media (max-width: 560px) {
+    main { padding:14px 14px 96px; }
+    header { padding-bottom:14px; }
+    .brand-title { font-size:16.5px; }
+    .btn { padding:8px 13px; font-size:13px; }
+    .hero-globe-card { padding:16px 16px 18px; min-height:360px; }
+    .globe-stage { min-height:220px; }
+    .globe-legend { text-align:left; }
+    .blocks-grid { grid-template-columns:1fr; }
+    .kv-grid { grid-template-columns:1fr; }
+    .nav-tab { padding:8px 14px; font-size:13px; }
   }
 </style>
 </head>
@@ -154,468 +712,1014 @@
 <main>
   <header>
     <div class="brand">
-      <img class="mark" src="assets/brand/idefy-mark-vermilion.svg" alt="IDEFY" width="16" height="34">
-      <span class="wordmark">IDEFY</span>
-      <span class="sep" aria-hidden="true"></span>
-      <span class="app">Cardano Data Node <small>TxPipe Dolos v1.6.6</small></span>
+      <img class="mark" src="assets/brand/idefy-mark-vermilion.svg" alt="IDEFY">
+      <div class="brand-titles">
+        <div class="brand-title">Cardano Node</div>
+        <div class="brand-sub">
+          <span id="engine-label">IDEFY v1.6.6</span>
+          <span class="net-chip" id="net-chip">Preprod</span>
+        </div>
+      </div>
     </div>
     <div class="actions">
-      <span class="net-chip" id="network">Preprod</span>
-      <button class="btn btn-primary" id="open-connect" aria-haspopup="dialog" aria-controls="drawer">Connect</button>
+      <button class="btn btn-surface" id="btn-connect" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Connect
+      </button>
     </div>
   </header>
 
-  <div class="hero">
-    <section class="hero-status s-loading" id="hero" aria-live="polite">
-      <div class="state-line"><span class="dot"></span><span class="eyebrow" id="hero-eyebrow">Cardano Preprod · data node</span></div>
-      <div class="state-word" id="state-word">Loading…</div>
-      <div class="state-sub" id="state-sub">Reading node status…</div>
-      <div class="hero-metrics">
-        <div><div class="eyebrow">Tip slot</div><div class="v" id="m-slot">—</div></div>
-        <div><div class="eyebrow">Block</div><div class="v" id="m-height">—</div></div>
-        <div><div class="eyebrow">Epoch</div><div class="v" id="m-epoch">—</div></div>
+  <!-- HOME TAB -->
+  <section id="view-home" class="view active" aria-label="Home">
+    <div class="home-bento">
+      <!-- Hero Status + Rotating Dot-Matrix Globe Card -->
+      <article class="card hero-globe-card">
+        <div class="hero-top">
+          <div class="uptime-pill">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="uptime-text">Running</span>
+          </div>
+          <div class="active-relay-chip" id="active-relay-chip">
+            <span class="arc-dot"></span>
+            <span id="active-relay-chip-text">Probing relay pool…</span>
+          </div>
+        </div>
+
+        <div class="globe-stage">
+          <canvas id="globe" width="600" height="450" aria-label="Rotating dot-matrix globe with coastline and country outlines, showing active and standby relay arcs. Drag to rotate."></canvas>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-status-block">
+            <div class="label" id="hero-label">Blockchain</div>
+            <div class="hero-headline">
+              <span id="hero-state">Connecting…</span>
+              <span class="hero-pct" id="hero-pct"></span>
+            </div>
+            <div class="hero-sub" id="hero-sub">Querying local MiniBF &amp; failover proxy…</div>
+          </div>
+          <div class="globe-legend">
+            <div><span class="lg-act">━━</span> Active relay (schematic)</div>
+            <div>╌╌ Standby relay pool</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Connections Donut Card -->
+      <article class="card connections-card">
+        <div class="card-head">
+          <span class="eyebrow">Connections</span>
+          <span class="pill" id="failover-pill">0 failovers</span>
+        </div>
+
+        <div class="donut-wrap">
+          <div class="donut-box">
+            <svg viewBox="0 0 180 180" aria-hidden="true">
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#27272A" stroke-width="14"></circle>
+              <circle id="donut-unreach" cx="90" cy="90" r="70" fill="none" stroke="#52525B" stroke-width="14" stroke-dasharray="0 440" stroke-linecap="butt"></circle>
+              <circle id="donut-standby" cx="90" cy="90" r="70" fill="none" stroke="#5EEAD4" stroke-width="14" stroke-dasharray="0 440" stroke-linecap="butt"></circle>
+              <circle id="donut-active" cx="90" cy="90" r="70" fill="none" stroke="#FF4D2E" stroke-width="14" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-num" id="donut-num">0</div>
+              <div class="donut-sub" id="donut-sub">relays ready</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="donut-legend">
+          <div class="leg-item">
+            <div class="leg-top"><span class="leg-swatch" style="background:#FF4D2E"></span>Active</div>
+            <div class="leg-val" id="leg-active">0</div>
+          </div>
+          <div class="leg-item">
+            <div class="leg-top"><span class="leg-swatch" style="background:#5EEAD4"></span>Standby</div>
+            <div class="leg-val" id="leg-standby">0</div>
+          </div>
+          <div class="leg-item">
+            <div class="leg-top"><span class="leg-swatch" style="background:#52525B"></span>Offline</div>
+            <div class="leg-val" id="leg-offline">0</div>
+          </div>
+        </div>
+
+        <ul class="relay-mini-list" id="relay-mini-list"></ul>
+
+        <div class="conn-footer">
+          <span class="eyebrow" id="proxy-listen-label">Proxy :30010</span>
+          <button class="btn-ghost" id="btn-manage-relays" type="button">Manage Relays →</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Latest Blocks 5-tile row -->
+    <article class="card blocks-card">
+      <div class="card-head">
+        <h2>Latest Blocks</h2>
+        <span class="eyebrow" id="blocks-sub">Cardano Preprod · MiniBF</span>
       </div>
-    </section>
+      <div class="blocks-grid" id="blocks-grid"></div>
+      <div class="blocks-empty" id="blocks-empty" style="display:none">Waiting for MiniBF to report recent blocks…</div>
+    </article>
+  </section>
 
-    <section class="card globe-card" aria-label="Network illustration">
-      <canvas id="globe" width="360" height="360" role="img" aria-label="Wireframe globe"></canvas>
-      <div class="globe-caption" id="globe-caption">Illustration · positions are schematic, not geographic</div>
-    </section>
+  <!-- INSIGHTS TAB -->
+  <section id="view-insights" class="view" aria-label="Insights">
+    <div class="insights-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Tip History</h2>
+          <span class="eyebrow" id="spark-meta">10s samples</span>
+        </div>
+        <div class="spark-wrap">
+          <svg id="sparkline" viewBox="0 0 480 110" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Current Slot</div><div class="v" id="ins-slot">—</div></div>
+          <div class="kv"><div class="k">Epoch / Height</div><div class="v" id="ins-epoch">—</div></div>
+        </div>
+      </article>
 
-    <section class="card conn">
-      <h2>Connections</h2>
-      <ul class="conn-list" id="conn-list"><li><span class="muted">Loading…</span></li></ul>
-      <div class="conn-foot">
-        <span class="small muted" id="conn-note"></span>
+      <article class="card">
+        <div class="card-head">
+          <h2>Failover Proxy Telemetry</h2>
+          <span class="pill accent" id="ins-tunnels">0 tunnels</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Active Relay</div><div class="v" id="ins-active-relay">—</div></div>
+          <div class="kv"><div class="k">Tunnel Uptime / RTT</div><div class="v" id="ins-rtt">—</div></div>
+          <div class="kv"><div class="k">Bytes In / Out</div><div class="v" id="ins-bytes">—</div></div>
+          <div class="kv"><div class="k">Failovers / Stall Limit</div><div class="v" id="ins-failovers">—</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Storage Budget</h2>
+          <span class="eyebrow" id="disk-pct">—</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="disk-bar"></div></div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Dolos Data Used</div><div class="v" id="disk-used">—</div></div>
+          <div class="kv"><div class="k">Filesystem Free</div><div class="v" id="disk-free">—</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Local Endpoints &amp; Security</h2>
+          <span class="pill">Internal only</span>
+        </div>
+        <div class="eyebrow" id="about-engine" style="margin:-4px 0 10px">Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.0</div>
+        <ul class="ep-list" id="ins-endpoints"></ul>
+        <ul class="sec-list" id="ins-security"></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="view-settings" class="view" aria-label="Settings">
+    <div class="settings-grid">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Upstream Relay Pool</h2>
+            <div class="eyebrow" style="margin-top:4px">Ordered failover priority · persisted in relays.json</div>
+          </div>
+          <span class="pill" id="set-pool-count">0 relays</span>
+        </div>
+        <div class="relay-table" id="settings-relay-list"></div>
+      </article>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <article class="card">
+          <h2>Add Custom Relay</h2>
+          <div class="eyebrow" style="margin-top:4px">Public DNS or LAN Cardano relay (host:port)</div>
+          <form id="add-relay-form">
+            <div class="form-field">
+              <label for="relay-name">Label</label>
+              <input id="relay-name" type="text" placeholder="e.g. Home Preprod Relay" maxlength="64" required>
+            </div>
+            <div class="form-field">
+              <label for="relay-addr">Address (host:port)</label>
+              <input id="relay-addr" type="text" placeholder="e.g. relay.example.org:3001" required>
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" type="submit" style="width:100%;">Add Relay to Pool</button>
+            </div>
+          </form>
+          <div class="toast" id="add-toast"></div>
+        </article>
+
+        <article class="card">
+          <h2>Manual Failover</h2>
+          <p style="margin:8px 0 14px; font-size:13px; color:var(--color-text-muted);">
+            Promote the highest-priority healthy standby relay and immediately recycle Dolos&rsquo;s active TCP tunnel with zero container restart.
+          </p>
+          <button class="btn btn-surface" id="btn-failover-now" type="button" style="width:100%; border-color:rgba(255,77,46,.45); color:var(--color-accent);">
+            Fail over now
+          </button>
+          <div class="toast" id="failover-toast"></div>
+        </article>
       </div>
-    </section>
-  </div>
-
-  <div class="grid">
-    <section class="card span2">
-      <h2>Chain tip</h2>
-      <dl>
-        <dt>Slot</dt><dd id="slot">—</dd>
-        <dt>Epoch</dt><dd id="epoch">—</dd>
-        <dt>Block height</dt><dd id="height">—</dd>
-        <dt>Block hash</dt><dd><div class="hash-row"><code id="hash">—</code><button class="copy" data-copy-target="hash" aria-label="Copy block hash">Copy</button></div></dd>
-        <dt>Block time</dt><dd id="time">—</dd>
-        <dt>Tip age</dt><dd id="age">—</dd>
-        <dt>Transactions in block</dt><dd id="txcount">—</dd>
-      </dl>
-    </section>
-
-    <section class="card" id="boot-card">
-      <h2>Mithril bootstrap</h2>
-      <div class="boot-big" id="boot-main">—</div>
-      <div class="muted small" id="boot-sub"></div>
-      <dl style="margin-top:12px">
-        <dt>Completion marker</dt><dd id="marker">—</dd>
-        <dt>Snapshot directory</dt><dd id="boot-snap">—</dd>
-      </dl>
-      <p class="muted small" id="boot-note" style="margin:10px 0 0"></p>
-    </section>
-
-    <section class="card span2">
-      <h2>Tip history <span class="muted" style="text-transform:none;letter-spacing:0">· observed by this dashboard</span></h2>
-      <svg class="spark" id="spark" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Tip progression sparkline"></svg>
-      <div class="spark-meta"><span id="spark-left">—</span><span id="spark-right">—</span></div>
-    </section>
-
-    <section class="card">
-      <h2>Storage &amp; runtime</h2>
-      <dl>
-        <dt>Data used</dt><dd id="disk-used">—</dd>
-        <dt>Budget</dt><dd id="disk-budget">—</dd>
-        <dt>Filesystem free</dt><dd id="disk-free">—</dd>
-        <dt>Dashboard uptime</dt><dd id="uptime">—</dd>
-        <dt>History window</dt><dd id="history-window">—</dd>
-      </dl>
-      <div class="bar"><div id="disk-bar"></div></div>
-    </section>
-
-    <section class="card span2">
-      <h2>Status details</h2>
-      <dl>
-        <dt>State</dt><dd id="detail">—</dd>
-        <dt>MiniBF API</dt><dd id="minibf">—</dd>
-        <dt>dolos.toml</dt><dd id="cfg-state">—</dd>
-      </dl>
-    </section>
-
-    <section class="card">
-      <h2>Security notes</h2>
-      <ul class="notes" id="notes"></ul>
-    </section>
-  </div>
-
-  <footer><span>Auto-refreshes every 10 s</span> · <span id="generated"></span> · <a href="api/status">JSON</a> · <span id="dashver"></span></footer>
+    </div>
+  </section>
 </main>
 
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
-  <div class="drawer-head">
-    <h2 id="drawer-title">Connect to this node</h2>
-    <button class="icon-btn" id="close-connect" aria-label="Close">×</button>
+<!-- Floating Bottom Pill Nav -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-tab active" data-tab="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-tab" data-tab="insights" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Insights
+    </button>
+    <button class="nav-tab" data-tab="settings" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<!-- Connect Modal -->
+<div class="modal-backdrop" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="connect-title">Connect to Local APIs</h2>
+        <div class="eyebrow" style="margin-top:3px">Internal umbrel_main_network only · zero host ports</div>
+      </div>
+      <button class="btn-ghost" id="btn-close-connect" type="button">Close</button>
+    </div>
+    <ul class="ep-list" id="modal-endpoints"></ul>
   </div>
-  <div class="drawer-body">
-    <p class="muted small" style="margin-top:0">These addresses resolve only for containers on the internal Umbrel Docker network (<code>umbrel_main_network</code>). Nothing is published to your LAN. Run commands from another container attached to that network.</p>
-    <div id="drawer-items"></div>
-  </div>
-</aside>
+</div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-const esc = (x) => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (n) => (n === null || n === undefined) ? "—" : Number(n).toLocaleString("en-US");
-const gib = (b) => (b === null || b === undefined) ? "—" : (b / 1073741824).toFixed(2) + " GiB";
-function dur(s) {
-  if (s === null || s === undefined) return "—";
-  s = Math.max(0, Math.floor(s));
-  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-  if (d) return d + "d " + h + "h " + m + "m";
-  if (h) return h + "h " + m + "m";
-  if (m) return m + "m " + (s % 60) + "s";
-  return s + "s";
-}
-const WORDS = { synced: "Synchronized", syncing: "Syncing", bootstrapping: "Bootstrapping", unreachable: "Unreachable", no_data: "Waiting" };
-let lastStatus = null;
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let lastStatus = null;
+  let activeTab = "home";
 
-/* ---------- clipboard with fallback for plain-HTTP LAN ---------- */
-async function copyText(text) {
-  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand("copy"); ta.remove(); return ok;
-  } catch (e) { return false; }
-}
-function flashCopied(btn, ok) {
-  const prev = btn.dataset.label || btn.textContent;
-  btn.dataset.label = prev;
-  btn.textContent = ok ? "Copied" : "Copy failed";
-  btn.classList.toggle("done", ok);
-  clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.textContent = prev; btn.classList.remove("done"); }, 1600);
-}
-document.addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-copy-target],[data-copy-text]");
-  if (!b) return;
-  const text = b.dataset.copyText !== undefined ? b.dataset.copyText : ($(b.dataset.copyTarget) || {}).textContent;
-  if (!text || text === "—") return;
-  flashCopied(b, await copyText(text));
-});
-
-/* ---------- globe: Canvas 2D wireframe, no libraries ---------- */
-const Globe = (() => {
-  const cv = $("globe"), ctx = cv.getContext("2d");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const D = Math.PI / 180;
-  // Coarse, hand-simplified continent outlines [lon, lat]. Decorative only.
-  const LAND = [
-    [[-168,66],[-160,71],[-140,70],[-125,70],[-105,73],[-90,74],[-80,73],[-70,68],[-60,60],[-56,52],[-66,45],[-70,42],[-74,40],[-76,35],[-81,31],[-81,25],[-90,29],[-97,26],[-97,22],[-91,18],[-87,13],[-83,9],[-79,9],[-83,15],[-92,15],[-105,20],[-110,24],[-114,30],[-120,34],[-124,40],[-124,48],[-130,54],[-140,60],[-150,59],[-158,57],[-165,60]],
-    [[-80,9],[-72,11],[-62,10],[-52,5],[-44,-2],[-35,-6],[-39,-16],[-41,-22],[-48,-25],[-53,-34],[-58,-38],[-62,-40],[-65,-45],[-68,-52],[-74,-52],[-72,-45],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-79,-6],[-80,0]],
-    [[-10,36],[-9,42],[-2,43],[-1,46],[-4,48],[2,51],[-5,50],[-5,55],[-2,58],[3,58],[5,62],[8,63],[12,66],[15,69],[20,70],[28,71],[30,66],[24,60],[28,60],[30,60],[24,57],[21,56],[14,54],[10,54],[7,53],[4,52],[0,51],[-5,43],[-9,37]],
-    [[5,58],[10,58],[12,56],[11,55],[8,56]],
-    [[-5,36],[-6,33],[-10,30],[-16,22],[-17,15],[-12,8],[-5,5],[3,6],[9,4],[9,-1],[13,-6],[12,-16],[15,-22],[20,-28],[25,-34],[28,-33],[32,-28],[35,-22],[40,-15],[41,-2],[43,0],[51,12],[43,12],[39,15],[33,28],[32,31],[25,32],[20,31],[10,33],[10,37],[3,36]],
-    [[35,31],[43,13],[52,17],[58,23],[56,26],[50,29],[48,30],[44,38],[36,36]],
-    [[28,41],[36,36],[36,42],[44,40],[48,42],[53,42],[60,44],[66,40],[70,36],[77,8],[80,13],[87,21],[92,21],[94,16],[98,8],[100,13],[104,1],[109,11],[109,19],[106,20],[110,21],[117,23],[122,30],[122,37],[126,35],[128,38],[130,42],[135,45],[140,48],[142,54],[135,55],[142,59],[150,59],[157,62],[163,60],[170,60],[180,65],[180,70],[160,70],[140,73],[110,76],[100,77],[80,73],[70,68],[60,69],[50,68],[44,66],[40,66],[33,60],[28,60],[24,57],[28,46],[28,41]],
-    [[68,24],[72,21],[73,16],[77,8],[80,13],[80,16],[87,21],[80,25],[72,24]],
-    [[95,5],[98,-2],[104,-6],[106,-6],[102,2]],
-    [[109,-7],[114,-8],[114,-3],[109,-1]],
-    [[120,18],[122,14],[125,7],[121,6],[120,13]],
-    [[131,31],[135,34],[140,36],[141,41],[140,42],[142,44],[145,44],[141,39],[137,35],[132,32]],
-    [[114,-22],[113,-26],[115,-34],[120,-34],[124,-33],[129,-32],[135,-34],[138,-36],[141,-38],[146,-39],[150,-37],[153,-31],[153,-25],[146,-19],[142,-11],[136,-12],[132,-12],[128,-14],[125,-14]],
-    [[166,-46],[168,-44],[171,-42],[174,-41],[174,-37],[178,-38],[176,-40],[172,-43]],
-    [[-45,60],[-30,68],[-22,70],[-20,75],[-30,82],[-45,83],[-58,82],[-68,76],[-60,68],[-52,64]],
-    [[43,-12],[47,-16],[50,-16],[50,-22],[47,-25],[44,-22],[43,-16]],
-    [[-180,-70],[-150,-75],[-120,-74],[-90,-72],[-60,-70],[-30,-70],[0,-70],[30,-69],[60,-67],[90,-66],[120,-66],[150,-68],[180,-70],[180,-85],[-180,-85]]
-  ];
-  let rot = -20 * D, raf = 0, last = 0, mode = { state: "loading", target: null, kind: null };
-  const TILT = 18 * D;
-
-  function project(lon, lat, R, cx, cy) {
-    const l = lon * D + rot, p = lat * D;
-    const x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l);
-    const y2 = y * Math.cos(TILT) - z * Math.sin(TILT), z2 = y * Math.sin(TILT) + z * Math.cos(TILT);
-    return [cx + R * x, cy - R * y2, z2];
+  // Tab navigation
+  function setTab(tab) {
+    if (!["home", "insights", "settings"].includes(tab)) tab = "home";
+    activeTab = tab;
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    if (window.location.hash !== "#" + tab) {
+      history.replaceState(null, "", "#" + tab);
+    }
   }
-  function strokePath(pts, R, cx, cy, style, width) {
-    ctx.beginPath(); let pen = false;
-    for (const [lon, lat] of pts) {
-      const [x, y, z] = project(lon, lat, R, cx, cy);
-      if (z <= 0.0) { pen = false; continue; }
-      if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = style; ctx.lineWidth = width; ctx.stroke();
-  }
-  function densify(poly, step) {
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i], b = poly[(i + 1) % poly.length];
-      let dl = b[0] - a[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
-      const n = Math.max(1, Math.ceil(Math.max(Math.abs(dl), Math.abs(b[1] - a[1])) / step));
-      for (let k = 0; k < n; k++) out.push([a[0] + dl * k / n, a[1] + (b[1] - a[1]) * k / n]);
-    }
-    out.push(poly[0]); return out;
-  }
-  const LAND_D = LAND.map(p => densify(p, 3));
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => setTab(btn.dataset.tab));
+  });
+  $("btn-manage-relays").addEventListener("click", () => setTab("settings"));
+  if (window.location.hash) setTab(window.location.hash.slice(1));
 
-  function draw() {
-    const w = cv.clientWidth || 360, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, w);
-    const cx = w / 2, cy = w / 2, R = w * 0.41;
-    // sphere body + rim
-    const g = ctx.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
-    g.addColorStop(0, "#16161a"); g.addColorStop(1, "#0B0B0D");
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = "rgba(247,247,245,0.45)"; ctx.lineWidth = 1; ctx.stroke();
-    // graticule
-    for (let lat = -60; lat <= 60; lat += 30) {
-      const pts = []; for (let lon = -180; lon <= 180; lon += 4) pts.push([lon, lat]);
-      strokePath(pts, R, cx, cy, "rgba(247,247,245,0.13)", 1);
-    }
-    for (let lon = -180; lon < 180; lon += 30) {
-      const pts = []; for (let lat = -90; lat <= 90; lat += 3) pts.push([lon, lat]);
-      strokePath(pts, R, cx, cy, "rgba(247,247,245,0.13)", 1);
-    }
-    for (const poly of LAND_D) strokePath(poly, R, cx, cy, "rgba(247,247,245,0.62)", 1.1);
+  // Connect modal
+  const modal = $("connect-modal");
+  $("btn-connect").addEventListener("click", () => modal.classList.add("open"));
+  $("btn-close-connect").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
-    // one Vermilion arc: this node -> configured upstream relay (synced/syncing) or Mithril aggregator (bootstrap)
-    const active = mode.target && (mode.state === "synced" || mode.state === "syncing" || mode.state === "bootstrapping");
-    const A = [-95, 38], B = mode.kind === "mithril" ? [15, 50] : [30, 30];
-    const a = project(A[0], A[1], R, cx, cy);
-    if (active) {
-      const la = A[0] * D, pa = A[1] * D, lb = B[0] * D, pb = B[1] * D;
-      const va = [Math.cos(pa) * Math.cos(la), Math.cos(pa) * Math.sin(la), Math.sin(pa)];
-      const vb = [Math.cos(pb) * Math.cos(lb), Math.cos(pb) * Math.sin(lb), Math.sin(pb)];
-      const om = Math.acos(Math.max(-1, Math.min(1, va[0]*vb[0] + va[1]*vb[1] + va[2]*vb[2])));
-      ctx.beginPath(); let started = false, endPt = null;
-      for (let i = 0; i <= 48; i++) {
-        const t = i / 48;
-        const s1 = Math.sin((1 - t) * om) / Math.sin(om), s2 = Math.sin(t * om) / Math.sin(om);
-        const v = [va[0]*s1 + vb[0]*s2, va[1]*s1 + vb[1]*s2, va[2]*s1 + vb[2]*s2];
-        const lat = Math.asin(v[2]) / D, lon = Math.atan2(v[1], v[0]) / D;
-        const lift = 1 + 0.22 * Math.sin(Math.PI * t);
-        const [x, y, z] = project(lon, lat, R * lift, cx, cy);
-        if (z < -0.15 * R) { started = false; continue; }
-        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-        endPt = [x, y, z];
+  // Formatters
+  function fmtNum(n) { return n == null ? "—" : Number(n).toLocaleString("en-US"); }
+  function fmtDuration(sec) {
+    if (sec == null || sec < 0) return "—";
+    if (sec < 60) return sec + "s";
+    if (sec < 3600) return Math.floor(sec / 60) + "m " + (sec % 60) + "s";
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (h < 48) return h + "h " + m + "m";
+    return Math.floor(h / 24) + "d " + (h % 24) + "h";
+  }
+  function fmtRunning(sec) {
+    if (sec == null) return "Running";
+    if (sec < 60) return "Running for " + sec + "s";
+    if (sec < 3600) { const m = Math.floor(sec / 60); return "Running for " + m + (m === 1 ? " minute" : " minutes"); }
+    const h = Math.floor(sec / 3600);
+    return "Running for " + h + (h === 1 ? " hour" : " hours");
+  }
+  function fmtBytes(b) {
+    if (b == null) return "—";
+    const u = ["B", "KB", "MB", "GB", "TB"];
+    let v = Number(b), i = 0;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return (i === 0 ? v : v.toFixed(1)) + " " + u[i];
+  }
+  function fmtAge(sec) {
+    if (sec == null) return "—";
+    if (sec < 60) return sec + "s ago";
+    if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+    if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+    return Math.floor(sec / 86400) + "d ago";
+  }
+  function shortHash(h) { return h && h.length > 10 ? h.slice(0, 6) + "…" + h.slice(-4) : (h || "—"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function showToast(id, msg, ok) {
+    const el = $(id);
+    el.textContent = msg;
+    el.className = "toast show " + (ok ? "ok" : "err");
+    setTimeout(() => el.classList.remove("show"), 5000);
+  }
+
+  // ==================== DOT-MATRIX 3D GLOBE (Canvas 2D, zero deps) ====================
+  // Natural Earth 1:110m (public domain): land polygon rings (coastlines + dot mask) and admin-0 land borders.
+  // Google-polyline-style delta encoding, precision 1/20 degree; lines separated by ';'.
+  const NE_PREC = 20;
+  const NE_LAND = "liA`cBVd@lDCp@KTMoDDs@]i@N;p{BUlADr@Mp@[WOiAFeAXKP;qmCy@q@POVEd@|BT~CP|ACr@KEQuAIa@M}A}@oAG{@F;`~AuDs@Do@E|@Vt@Cf@MGMo@F;lD?{@L`CO]Gg@H;e`@}@k@Bk@CWTvD?f@GTOYGkBH;ee@g@CPP\\zALr@?SOzAH\\K@OeASo@@ISAo@WQc@EULq@bA;iKoGPF\\E^Bv@RRJDNALSL`AJdAj@DLa@\\_ATw@x@KNCb@[l@DTj@\\t@Dh@XxEd@^PhG@KN}@FeAVj@JdACx@J@^m@JGNs@LsADiEb@eEPmCX{@^wDe@yCScBAqDNYQw@KcB?cKg@l@[?OlFFHMC]QI}BQ_BWc@OaGUeEe@gAYKOh@IMOYK}B]oAm@o@@SLo@@?OUMi@BILo@@eBKm@BONk@MwEa@{@U]Hi@Eq@`@m@GQOg@Ku@BOL_@McCEwADk@XuDIcE_@]Ik@c@i@DOLa@Hi@Cy@Xg@IMQmASuAM_BYe@B}@We@?_@GGOa@ImBQgAD_@JCP{@Vo@B{@Te@@aAWqBPoAB_@f@@JBPdAVENk@?BLf@^]Jm@Bm@Ec@_@o@W]a@wCO_@]YMsCm@}CA]IS[a@\\_@FuDA_AJsBKg@D}BcAw@NmAf@kA?uAI{@UiAIoA^k@AkARq@Bg@Ay@Yc@AmAFiAEgAFoAK}CIKc@YJEP]\\a@D_FEaBB[LFLYJwARqCPm@@YMcB`@_BFQNkAVeFH_CT[JBNfA|@r@DVLr@HhAh@Z^@^q@l@iABOPpEN`@VDPd@\\s@LUNqAZoEd@SRsBFc@LoBI_DT?rE~`M??sEe@UgAJs@M}@P{@SuBEuBXeJ^qBIiDF_BJyEUGS|GI`@OjBGGQ]_@FO~Ce@}DCy@LiC[_@KLOnBWfFKjBg@Jm@w@N_CIa@P}@CuC_@{@C@OLMKMs@GWLiBQoBEqCYy@D{@Es@FkBGqBFcF?yAQq@FyAUaAf@i@Ko@NcBNiBIiDLUQl@Yr@CTMVm@uDJi@JOLu@@{CQi@Hs@Ca@]a@Pm@Fq@C_@NuCLm@[g@Lu@CeATs@CqAQ{CO_ASGQBOp@}@@OCMa@_@EOJ_@SQkBs@MQo@Se@AiDu@WJNJf@J;lJ{Ks@Vw@HPRd@@RMLN`@Jj@CdAQp@Uh@Ut@k@mCn@SQMYc@Q[Dc@n@;oJmB_@PJLt@JPM`@PRQo@Wa@HWO;a`Dw@|@@Gk@YJc@BFX;{|AcJe@Lu@MWBAl@LLB^LIZZ^CVa@DYVc@AQYB;oa@BIP[OKN?N|@~@OR^?`@N`@`Ap@\\d@AXKh@CFMU]q@g@wAi@y@}@EU[QGN;_A}D]h@?YQHE\\_@L[@UMSBTx@\\?HJCPh@v@\\NVOWa@LUj@OAM[MEw@Na@p@s@N[MCUT_@HIb@;jHoPLHr@[r@q@BMO?ULsAbA;aM_EMJDRVDTEBQMKSBGE;g@UVFDMw@W?RXH;``MKBQGABR;uqLALDJQ?IYT;\\{@E^PCDI?]QJ;hqCw@En@KRBPFJLWFJG\\BPHF@`@|AvGbAXt@WJUR_BG[QG?KQ_@CWNk@Be@So@iAOw@o@KSDQQDU[?WMQa@z@;{sBFM^YO_@`@BPI`@ERIBI`@BTMXaBx@DHWVOj@OIOPIEEh@mAfAK^@n@Q`@XlCPb@\\Rt@fBLfAVJj@@b@Nj@`@v@YESTFb@ZtB_@XWPq@POf@EMQH]RZ`@DSUEUOSB]^`@XLL^^OAUl@k@EIrBk@fAB`BZd@ClA\\Td@x@Bb@Gv@FVRJAf@Vt@?~@a@?WYM?aATg@Bm@Pe@POB]Zq@QPLe@_@Z@S^w@Qu@BUO]C\\OYqAm@]@gA_@_AIw@{@Ae@[a@Q`@OGLQKSQHE_@]a@SGAIQB?Ic@Ks@h@q@BFUS_@QIDIOUWMUBa@G@S\\MUCo@Xa@HKCWJo@OQRXd@L?ENXf@AJoBfA_@HEJe@L[M_@{AFu@Me@DMQu@MOKRAXIBAPMRAb@;eVaCKLZANW_@J;vr@IN?t@[e@Gc@VBJ;eq@Of@AFEAOYDSP;a@IDF\\c@FWK?_@r@;pm@T`@FDCUe@e@OEIiAOODxAf@X\\;dGqAMHYAIN~ALMWU?IM;gE?DTz@Jt@E?M_@GYJ}@Q;gm@H?F\\Qd@[ECQHk@^;|Ag@XENQAEg@\\;d|@UmABGQiAROX{@Fo@Tl@Nj@OlAAnBYNBhAODQd@A[e@o@@q@PCN;s_@WRZB]O[IJ@P;oYVJBPMNYH]ECCJq@n@BH;zCs@T@DJh@PT?v@UCKy@@KSCTUCa@[BWW?GD@TJX;|]qANLXGFOg@AIJ;_CMO\\`@OrAAIUo@Ak@J;k[v@JHPe@f@]\\KKIs@\\]\\ER;vVeCI~@i@Va@i@m@Wc@?_AZi@FoCp@q@h@ETaAXIRd@BIZc@XYh@UA@P_@FJDi@PBJX@HIjAIt@o@Rc@r@Ox@VC\\\\L~@Ib@_@f@GHJr@?Q_@WKHi@Pa@lAa@`@Cz@c@JPLBH_@\\Si@M]@BKx@?NWb@EPSu@IUM_APEL;bJeB^d@\\Ff@GbBFD\\c@b@UQiAMBRPENTb@Ne@r@FLc@l@?XRJNMQa@d@NHKCMZWAe@XJEfBXBPIKe@De@N?L[QYa@kBa@]]Js@Bm@?e@]GH;iCH@b@TCDVQTJBNYJq@G_@MMARWBCN;r[vGj@?`@_@p@a@n@w@p@uAb@a@X_Ab@YRa@fAaABUwAH}B|Bg@?a@ZW`@]PN^c@NUp@[BSVHp@@|@;cNsHk@d@n@BJZ?b@d@Z?f@Nz@DMl@PNWZARMn@NLSz@ADu@RKPa@Da@Ce@WY]L]GGa@aAO_AgA_Aq@U]OASTAN{@VBNX@EPZLVb@]d@DP;sIeGEn@Ld@Li@RRM\\JPn@UH]KQXSJPPA\\TFKOa@o@YMP]IEQ[A@]_@PGb@;nw@vA`@HR_@Dy@Q_A[Te@dADf@PJ;tpD{Cf@?KI@OWEG@@\\;efFGf@r@V[QUCYUADZ]g@Bd@;zEf@t@d@iAqASe@G^n@p@;gCgBWJW??Pj@ZBy@;oCIKj@^IKd@RF@[JADWWB?OX]g@?IN;|Cc@J`@d@q@c@?MN;HyEYJKKBZMZH`@VJD`@I\\e@?q@TBTMHBP^SLSJLVWb@DRGAOKKJGDLRUDw@OJC}@Kc@W?;rhFHHHt@@@OEE_@?[H;bMNJDl@UEGOAc@BUHEHZ@;kDoAc@DCG_@?a@HGLU?@JQ?SNNNPG^ATHDILDNZHE@KXEj@?PDTKCKaAFMGPQ?OVEGIW@;ucFl@`@R`@K?a@QQcAKGNPPFT;jkIODFHEBYGUYHOR\\N;T}@JBJOQ@IDBB;XUVBWC;b@CR?DKICON;bA[PAQE?F;qbB]OLe@CiAr@c@F@H[@]NBHXDnB@YUNIXCLKFUV@n@Sr@ELGMIf@AZTN?DHb@?m@c@}@OaABc@L;uAg@H@HWLKGWK@M^?V;mwFd@P`@Ta@B]Wg@_@]QJ\\vA;vwFwCj@FBOm@AAH;_@?DZFC?UPS_@P;qgGmHCLTVNKRFJVXK?QUWWBOO]F;`|B{@ZNCHf@PREHO}AU;rLAUL{@??DUCDJx@BAGp@GGO;fIeBL^EJFThBg@CUo@BeAG;zFuBWZDr@PANLLI@q@HUU@SK;wcD`DN^ERRZp@RfA@v@l@ZO?]dAFn@Rl@?g@\\XbAXNRMIc@XKN[e@KUYg@S[[oAKk@Fg@eA[PqAu@Wq@Dk@OYi@GUv@?^d@h@Af@;hcDgEJ\\PGHYGOYME`@;}fDoA[F[QIl@z@H`@f@~@[Tj@j@@Dg@S_@k@AUuAo@h@]L;lbG_BaABRNLBr@QHMOKMR;iAeBfAKb@QaADg@NAF;blAVRD`ASJMb@MFIf@GNUCGgBPa@^g@POT;esAwAXb@YM[FLLa@JSIe@JJ\\[GQl@Nb@l@EIa@JCl@`@V?[Sd@IvB@DKWMPIa@Yi@}@WWc@MQ@\\b@;t~AeCe@AJj@a@^N?x@o@D]SB;mxIbCg@dAz@KVx@g@f@@Z\\WX^Fa@?qAI]Au@Vg@Cu@c@QNSQCW~@?f@Of@;`{D{@dAVx@Ea@i@Ti@uAq@_@?k@VTZEZ\\b@;kWeCV^h@UDQy@KMR;bnE{@f@LRIDQw@S[@OJ`@R;ozD}@h@j@sAEH`@b@b@g@@g@r@YDc@z@q@FDXRJORb@Tt@?bAHPGXPd@CZNTG{@i@c@I~@EHOi@KTUEY{@BEWZWn@GHIOQLKTR@g@RSMg@_@a@oA?;fjEq@VDp@Qg@G_@BAN;}jByANRPAHKOO[H;hBUl@TZAHI]Qu@??F;hoBk@yBR`@Jj@Ob@BHCAO;gkBiAEPUEoBb@CP]A[Jb@L|@ITQ~Ah@LWt@Ba@SQcA]B;iwA_@HXm@Xr@^tC`@bDQe@QtASeAG@KrAG[Y{@E}@X}@Uq@JaAUaAB;tkA[l@@HSQUc@E_@J?N\\P;|zBTYHF[kBDmAb@f@P`AB?f@NFd@ArAWFQf@El@BTMGMn@HQPTN?}CiEdA@V;ebBcBVLt@K`@Bt@Q_A]aAPc@V;qwIeAj@@DKq@O?X;j_MAr@@?Yg@Aw@Jj@L;emBv@?f@u@]o@XJ\\e@Xi@[[c@Ck@sBHs@RCR\\R[TDRlAZv@Df@K|@dAn@Zv@@^P@Xn@Bn@`@j@j@N^@l@{@Dc@bAw@GiAPeA`@{AZmBDF`@Mf@[l@{@d@]MUg@R_A\\S_ASm@[U[@YZa@n@]m@i@Nc@L}@[ImBL_@IuAb@MNeAB?`@Kp@e@D[Vy@Ue@k@YS_CfCNVyAl@}@HYJO`@_@DONAj@x@\\~@Lr@^`ADtAGdB@`@\\p@PfBxAa@G_As@sAa@{@Cc@Rd@ZYfAs@RaAEg@k@AZYNp@X~Bf@j@Z\\A@a@cAa@jBDGL|Bj@VXDZMTO?BMKH@HtBP^Hy@EKDv@JX?ACJJK?H\\Z\\BITKQZANb@n@I]TMBa@FPGVVEYLAd@K@Gt@V\\h@JXTRBRLDLj@Xh@h@DZGZ]~@S|@Bj@HVJBPCFQLGl@qAGYJU\\a@NEf@Pr@]nBBNBOb@d@F\\A\\U`@D\\IVB`@Fb@\\f@P\\b@?n@GLT~@DfAYfAY\\IVOPi@JON_BUs@WQcAeAS{@AIF@RTVFVEFNn@PIGDHfAVXa@FGEg@Bc@Ig@?_A\\IHDJCNJ\\Al@FBDn@OZo@n@?FSAIH}@SMKi@Fm@\\S?][QCEm@WSW?CG_@@aAo@WLFTVDMP@RNVM^QCG[JM@]q@QDQMKMZ[?YTALmACWP]BUKAI_BA`@JMP_@B]PG^S?i@VWXARM@e@`@o@FCG_@Ck@Ji@Lk@`@ENMA_@zAUD?Z\\`@KJgAD?f@_@YsBd@SVFTo@KmARy@A{@`@s@j@]Ja@@MJSjAN`AjApAt@nAH?J\\AhALvALNDt@f@r@Fh@^NHVh@?~@NZPj@Jn@^`@f@DZGVPx@ZTj@fA|@p@Pd@j@n@l@TZGTBd@OX?XU@Tq@`@BZWN@Rd@r@z@RnAHj@CGTF\\GTVLf@Bf@MLHCf@[JUKKRd@J^XL|@d@?^RJ\\g@\\e@FLb@l@TXl@d@NNRMf@YVr@Av@VDd@|@K~As@JWIWRYBeAOe@i@]z@Ke@c@MaAk@LUqAZKJp@XEYaCS[NsAQAcA{DF{@K_@Dq@Wo@_@yF@aAFw@h@W@OnAg@dBcANa@EIjC}Fz@i@KQPe@K[_@YU]HQLRVQGKFc@MEWq@BOq@YDKOA@SGOSA_@m@LIGUHe@IIFa@Z_@HUIIb@[P@FL\\RSTb@LDWDDJAFOj@G@HXOFGAOf@ULSCJFHTODGEWJEIGlAgACEI@FKJCBHV?rA]XAf@Wj@i@t@WhATjD{@h@]~@ONQj@URYHSMCBIIK?K^u@|A_B`@QFGEYj@[H[TCh@g@b@iA?MZOL@VKDNKp@w@v@CLGAGXm@l@c@fAATS@]b@XTHYjAs@Bq@l@]DB`@SVUSAMMAQ^]TIn@sAVw@XUPEBKrAUDUd@g@`@w@AIp@m@B_@TUGa@?a@L]Oe@IgAFu@Vu@EGy@LSd@IIRaAlBw@hAQTa@EYr@OD_@n@]@Sv@[Ja@r@a@Tc@dBCl@KpAi@jBUv@B|Bc@j@HGXrC`@DWQg@i@KHIr@TZZv@Z[Rd@ZpA\\HN|@TLPl@PZClBd@dAJDE}Bu@q@CSO}Am@E_@SUl@JJGTNXUJNLSf@NV?BWGOXMr@F|@[?U\\Q}@aA{@B_@S[B_@KFQTG[O`AHJF^Gv@Bz@INOp@UqCe@_@?DRsA?^Yn@MbAe@t@KUUeA?s@QGSi@SqBUe@B{@U}@F[PQGcA@@H{@Di@C_ETs@E{Gp@sA]y@D}B[[N]GGS[BcAb@u@YC\\q@EMKq@@yC^}ABu@Rv@RgAFmCKi@Vk@Sf@OYMoAEgA^m@CeAPwBEBWc@G}@L@d@Y_@_@@Qg@vAi@Ak@o@[s@Dg@Pw@j@b@RiAF;n\\oCRPwAKw@Rm@Sc@J_@f@SOZi@c@Eg@Dk@Pe@`AiCf@BN`ABYNLLjCQxBNjDHTQt@Kb@Dp@_@eEOlAIlC@TM}AO|@?dAI}@m@iBWi@F;aKKb@X|@[cAG]H;eb@JCH`CBv@WAMSA{ABcAT;vKA_@Vc@_@eBOcAh@DXoAKe@OmCf@ENiAGi@X_BLc@Pe@b@hAR}AX_AFy@b@}@BJZdAl@p@Q|@e@r@DDTqBr@Yf@L\\vCk@aBx@GLlBOrAUp@SMKtBg@AJrBD`@KY]}CELMMSs@g@JQLK|@SnAMWIh@W`@C^KTJfABfHY^Mi@Qx@?Ji@]c@i@OeBIZX;fP[o@FeACKJd@P{@PDb@`ANd@CZObB]?MqADj@Yo@S;}oHXtCEe@Oq@Cy@LCJ;~fHPh@\\l@AXc@ASSOg@K_DJz@b@n@F;`a@t@hBRRQ|ASoAiAd@WeCE_DHqAZrCf@p@Z?N;_rIsCl@N~@CjAMIMoDN;lpHBTNhBMSQy@Iq@X;kiHU^\\rCA`AHnAYU[u@GgB@qCT;noHm@]PARP\\`ABj@EAW`AB@_@i@@{@Mw@@CC;bKROLkACGPVRfCDbBP|@?BKqAQrDBv@Eu@g@e@KoBLgAVeABx@g@c@Mi@BMR;enEzExCAJQfAIDUi@I@SoAc@d@C_Bc@HQ{Em@eCGcAMmAE[NXJfGf@zBd@zBlAG^mA`@;h}D_Gm@JmA?a@LFNeAPoBB_AGqC?k@LGPVHz@Fr@CbEDhDQRi@f@OpAEl@KMOqA@;zYUD\\\\LnDXt@GuCw@sBE;}uGZKPc@GuB?yAR_@LHRrDl@kBNc@GUXOI_AEaCDGRgDDA_@uCF_ARQXVNq@^_ANe@i@_APcAImAJ]K_ADZc@s@QiJXa@VgB\\aDGoAFa@ND\\q@Hu@GqCFkAEeAb@o@K^YQQ_CJqACsBRw@P?|Cr@Pr@Ac@RW`@QHEPHHjAGpC`@vBr@LPx@YfB\\PMd@Nt@CLXn@d@ANm@HDx@b@@P^OPdARLl@x@HJf@x@d@N[d@sCQu@a@WAS}@GkC{AgA_@_@w@n@BV^dBj@^o@fBJbBbAa@VvCLC[|@Ep@RxBGbCJxGjD}@DSVe@HYSk@@y@j@A`@^f@Bn@P~@z@x@LZdCrBr@VX?VSt@\\DLNCPLJLAZh@Zj@PDTe@Va@l@IX?l@LTb@F^Nb@BDUG]Pi@]EZa@PGNJ@GTISUCc@h@Ov@JZRj@HUQFO]YRUnAh@XXd@@RPSZa@D?P_@Jk@[c@LY@ERv@JPTf@RRZk@TMd@s@bA?\\XHITWJN~@TBbBnClBdAl@DVPLMTRv@Rh@DLh@T@H[GOt@KfAf@^d@HZcA|Ac@VY^QhADfAnAr@pAdALYKY\\W`@Eb@}@b@Q`@?E]b@?Bj@`@|AAZY@WdAUVWBu@p@QXCpAMJOn@\\@rA{@DST[D_@LUC]FONOFSf@i@DVFUO_AB]K]JWAi@NURaBPa@fAp@l@MMq@Hc@\\m@COTC\\_@R}@PUb@ACNLTNGDFXGDLjAFA\\TVx@Xj@n@dAr@?PjAXH\\ItAPd@?bAR@P\\KLb@HLZNJd@e@`@_Bb@y@NiAb@w@\\_CDuAx@V\\Er@o@SMJOl@a@\\IJ[^_@`ELbDYPo@PGfAXn@Kf@_@f@Iv@{ARDXKNLVAa@zAu@f@@\\[n@@]ISKCKJFl@GNEAAJ_@Gw@B}A{AEBHVE^QXULu@L[b@MB?Hr@hAPAFHDr@P?XNJXX?NH?NPJTChAXH^fBb@`@Z\\?VNbAJXVz@@JUAUXy@GAD{@x@kAHa@ZYPGXe@Bs@Tk@f@WTs@fAaBR?Iy@\\bAHD\\]\\y@BBQh@u@dB_AvAFFAXs@j@Mf@HDEh@On@c@Va@rAmAv@sArA?PVF]PY`@S?qAMeAWa@AiAU@t@~@xCbAfBn@t@fCdB|@nAZNHNN@XfANLPn@AVYLH`A]~@MFGPChCGRZv@XVpAb@fBvABZS\\Gb@EAFx@IDDNNNpA`@PNCNI@PrAHP`@Xr@dAhA~@\\R|@NBJXEPFj@Gh@@tBd@NML?PQ?DDa@J[KE@_@hAyB\\_@N[^aCDeAb@q@\\gA^g@Dw@Ea@[yAm@{@As@^_AMWR_ARYAGNi@bBsBVi@[sAFESkAN[PEPW?IfAR^?`@u@ZYbBBvCx@b@KfAEn@D`AXP?h@S`BmAf@QRUJk@^g@TKH[^UPARYHg@EQP]POOE]q@BSKSCe@H{@CS\\c@Cc@[_@BKM[c@_@Km@MW[MWi@UOc@CuAgAHq@Su@Y[eAa@e@aA]?WNe@A{@He@Ui@G_A[eCISDe@OuADk@O[B?Ta@OAFRR?PMHD`@XRGTS@IPODm@Lq@Bu@PQ`@{AXk@Re@]H]MS[Q[Eu@FMPaAJILu@A_B\\o@Wc@C[BIRIK}@J_@WOs@i@gAB]IOLSMMVB`@IXV|@B^Uj@AFPZBd@Uj@@Vg@\\US_@XQm@e@{@AQ]kABo@Ym@IaAA_Cj@oAAo@UEOH[|DgB[Ea@a@VO{@O@G`AHZJd@@`@NAVSHi@AFLj@Dt@VTGGSj@Km@SJI|@I@Md@Bl@r@AHRHJCJn@RNNZQf@c@JFHn@@p@`@JYj@Ep@H[TRFT?TUDHGVSPNHk@\\?Td@IKRVBMb@X?`@QTy@b@i@HUTMBSIe@XWrBo@`@]IARQ?MXEJPJMAMIC^E^LB^MRe@RS`@k@^_@?GFHF_AXg@\\FLTSb@ENX[NBRN@T`@NBGa@GGZk@dAm@\\A^Q~@q@Je@r@Q|An@nAIx@J@n@d@Xr@Hj@bAOTTPHX\\FZ^vAAh@\\PCXc@d@ENHTERDAw@PCHOCYOMKg@Jm@A[NQw@[qCLaB?SWGoAdA}@|@OB]s@GcAHLm@e@P}A_@K_@wAYa@{@u@Oa@?GGa@AEF[QHe@PU?i@QUa@Ao@W@TJJCJUDHLJCZ\\K`@g@H?L}@Q_AZkCk@g@DCHe@?IOu@MD_ASWc@M_@\\_@AMu@NDVMBWcBOuABk@Uh@QfABfCTTUf@KIg@Rc@SWc@WuBs@BQv@QbAJf@XEXjC`A\\v@]Ze@Td@l@f@HN`ATd@p@CT^l@@Je@~@eBZWlAl@t@Fv@SLi@J{Ac@YiBa@oAi@gDcCqDoAwAQ_A@}@a@gA@gAG}B\\r@Hk@Xi@MaAVkBHwCj@]RCXl@T~@HrD]ZB_A\\Ez@qATESXQ[M_BXa@IZ]}Ag@c@Be@LW[`@WSW\\WoBJUTp@D?T_@L}@IIW}Eu@]@d@Vq@B[MiA?{@Qm@Vm@Yh@USMuBJgEx@[Sh@U?Gn@CKSTk@iAc@Yc@]GiBHGVd@^WJMZHv@k@VNXlAx@k@DOOk@IKSa@QVWSYj@AHW_@g@r@_@gAYH]S?UTNd@i@FP[cAOqAAiATb@a@Bi@eAGuDC^Sm@Ym@AmASiBCMKgBCa@HwAUiA?KOe@Q}AOcALt@FyAF;hgApk@S\\S?KJ`@@Ll@LHMn@e@H[Rw@D_AIAoA^MI[XAGa@e@Hc@K\\WJU^HBZLc@IOFMl@MPc@TI@Kg@B?]a@Ec@DEg@DWf@@`@IrAXPVd@Df@h@c@d@BX_AbA;tqDgl@zAAJKqA@[DDD;lSGhAJz@Ma@Ky@Cw@DLJ;sgDEvANdAIYIVKsAGOLw@H;|fD]rBF?Ei@KiAH;gPTx@F^IPMBOkABo@LJL;fDIONbCQxAAg@Kn@GBOyDR_@R;m_G?`FNgAu@a@CaCXHN;pkBw@cC\\bBNVZ`@FR`@n@@tAYc@Mz@IlAa@\\_@kBMULy@?MM{@Aq@L;_H[mALz@TrBBrBEFKx@?j@Q{BKy@Hg@KeBH;c_@ExAFDDl@Fj@IUKvAAiCGGJ}@Oy@FLD;_|@`AvADnBK`AO\\[t@GgBYuAImAR{Ad@Hb@;thF]o@Jv@JhA\\dABrAEh@O?M_@KfA@l@MVQw@]g@CPG}AAq@TeCN_@X;cViC_EFiAH@JdF`@uA?|Cb@dA^jBLvBDu@BXF_@PbBXPNv@JEFcA??FhBVfBItBDfCEBSiAIR[WAiBNt@Y~@E_@OeAIKMv@OPSmCD}@MdFAdAMnA[HMyDOy@Mq@@i@J_@U{BKoL@;wr@OyF\\hANnJDSFmCEwBLmAKa@Lj@VgH]wBFUNxDd@~BD{A@lAv@Aj@o@X~@@`AJiATI`@h@Bs@`@xABm@NJLnBDq@X?PnAORHu@Hs@XO^fAFnAg@MZl@R_DBvEbA`DLf@Lv@h@tAZhCT`@V@ZRX~@^O^f@fAv@@x@_@nA?f@UXg@dAq@RYDc@t@c@M]XMe@m@{@OOOI_@fBXp@K@[OSuBHfBg@f@D`@Im@e@fBsAr@O?OhBW`H@rBe@yDOjDIxAOEOiHe@OMjBMa@OiC[y@CNQyEQyB?k@JiBUkF^~AUEQeCWkC@s@MkCC_ID;";
+  const NE_BORDERS = "dbDocAUS?WbAY`AiA~@a@TUlAb@~@k@d@Kf@??wJ;y\\lm@aBEBDwCn@mB??OeA?y@j@Wj@SJa@JW_@a@A[Ny@hASn@y@RO?;yGbN]Y;rBEESDGS_@s@??Mf@a@Q??UiA?;GjAJ?CkA;FfCa@TYAEBBN;SNUI?SQ?GKKFc@e@QFs@O;GlGI[HC?QOA;j@w@HF\\MHDXIDB;mI`BBDGTFJJADR;eGwDVFd@l@Nr@S@MZ?f@SNiA@[`@cAEMDNb@@ZSn@RRWTKf@;pIv@C\\JXj@h@n@NV`@FZTNNS`@??OIIBO;mLlHTDPCA{@^Vb@ALUZAIOTYPc@KE?QWIBUKa@sAg@c@@;uBf~@bAA?wA;?M`CKPUA]Z@LM@k@]OKYBSUa@Mu@BWQEDOPGMOPOHm@OGDo@SmAWMJe@?e@]Y@a@We@?e@HEReAYg@Bg@Mc@Ye@[WJOGK?cAi@QMi@BI;yI|L_@sC;wBqDD`@b@^^DrAQe@{@DQxAk@^EhAaA;uDqAKTBt@i@FQGYHO~@]CMDLdA;jEsi@^TBNML`@L?PHJY\\;gDbC^An@ZRAVSJe@Ea@IMFQLECQFIT@;yFrBVG`@?@ZTC;cEyAb@`ANNP@NMJJNG;msE}BBl@RAFLPU;nuCs|@t@GGUFU;lJ|r@k@?SKOHYEGJPF`@G^Lb@?;o`AaWDb@;~FpjAMJR^TFFJLB\\]i@i@SGQJ;`n@weA@dA`CA?fBb@@HTEv@zC?FL;mI_GwC`B;`H|KGn@OHAZ;vAE@^d@HPR;qCw@ALOCc@Lg@Q]b@FVK?@JKJ;fCfCKWc@g@;gAZA^FPi@\\Dt@;cSwg@FRGd@H`@XTC\\y@p@QfA;oAqB@^z@d@?`@PH;qRq@LPEPHVK^?`H;|XpB?zATX@XxAHNLX?;??Cd@UX?Ro@F@Z;fEtGAOPa@Im@Q_@Jy@;{CrCRe@@SGc@HOB{@NSAK;c@?DT[V?RGF@zAIZ;KgFMKM?]V;??Cc@Yo@k@Cg@LMNU?QIo@RS?WQc@Cs@L_@UG@;m\\qIxM?;tKa@I|@_@b@V`B@r@r@d@Nt@OL?XY?BR;uJmGA~Cb@CZt@GHJJCPL\\MAGd@OJ@H;lHtC\\l@@z@c@v@QLE\\;zD??n@fA@;oCq@BNKT]CIFPl@QV?x@JPb@?RSBPf@LMZ\\T;cEyFUe@WUs@H;oDqHEPUVD`@AJMJ;yNeFm@FK]WPWIIF[@a@Ny@|@;_@j@LR;nOjNGBWK;??OT@VJB;dGtIClApA?@~Bs@v@;??a@GY@OHDB;{GhJFPTBVU?MMY_@B;fGcIc@|@m@j@OBKf@_@DYP;_@gGCN_@AcA`@FnCN^h@l@;aArD^?;jr@ytA_@OIRu@CIRPJFv@P@OVHZKHRXCL;aLuEl@Bl@QLFhAQNM;wMoMVD\\C;|AzEQHy@FRXD\\;iGuFIRJHONIRBLOX;vElCBPe@F;??WDCGg@EILw@H;iF}H{BBSDIJKn@VFa@fADJPBd@^KPn@On@?THTMNBRU\\ABKZCDHRGAK\\CRK;sJkGa@Es@Pa@@;[qAEF\\VKb@NL;c@r@i@HCHUEe@HCPFJi@`@@DYFKHNFf@BSd@;b^w@GLHb@HNV?Eh@;??BX;??GH@P;yQeF{@L?R;bAcAm@KiB?EFU@e@R;pHrFZHHL^BDF;??AR;kEKUHAHVHj@t@v@Dl@N^Gx@c@;yAlDCEb@OjAeAGQMHIGQA}@DQH;mCiDZ^h@KTH~AV`@M;P~@^HBNLBAJ\\GFFZA;cOkBKBq@r@B`@GP;KfAr@SbARfBCJQ;??HHCLSPNJHV;M_FQGq@BQHeAQ;oE{CmAIYVHFAJ_@@MVs@L]EWRqAJAJPRITDLf@@RJ@P;vKjE`@Eh@J?Rb@BZM^J\\A@YRK;Ud@lAR;kEg@SJJVHD;hEA?HJDBLPR;wYmAi@Ag@R;pC}AEC{AL}@XWEc@FMNWHHDSRZB\\KHD;lSwa@DZ}@Xd@\\m@l@X`@c@\\NXy@ZLRzBhA;eHfc@RnA;{C{COp@;}ItAXA\\d@;oAa@TS?UJ?E[R]p@UZe@I_@SM@WZKXm@;mJAc@G[UiACk@T_@Bm@`@[@C`@;bIvVj@}A;nJhBOKBQKSOJw@E}@DILQE]i@c@QsBO;df@s}@sBl@?|@MN;s]xm@Z?HQb@C;aEpDJBJG;qEs@GL;E^R?BXGBPFLp@;rFs\\RECUXY\\@`@[W]JG_@k@i@VC]qAk@_A?eCj@k@Q}@?s@RKKw@@IQ`A[g@SFIe@KZYQMuCMQIcBMc@QgAHMf@g@Is@L@Te@AcBe@LJq@^yAdBSUw@Vy@IUDQV[FQNs@ESX;nStGKB`@X]L[Io@Tr@Zl@ADKGQr@F^n@`@AHP]HG\\Tf@;t@G\\KDL`@FF^t@PFP\\Dh@O;iG{@KD[MMFKQW?KUOMUHBJK@B`@OJw@]eAB;qEeEDH|@RLNr@DLVj@CXFf@PEHHF;??Id@KCWFEf@;TxD_@R;sZ~CALLFCV\\Er@ZATT`@@PP`@\\I@h@HLCNRH;tDiFzAK|@YLQTEf@Y^KPF;sHrB[]SIq@HQJ;YzG@a@MF?];{DwFUCMVQH@~@d@^Bn@i@EIb@YFJ`@m@T]KAN;j@h@QJAV[@Hh@?b@i@WKDW?GM]@]^Cf@_@b@@`@LPb@Er@DX`@In@;v@qJAHU@Dm@SE;qEhIGXBn@bA^QVh@@`@N;vA}MUIgACa@UQLe@FFVSNg@H;jFdRLNXB@S`@QDF;gUzApAELl@LLTt@^Hd@KPBVRXCXHXWFY;jZcz@i@EiCu@a@Ji@?YRaBHg@YNWg@i@m@NqANG\\y@NwAKg@D_Ad@uADyAOy@[m@Po@C;mHlKmAm@Y[SJa@@DU}@OOWYV;zAvCDHl@BLPT@;n@hy@ER;{RoGAbG;l`DaD[WOL;oFa}@M?HPSLDRH@;wc@bA^XPAXYJ?;`DvDRXTHCZNp@vAf@;vBBH@;nBkAo@B;lQqIi@Z;{]|@WPFHULJJc@P?Z;trEyKsa@??OM?ETKFkBR_@C_AHa@KkCv@KPQAINQBDFi@POfAd@x@ONuCm@FWQGkA?KMaAg@eC?CI]GYq@]]MHYEQJ?t@YT;}bC|`@RT\\FJJTtAEN;eM~FpBvBr@@b@ZV?JL;??Z?NMb@NJPx@Gp@a@Z?LM;gCzJx@g@@WvCuA;dt@wb@D??TV?LH`AAJ^L@Pr@v@h@Jv@T^xAB;ab@ym@q@q@Mo@XS@u@Yc@e@?MOLM_C_Cg@?IUkADEYWA;qWfbB^Vh@NVANJd@Dn@I\\@;fAyASPI`@Nh@G`@JLJb@SH;u@aBH^Ir@MAMLQZAr@NFJZXWA_ANIHBVS;|AyTBl@ODZVTf@JlA;a@h@Kd@f@j@N@;jJcz@UQg@TFP;rsBf]?IHKIG?c@;yuCjI?lAl@x@;vqC~^HRRH;qbCyz@XcA;y@{@DJ;Ic@ISUODOPA;PxALEHZKBJD?HQE;Ko@CW;nGr\\SGCKOGa@VSCi@s@BWHIWACIQ@B\\C\\SLC`@E@;pK`@YKSu@]E[`@IBMG]@;uFtEVPz@HXINJ;vBsFCFg@?AG;sGfEz@ANN;gAU?URE;t@~QFKf@E;gAxAHu@LQ;bl@aw@MVObAKFFN;??r@DPNV@@\\l@NNRfAN~@\\?n@;wgB{J]R;sB|BOR;t@cBi@n@B^;cOdF_@EqAw@a@H[OSVLPk@D;b`EzZDb@VHD\\QZ;qC_BT`@CZOVFN;fCEK?EVW`@;}As@Jb@;sxByIHNm@t@aCn@a@?;lFbD`@j@?pCW`@;il@om@TP;xu@sLIIs@P;iq@zO`@T?ZfBzBn@Cj@h@YPE^URG`@vA?XX;d`DbVEJLLhATJH|@ODBQHCr@a@BAF\\JBNl@NFJ^BTU;sjCao@e@HOZ;M?L?;n@cBt@D;??ELBRm@T;??ZHKl@DLS^;??PDLIl@EPD;??bADl@Nt@Gj@JJG@TTP;iB~AlAj@l@O;kCTvAXg@f@RR\\DZXj@E;oMHhACnBoAz@[n@I;_OlOwBg@YoAP[;??FFvBSNq@;_KgMXlAODNTOx@]DCXd@b@;??c@l@g@P?`@SFAPx@RLl@;}FaNt@G;??AW~Ae@fAm@Pi@LEj@@LIB]t@UbAb@ETl@?;yVzCEH;??bCXVPMb@RNANHLd@?MXVHPVAVLJl@?BJ\\?TT@`@r@PZCFFVCf@DbAU;aO_KjADp@Kj@@CUk@DMK;mSeJ\\X`@B@f@TPlAM\\fAbBXc@bAXJAT;??VERMjCAx@OTFDV`AMXDHP;??jA`@N\\N?HSr@?Fa@R?Cg@n@]rBHd@c@dBo@dBV?rC;??R@Z_@XIl@FPJ;e]nFo@J;aCrEVPNd@_Cx@w@BURoBLA{@;[VAFc@NWGcA@AWNK;nCEYGA^;yCpER_AJ@DVTSKUQCSa@bBI@[RA^QLZ]RXNFLWHDVS~@;eNVj@h@;??l@XZ@Ph@NF{@xALb@LFc@p@Ch@Ob@h@lA;oCsNi@bAq@?M`@VJJLo@Vy@pA]ZIZDf@;??b@MPX`@M;y^eb@EF;j`CaRQFQj@;??bAT;sEjC`@@LH@RnEWfAJ;uB_DCP`@JFTj@Nd@?;pB_RWIk@Rs@Ak@He@QS]}@Kq@NNZ;??cBS;rDtYc@Im@LQH@LMDENMJ@BEDH@b@CCFZ\\;??u@F;tGh@FEIGHCJFVI@QXGBMTO;_@rENIDOEM;g@Of@N;??BMPO;??HB@GPRAJ;wBO\\@;t@UFF;`@c@RJDT;QwAOOTY;xCoEZ?pA`@IZk@X;??LRLBA`@^I~@DDHRKJ@;??j@KFH`@?;{Jg@bAQb@R\\M;gC^BNT?GFLX;??|@N`@A;??BRIN;jCs@BNPFZEHNP@FETLR?NG;W_AHDPC?HZT@RSGMP;??@JKLLJI^UBBP;v@aGH@DT;??`@QRBn@c@P?DM;qCLn@[b@H\\C;fI~_@|@?e@vIGDHZ~C?DHd@Bf@IFVJF;??r@y@l@Uf@HRCLJ;m_@uPMt@D^?`ANNW\\ANMTQE_@PQX;??hCjApBlAx@P;??j@B?Yj@QHQjGmD;uWrAZLTU~@O;gOx@?nAl@??N;??~HwCf@T;_IrMVFTNZh@d@Rp@?CLd@\\p@NNIFH^B;??EKPk@PEVWGQs@?Tc@?s@NY;??J@?J;??ONFT`@\\^rATNPr@ZLTON?VVH?\\bA;~WsHf@Bn@I;aF~AF@@LQn@PJ?VD?;??H?HNH?FIAONWRD;??H@Bc@R_@^?TF^d@;_PqFV@HGTDd@Nj@f@NFRCJFDZ\\`@?JHPAV;??XHDOP@FJn@A;wKeAp@d@;??b@?;pBt@XIR@LHh@];wEYtB@Cr@;aGoAGb@FNCJ^b@FX?xA;sO~C@R~@Sp@?;??fA?;??`AA;uP}Fs@^?Lk@d@IV]NEJ;??bA?`@LNGj@RPCPXx@Iz@]b@`@BZ;oUsLVfAVRRn@RHJh@;??Bn@T@LTWBUPENQHWj@;yGyGQBKI;JdAHE^@BW[c@;pIzO?i@m@gATaAR[;|B\\b@YHQp@JPCXa@;bJdA@VRl@HtADLj@f@Pd@A`@v@v@NE@KT?LNHC;??LFFZHB;wTqDJHJp@;??KPAn@;??InAWVUp@;??dA@HDJVGPJvAg@TIECh@\\?^g@\\CHUVJ^CLQj@C@KL?;??dADAo@JOAo@Fg@p@?CMR?@DX@N`@TEf@FVa@Rs@tBAj@H;uUsCRAJTXA;w@cAkCG;l@jInAc@;aB~EvB`@AZ;??\\DTNBLN@v@z@lAK;jAEfAP`BEZSfDBVQX?h@L;oONt@VNQzAN?lCf@@?rB;}JiBx@\\b@ZVh@TBJ^VF`@Ab@ORHFRf@\\ZBHMCY`@k@;cMcBdAE;gBxDFc@;??C{@\\sA;luCaq@CGGBMWG?;h@bDGK?Mc@[;uYbQDBRc@JLlA??VWB@N\\@?\\OLGTR~B;??RUJ?Yg@\\SVBLGVJZEVi@x@o@HB;??d@UJD^EHQn@U;uMd]\\Bb@cBKe@ROD]RY;iMfB@Mb@SjBJP`@PdA;aIjCSGST?^z@f@bBzA;??YCi@^MAgAn@WZPPKT;hSeSYk@Pa@IMFMOSA}@IMb@_A;qfBs][j@GA;~Hem@TC;sq@nLZCXa@;cAd@}@a@KJLRYTIA;fmAb_@hAAl@H;wl@lm@?rCb@RTBh@IFQNIPR;xaB}FDGl@AN^T[r@I`@b@;`BwMs@@GKw@]s@G@fAk@b@k@FOLk@RW?WJIr@J?Ol@kA@DVCLUJIVPp@CTJH;KIJH;qfDafAK\\QB;eBnB?R;??\\CCL;??CN;??IN;??QL;??QH;??QH;??a@N;nv@gR@X;k~@iDOCIZa@Ty@LY^Ln@MNeBJo@XWBQd@WT}BHu@Eg@Dy@Vo@?QJo@U_AM{@?m@My@c@R[SY_AJg@U}@O[Y[IyAACMb@[^K\\Lf@ETBHOo@eA;??o@Nw@Y?Qc@i@UK?UTI_@SeBG_BXu@pAMf@eAJo@ZOd@{@?a@OcAKd@r@Lj@Xd@n@E`@LI`@Dl@R@?R;zuBlJBDJ?;_q@{@b@ERP[|@;qB{APNbA@;";
+
+  // Decode polyline-encoded [lonDeg, latDeg] lines.
+  function decodeGeo(str) {
+    const lines = [];
+    let i = 0, x = 0, y = 0, cur = [];
+    const readVal = () => {
+      let result = 0, shift = 0, b;
+      do {
+        b = str.charCodeAt(i++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      return (result & 1) ? ~(result >> 1) : (result >> 1);
+    };
+    while (i < str.length) {
+      if (str.charCodeAt(i) === 59) { // ';'
+        if (cur.length > 1) lines.push(cur);
+        cur = []; i++;
+        continue;
       }
-      ctx.strokeStyle = "#FF4D2E"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.stroke();
-      if (endPt && endPt[2] > -0.1) { ctx.beginPath(); ctx.arc(endPt[0], endPt[1], 4, 0, Math.PI * 2); ctx.fillStyle = "#FF4D2E"; ctx.fill(); }
+      x += readVal();
+      y += readVal();
+      cur.push([x / NE_PREC, y / NE_PREC]);
     }
-    if (a[2] > -0.1) {
-      ctx.beginPath(); ctx.arc(a[0], a[1], 7, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,77,46,0.22)"; ctx.fill();
-      ctx.beginPath(); ctx.arc(a[0], a[1], 3.5, 0, Math.PI * 2); ctx.fillStyle = "#F7F7F5"; ctx.fill();
+    if (cur.length > 1) lines.push(cur);
+    return lines;
+  }
+
+  const LAND_POLYS = decodeGeo(NE_LAND);       // closed land rings (incl. Caspian hole)
+  const BORDER_LINES = decodeGeo(NE_BORDERS);  // country borders on land
+
+  // Even-odd ray cast across all land rings (handles holes correctly).
+  function isLand(lon, lat) {
+    let inside = false;
+    for (let k = 0; k < LAND_POLYS.length; k++) {
+      const poly = LAND_POLYS[k];
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi + 1e-12) + xi)) inside = !inside;
+      }
     }
+    return inside;
   }
-  function frame(ts) {
-    raf = 0;
-    if (!last) last = ts;
-    rot += (ts - last) * 0.00012; last = ts;
-    draw();
-    if (!reduce.matches && !document.hidden) raf = requestAnimationFrame(frame);
+
+  // Precompute unit-sphere XYZ for outline vertices once (cheap per-frame projection).
+  function toXYZLines(lines) {
+    return lines.map(ln => ln.map(pt => latLonToXYZ(pt[1], pt[0])));
   }
-  function start() { if (!raf && !reduce.matches && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
-  reduce.addEventListener?.("change", () => { if (reduce.matches) { cancelAnimationFrame(raf); raf = 0; draw(); } else start(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
-  window.addEventListener("resize", draw);
-  draw(); start();
-  return {
-    set(state, target, kind) { mode = { state, target, kind }; draw(); },
-    redraw: draw,
-  };
-})();
 
-/* ---------- sparkline ---------- */
-function sparkline(h) {
-  const svg = $("spark");
-  const W = 600, H = 120, pad = 8;
-  const samples = (h && h.samples) || [];
-  const pts = samples.filter(s => s.slot !== null && s.slot !== undefined);
-  let out = "";
-  for (let i = 1; i < 4; i++) { const y = pad + (H - 2 * pad) * i / 4; out += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#27272A" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }
-  if (pts.length < 2) {
-    out += '<text x="' + W / 2 + '" y="' + H / 2 + '" fill="#A1A1AA" font-size="13" text-anchor="middle" font-family="Geist Mono, monospace">' + (samples.length ? "Waiting for tip samples…" : "Collecting samples…") + '</text>';
-    svg.innerHTML = out; $("spark-left").textContent = samples.length + " / " + ((h && h.capacity) || 60) + " samples"; $("spark-right").textContent = "";
-    return;
+  // Build Fibonacci sphere dots once (~1,150 points -> fast, crisp dot-matrix look).
+  const GLOBE_DOTS = [];
+  const N_DOTS = 1500;
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N_DOTS; i++) {
+    const y = 1 - (i / (N_DOTS - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = GOLDEN * i;
+    const x = Math.cos(theta) * rad;
+    const z = Math.sin(theta) * rad;
+    const lat = Math.asin(y) * 180 / Math.PI;
+    const lon = Math.atan2(z, x) * 180 / Math.PI;
+    const land = isLand(lon, lat);
+    GLOBE_DOTS.push({ x, y, z, land });
   }
-  const t0 = samples[0].t, t1 = samples[samples.length - 1].t || t0 + 1;
-  const slots = pts.map(p => p.slot);
-  let lo = Math.min(...slots), hi = Math.max(...slots);
-  if (hi === lo) { hi = lo + 1; lo = lo - 1; }
-  const X = (t) => t1 === t0 ? W / 2 : pad + (W - 2 * pad) * (t - t0) / (t1 - t0);
-  const Y = (v) => H - pad - (H - 2 * pad) * (v - lo) / (hi - lo);
-  const line = pts.map(p => X(p.t).toFixed(1) + "," + Y(p.slot).toFixed(1)).join(" ");
-  const area = "M" + X(pts[0].t).toFixed(1) + "," + (H - pad) + " L" + line.replace(/ /g, " L") + " L" + X(pts[pts.length - 1].t).toFixed(1) + "," + (H - pad) + " Z";
-  out += '<path d="' + area + '" fill="rgba(255,77,46,0.10)"/>';
-  out += '<polyline points="' + line + '" fill="none" stroke="#FF4D2E" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
-  const lastP = pts[pts.length - 1];
-  out += '<circle cx="' + X(lastP.t).toFixed(1) + '" cy="' + Y(lastP.slot).toFixed(1) + '" r="3.5" fill="#F7F7F5" stroke="#FF4D2E" stroke-width="2" vector-effect="non-scaling-stroke"/>';
-  svg.innerHTML = out;
-  const span = Math.max(0, t1 - t0);
-  const adv = lastP.slot - pts[0].slot;
-  $("spark-left").textContent = "slot " + fmt(lo === pts[0].slot - 1 ? pts[0].slot : lo) + " → " + fmt(lastP.slot) + " (+" + fmt(adv) + ")";
-  $("spark-right").textContent = samples.length + " samples · " + dur(span) + " · every " + ((h && h.interval_seconds) || 10) + " s";
-}
 
-/* ---------- connections ---------- */
-function connTag(c) {
-  const map = { reachable: ["Reachable", "ok"], present: ["Present", "ok"], not_reachable: ["Not reachable", "warn"], not_observed: ["Not observed", ""], configured: ["Configured", ""], not_configured: ["Not configured", ""], unknown: ["Unknown", ""] };
-  return map[c.status] || [c.status, ""];
-}
-function renderConnections(s) {
-  const items = (s.connections && s.connections.items) || [];
-  $("conn-list").replaceChildren(...items.map(c => {
-    const li = document.createElement("li");
-    const [label, cls] = connTag(c);
-    const name = document.createElement("span"); name.className = "conn-name";
-    const d = document.createElement("span"); d.className = "cdot " + (cls || (c.kind !== "local_api" ? "accent" : ""));
-    name.append(d, document.createTextNode(c.name));
-    const tag = document.createElement("span"); tag.className = "tag " + cls; tag.textContent = label;
-    const tgt = document.createElement("div"); tgt.className = "conn-target"; tgt.textContent = c.target;
-    const src = document.createElement("div"); src.className = "conn-src"; src.textContent = "Status source: " + c.source + (c.detail ? " · " + c.detail : "");
-    li.append(name, tag, tgt, src);
-    return li;
-  }));
-  $("conn-note").textContent = (s.connections && s.connections.note) || "";
-}
+  function latLonToXYZ(latDeg, lonDeg) {
+    const lat = latDeg * Math.PI / 180;
+    const lon = lonDeg * Math.PI / 180;
+    return {
+      x: Math.cos(lat) * Math.cos(lon),
+      y: Math.sin(lat),
+      z: Math.cos(lat) * Math.sin(lon),
+    };
+  }
 
-/* ---------- connect drawer ---------- */
-function drawerItems(s) {
-  const cfg = s.configured || {};
-  const port = (listen, d) => { if (!listen) return d; const i = listen.lastIndexOf(":"); return i >= 0 ? listen.slice(i + 1) : d; };
-  const bf = port(cfg.minibf_listen_address, "3000"), ku = port(cfg.minikupo_listen_address, "1442"), gr = port(cfg.grpc_listen_address, "50051");
-  const sock = "/data/" + ((cfg.ouroboros_listen_path || "dolos.socket").split("/").pop());
-  return [
-    { name: "MiniBF · Blockfrost-compatible REST", value: "http://dolos:" + bf, snip: "curl http://dolos:" + bf + "/blocks/latest\ncurl http://dolos:" + bf + "/health" },
-    { name: "MiniKupo · Kupo-compatible", value: "http://dolos:" + ku, snip: "curl http://dolos:" + ku + "/health" },
-    { name: "UTxO RPC · gRPC / gRPC-Web", value: "dolos:" + gr, snip: "grpcurl -plaintext dolos:" + gr + " list" },
-    { name: "Ouroboros node-to-client socket", value: sock, snip: "# inside the Dolos container (path relative to /data)\n# CARDANO_NODE_SOCKET_PATH=" + sock },
-    { name: "Docker service hostnames", value: "dolos · idefy-cardano-dolos_dolos_1", snip: "docker network connect umbrel_main_network <your-container>" },
+  // Deterministic schematic anchor coordinates for relays (Phoenix local node -> global relays).
+  const LOCAL_ANCHOR = latLonToXYZ(33.4, -112.0);
+  const RELAY_ANCHORS = [
+    latLonToXYZ(50.1, 8.7),    // EU (Cardano Foundation)
+    latLonToXYZ(39.0, -77.5),  // US-East (Demeter)
+    latLonToXYZ(35.7, 139.7),  // Asia-Pacific
+    latLonToXYZ(51.5, -0.1),   // UK
+    latLonToXYZ(-23.5, -46.6), // South America
   ];
-}
-function renderDrawer(s) {
-  $("drawer-items").replaceChildren(...drawerItems(s).map(it => {
-    const box = document.createElement("div"); box.className = "conn-item";
-    const row = document.createElement("div"); row.className = "row";
-    const n = document.createElement("span"); n.className = "eyebrow"; n.textContent = it.name;
-    const b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy"; b.dataset.copyText = it.value;
-    row.append(n, b);
-    const v = document.createElement("div"); v.className = "val"; v.textContent = it.value;
-    box.append(row, v);
-    if (it.snip) {
-      const pre = document.createElement("pre"); pre.textContent = it.snip;
-      const sb = document.createElement("button"); sb.className = "copy"; sb.style.marginTop = "8px"; sb.textContent = "Copy snippet"; sb.dataset.copyText = it.snip;
-      box.append(pre, sb);
+  const MITHRIL_ANCHOR = latLonToXYZ(48.8, 2.3);
+
+  const globeCanvas = $("globe");
+  const gCtx = globeCanvas.getContext("2d");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rotY = 1.75; // starts facing North/South America + Atlantic + Europe/Africa
+  let tiltX = 0.32; // pitch (positive tilts the north pole toward the viewer)
+  let pulsePhase = 0;
+  let dragging = false;
+  let resumeAt = 0;       // timestamp after which auto-rotation may resume
+  let autoSpeed = 1;      // 0..1 ease-in factor for gentle resume
+  let lastFrameTs = 0;
+  let globeVisible = true;
+  const COAST_XYZ = toXYZLines(LAND_POLYS);
+  const BORDER_XYZ = toXYZLines(BORDER_LINES);
+
+  function project(pt, angleY, tiltX, cx, cy, R) {
+    const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+    const x1 = pt.x * cosY - pt.z * sinY;
+    const z1 = pt.x * sinY + pt.z * cosY;
+    const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+    const y2 = pt.y * cosX - z1 * sinX;
+    const z2 = pt.y * sinX + z1 * cosX;
+    // Negate x so east is on the right (standard orthographic globe, not mirrored).
+    return { sx: cx - x1 * R, sy: cy - y2 * R, z: z2 };
+  }
+
+  function drawArc(from, to, angleY, tiltX, cx, cy, R, opts) {
+    const steps = 36;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      let x = from.x * (1 - t) + to.x * t;
+      let y = from.y * (1 - t) + to.y * t;
+      let z = from.z * (1 - t) + to.z * t;
+      const len = Math.hypot(x, y, z) || 1;
+      const lift = 1 + Math.sin(Math.PI * t) * (opts.lift || 0.28);
+      x = (x / len) * lift;
+      y = (y / len) * lift;
+      z = (z / len) * lift;
+      pts.push(project({ x, y, z }, angleY, tiltX, cx, cy, R));
     }
-    return box;
-  }));
-}
-let lastFocus = null;
-function openDrawer() { lastFocus = document.activeElement; document.body.classList.add("drawer-open"); $("drawer").setAttribute("aria-hidden", "false"); $("close-connect").focus(); }
-function closeDrawer() { document.body.classList.remove("drawer-open"); $("drawer").setAttribute("aria-hidden", "true"); if (lastFocus) lastFocus.focus(); }
-$("open-connect").addEventListener("click", openDrawer);
-$("close-connect").addEventListener("click", closeDrawer);
-$("scrim").addEventListener("click", closeDrawer);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("drawer-open")) closeDrawer(); });
-
-/* ---------- render ---------- */
-function subtitle(s) {
-  const t = s.tip || {}, b = s.bootstrap || {};
-  switch (s.state) {
-    case "synced": return "Tip is <b>" + dur(t.age_seconds) + "</b> old · following " + esc(s.network || "the network");
-    case "syncing": return t.slot !== null && t.slot !== undefined ? "Catching up · tip is <b>" + dur(t.age_seconds) + "</b> behind wall clock" : "Dolos API is up · no chain tip yet";
-    case "bootstrapping": {
-      let x = "Mithril snapshot";
-      if (b.snapshot_bytes !== null && b.snapshot_bytes !== undefined) x += " · <b>" + (b.snapshot_human || "") + "</b> downloaded";
-      if (b.elapsed_seconds !== null && b.elapsed_seconds !== undefined) x += " · " + dur(b.elapsed_seconds) + " elapsed";
-      return x;
+    gCtx.save();
+    gCtx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) gCtx.moveTo(pts[i].sx, pts[i].sy);
+      else gCtx.lineTo(pts[i].sx, pts[i].sy);
     }
-    case "unreachable": return "Bootstrap finished earlier, but the Dolos API is not responding";
-    case "no_data": return "Waiting for Dolos · no chain data found yet";
+    if (opts.dashed) {
+      gCtx.setLineDash([4, 6]);
+      gCtx.strokeStyle = "rgba(161,161,170,0.42)";
+      gCtx.lineWidth = 1.3;
+      gCtx.stroke();
+    } else {
+      gCtx.strokeStyle = "rgba(255,77,46,0.28)";
+      gCtx.lineWidth = 5;
+      gCtx.stroke();
+      gCtx.strokeStyle = "#FF4D2E";
+      gCtx.lineWidth = 2.1;
+      gCtx.stroke();
+      // Animated pulse bead
+      const idx = Math.floor((pulsePhase % 1) * (pts.length - 1));
+      const p = pts[idx];
+      if (p) {
+        gCtx.beginPath();
+        gCtx.arc(p.sx, p.sy, 3.6, 0, Math.PI * 2);
+        gCtx.fillStyle = "#F7F7F5";
+        gCtx.shadowColor = "#FF4D2E";
+        gCtx.shadowBlur = 12;
+        gCtx.fill();
+      }
+    }
+    // Endpoint dot
+    const endP = pts[pts.length - 1];
+    gCtx.setLineDash([]);
+    gCtx.beginPath();
+    gCtx.arc(endP.sx, endP.sy, opts.dashed ? 3 : 4.2, 0, Math.PI * 2);
+    gCtx.fillStyle = opts.dashed ? "#A1A1AA" : "#FF4D2E";
+    gCtx.fill();
+    gCtx.restore();
   }
-  return s.state_detail || "";
-}
 
-function render(s) {
-  lastStatus = s;
-  $("hero").className = "hero-status s-" + s.state;
-  $("state-word").textContent = WORDS[s.state] || s.state;
-  $("state-sub").innerHTML = subtitle(s);
-  $("hero-eyebrow").textContent = "Cardano " + (s.network || "") + " · data node";
-  $("network").textContent = s.network || "—";
-  const t = s.tip || {};
-  for (const id of ["m-slot", "slot"]) $(id).textContent = fmt(t.slot);
-  for (const id of ["m-height", "height"]) $(id).textContent = fmt(t.height);
-  for (const id of ["m-epoch", "epoch"]) $(id).textContent = fmt(t.epoch);
-  $("hash").textContent = t.hash || "—";
-  $("time").textContent = t.time_iso ? new Date(t.time_iso).toLocaleString() : "—";
-  $("age").textContent = dur(t.age_seconds);
-  $("txcount").textContent = fmt(t.tx_count);
 
-  const cfg = s.configured || {};
-  const boot = s.state === "bootstrapping";
-  const target = boot ? cfg.mithril_aggregator : cfg.upstream_peer_address;
-  Globe.set(s.state, target || null, boot ? "mithril" : "upstream");
-  const host = (u) => (u || "").replace(/^https?:\/\//, "").split("/")[0];
-  let cap = "Illustration · positions are schematic, not geographic";
-  if (target && (s.state === "synced" || s.state === "syncing")) cap = '<span class="arc-key">●</span> arc → configured upstream ' + esc(host(target)) + " · schematic, not geographic";
-  else if (target && boot) cap = '<span class="arc-key">●</span> arc → Mithril aggregator ' + esc(host(target)) + " · schematic, not geographic";
-  $("globe-caption").innerHTML = cap;
-
-  renderConnections(s);
-  renderDrawer(s);
-
-  const b = s.bootstrap || {};
-  $("marker").textContent = s.bootstrap_complete_marker ? "Present (bootstrap complete)" : "Not present yet";
-  if (b.complete) {
-    $("boot-main").textContent = "Complete";
-    $("boot-sub").textContent = "Snapshot download directory is removed by Dolos after import.";
-  } else {
-    $("boot-main").textContent = (b.snapshot_human || "0 B") + " downloaded";
-    $("boot-sub").textContent = (b.elapsed_seconds !== null && b.elapsed_seconds !== undefined ? dur(b.elapsed_seconds) + " elapsed · " : "") + (b.stage_detail || "");
+  // Draw geographic polylines on the sphere with horizon clipping.
+  // Segments crossing the limb (z = 0) are cut exactly at the horizon and pushed
+  // onto the silhouette; alpha fades smoothly with depth so lines dissolve near the limb.
+  const OUTLINE_BUCKETS = 6;
+  function drawGeoLines(lines, angleY, tilt, cx, cy, R, maxAlpha, lineWidth) {
+    const paths = [];
+    for (let b = 0; b < OUTLINE_BUCKETS; b++) paths.push(new Path2D());
+    const limb = (sx, sy) => {
+      const dx = sx - cx, dy = sy - cy;
+      const d = Math.hypot(dx, dy) || 1;
+      return [cx + dx / d * R, cy + dy / d * R];
+    };
+    for (let k = 0; k < lines.length; k++) {
+      const ln = lines[k];
+      let prev = project(ln[0], angleY, tilt, cx, cy, R);
+      for (let i = 1; i < ln.length; i++) {
+        const cur = project(ln[i], angleY, tilt, cx, cy, R);
+        const a = prev, b = cur;
+        prev = cur;
+        if (a.z < 0 && b.z < 0) continue; // fully on the back hemisphere
+        let x0 = a.sx, y0 = a.sy, z0 = a.z;
+        let x1 = b.sx, y1 = b.sy, z1 = b.z;
+        if (a.z < 0 || b.z < 0) {
+          const t = a.z / (a.z - b.z);
+          const ix = a.sx + (b.sx - a.sx) * t, iy = a.sy + (b.sy - a.sy) * t;
+          const [lx, ly] = limb(ix, iy);
+          if (a.z < 0) { x0 = lx; y0 = ly; z0 = 0; }
+          else { x1 = lx; y1 = ly; z1 = 0; }
+        }
+        const depth = Math.max(0, Math.min(1, (z0 + z1) * 0.5));
+        const fade = Math.min(1, depth / 0.28); // smooth attenuation near the limb
+        const alpha = maxAlpha * fade * fade * (3 - 2 * fade) * (0.55 + 0.45 * depth);
+        if (alpha < 0.015) continue;
+        const bi = Math.min(OUTLINE_BUCKETS - 1, Math.floor(alpha / maxAlpha * OUTLINE_BUCKETS));
+        paths[bi].moveTo(x0, y0);
+        paths[bi].lineTo(x1, y1);
+      }
+    }
+    gCtx.save();
+    gCtx.lineWidth = lineWidth;
+    gCtx.lineJoin = "round";
+    gCtx.lineCap = "round";
+    for (let b = 0; b < OUTLINE_BUCKETS; b++) {
+      const alpha = maxAlpha * (b + 0.5) / OUTLINE_BUCKETS;
+      gCtx.strokeStyle = "rgba(247,247,245," + alpha.toFixed(3) + ")";
+      gCtx.stroke(paths[b]);
+    }
+    gCtx.restore();
   }
-  $("boot-snap").textContent = b.complete ? "—" : (b.snapshot_present ? (b.snapshot_files ?? 0) + " files in snapshot/" : "snapshot/ not present");
-  $("boot-note").textContent = b.measurement_note || "";
 
-  sparkline(s.tip_history);
+  function renderGlobe() {
+    const w = globeCanvas.width, h = globeCanvas.height;
+    const cx = w * 0.5, cy = h * 0.5;
+    const R = Math.min(w, h) * 0.42;
 
-  const d = s.disk || {};
-  $("disk-used").textContent = d.available ? d.used_human + " (" + (d.percent_of_budget ?? 0).toFixed(1) + "% of budget)" : (d.error || "unavailable");
-  $("disk-budget").textContent = d.budget_gb + " GB soft budget";
-  $("disk-free").textContent = gib(d.filesystem_free_bytes);
-  $("uptime").textContent = dur(s.dashboard_uptime_seconds);
-  $("history-window").textContent = cfg.max_history_seconds ? "rolling ~" + Math.round(cfg.max_history_seconds / 86400) + " days" : "—";
-  const bar = $("disk-bar");
-  const pct = Math.min(100, d.percent_of_budget ?? 0);
-  bar.style.width = pct + "%";
-  bar.className = pct >= 100 ? "bad" : pct >= 80 ? "warn" : "";
+    gCtx.clearRect(0, 0, w, h);
 
-  $("detail").textContent = s.state_detail || "—";
-  $("minibf").textContent = s.minibf_reachable ? "Reachable (probed)" : "Not reachable (probed)";
-  $("cfg-state").textContent = cfg.available ? "Read (upstream " + (cfg.upstream_peer_address || "—") + ")" : (cfg.error || "unavailable");
-  $("notes").replaceChildren(...(s.security_notes || []).map(n => { const li = document.createElement("li"); li.textContent = n; return li; }));
-  $("generated").textContent = "updated " + new Date(s.generated_at).toLocaleTimeString();
-  $("dashver").textContent = "dashboard v" + (s.dashboard_version || "");
-}
+    // Subtle atmosphere sphere glow
+    const grad = gCtx.createRadialGradient(cx - R * 0.22, cy - R * 0.22, R * 0.1, cx, cy, R * 1.08);
+    grad.addColorStop(0, "rgba(255,255,255,0.035)");
+    grad.addColorStop(0.75, "rgba(24,24,27,0.18)");
+    grad.addColorStop(1, "rgba(11,11,13,0)");
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
+    gCtx.fillStyle = grad;
+    gCtx.fill();
 
-async function refresh() {
-  try {
-    const r = await fetch("api/status", { cache: "no-store" });
-    render(await r.json());
-  } catch (e) {
-    $("hero").className = "hero-status s-unreachable";
-    $("state-word").textContent = "Unreachable";
-    $("state-sub").textContent = "Dashboard API error: " + String(e);
+    // Subtle sphere rim
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    gCtx.strokeStyle = "rgba(247,247,245,0.08)";
+    gCtx.lineWidth = 1;
+    gCtx.stroke();
+
+    // Render dot-matrix sphere
+    for (let i = 0; i < GLOBE_DOTS.length; i++) {
+      const d = GLOBE_DOTS[i];
+      const p = project(d, rotY, tiltX, cx, cy, R);
+      if (p.z < -0.15) continue; // cull deep back dots for crispness
+      const depth = (p.z + 0.15) / 1.15;
+      if (d.land) {
+        const r = 1.2 + depth * 1.35;
+        const alpha = 0.16 + depth * 0.72;
+        gCtx.fillStyle = "rgba(247,247,245," + alpha.toFixed(2) + ")";
+        gCtx.beginPath();
+        gCtx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+        gCtx.fill();
+      } else if (p.z > 0.05) {
+        // Subtle ocean grid dots
+        const alpha = 0.03 + depth * 0.07;
+        gCtx.fillStyle = "rgba(161,161,170," + alpha.toFixed(2) + ")";
+        gCtx.beginPath();
+        gCtx.arc(p.sx, p.sy, 0.9, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+    }
+
+    // Coastline + country outlines (front hemisphere only), beneath the relay arcs
+    drawGeoLines(BORDER_XYZ, rotY, tiltX, cx, cy, R, 0.20, 0.8);
+    drawGeoLines(COAST_XYZ, rotY, tiltX, cx, cy, R, 0.52, 1.15);
+
+    // Draw local node marker
+    const lp = project(LOCAL_ANCHOR, rotY, tiltX, cx, cy, R);
+    gCtx.beginPath();
+    gCtx.arc(lp.sx, lp.sy, 4.5, 0, Math.PI * 2);
+    gCtx.fillStyle = "#5EEAD4";
+    gCtx.fill();
+
+    // Draw active + standby relay arcs (or Mithril arc while bootstrapping)
+    const isBoot = lastStatus && lastStatus.state === "bootstrapping";
+    if (isBoot) {
+      drawArc(LOCAL_ANCHOR, MITHRIL_ANCHOR, rotY, tiltX, cx, cy, R, { dashed: false, lift: 0.32 });
+    } else {
+      const relays = (lastStatus && lastStatus.relay_pool && lastStatus.relay_pool.relays) || [];
+      relays.forEach((rel, i) => {
+        const anchor = RELAY_ANCHORS[i % RELAY_ANCHORS.length];
+        if (rel.role !== "active") {
+          drawArc(LOCAL_ANCHOR, anchor, rotY, tiltX, cx, cy, R, { dashed: true, lift: 0.22 + (i % 2) * 0.08 });
+        }
+      });
+      relays.forEach((rel, i) => {
+        const anchor = RELAY_ANCHORS[i % RELAY_ANCHORS.length];
+        if (rel.role === "active") {
+          drawArc(LOCAL_ANCHOR, anchor, rotY, tiltX, cx, cy, R, { dashed: false, lift: 0.32 });
+        }
+      });
+    }
+
   }
-}
-refresh();
-setInterval(refresh, 10000);
+
+  // Animation loop: slow auto-rotation, paused while dragging, gently resumed after release.
+  function globeFrame(ts) {
+    const dt = lastFrameTs ? Math.min(64, ts - lastFrameTs) : 16.7;
+    lastFrameTs = ts;
+    if (!reducedMotion) {
+      if (!dragging && ts >= resumeAt) {
+        autoSpeed = Math.min(1, autoSpeed + dt / 1200); // ease back in over ~1.2 s
+        rotY += 0.0028 * autoSpeed * (dt / 16.7);
+      }
+      pulsePhase += 0.008 * (dt / 16.7);
+    }
+    renderGlobe();
+    if (!reducedMotion && globeVisible) requestAnimationFrame(globeFrame);
+    else lastFrameTs = 0;
+  }
+  function redrawGlobeOnce() { if (reducedMotion) renderGlobe(); }
+
+  // Drag-to-rotate (pointer + touch). Yaw follows horizontal drag, pitch is clamped.
+  (() => {
+    const PITCH_MIN = -0.35, PITCH_MAX = 1.05;
+    let pid = null, lx = 0, ly = 0;
+    const scale = () => (globeCanvas.getBoundingClientRect().width || 440) / globeCanvas.width;
+    globeCanvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pid = e.pointerId; dragging = true; lx = e.clientX; ly = e.clientY;
+      autoSpeed = 0;
+      globeCanvas.classList.add("dragging");
+      try { globeCanvas.setPointerCapture(pid); } catch (_) {}
+    });
+    globeCanvas.addEventListener("pointermove", (e) => {
+      if (!dragging || e.pointerId !== pid) return;
+      const k = scale() || 1;
+      const R = Math.min(globeCanvas.width, globeCanvas.height) * 0.42 * k;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      rotY += dx / R; // grab-the-globe feel: surface follows the pointer
+      tiltX = Math.max(PITCH_MIN, Math.min(PITCH_MAX, tiltX + dy / R));
+      if (rotY > Math.PI * 4 || rotY < -Math.PI * 4) rotY = rotY % (Math.PI * 2);
+      redrawGlobeOnce();
+    });
+    const end = (e) => {
+      if (!dragging || (e && e.pointerId !== pid)) return;
+      dragging = false; pid = null;
+      globeCanvas.classList.remove("dragging");
+      resumeAt = performance.now() + 900; // brief pause, then gentle resume
+      redrawGlobeOnce();
+    };
+    globeCanvas.addEventListener("pointerup", end);
+    globeCanvas.addEventListener("pointercancel", end);
+    globeCanvas.addEventListener("lostpointercapture", end);
+  })();
+
+  // Pause rendering when the globe scrolls off-screen (saves CPU on mobile).
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      const vis = entries[0].isIntersecting;
+      if (vis && !globeVisible) { globeVisible = true; if (!reducedMotion) requestAnimationFrame(globeFrame); }
+      globeVisible = vis;
+    }).observe(globeCanvas);
+  }
+  renderGlobe();
+  if (!reducedMotion) requestAnimationFrame(globeFrame);
+
+  // ==================== RENDERING ====================
+  function renderDonut(activeCnt, standbyCnt, offlineCnt) {
+    const total = Math.max(1, activeCnt + standbyCnt + offlineCnt);
+    const C = 2 * Math.PI * 70; // ~439.82
+    const activeLen = (activeCnt / total) * C;
+    const standbyLen = (standbyCnt / total) * C;
+    const offlineLen = (offlineCnt / total) * C;
+
+    const elAct = $("donut-active");
+    const elStb = $("donut-standby");
+    const elOff = $("donut-unreach");
+
+    elAct.setAttribute("stroke-dasharray", activeLen.toFixed(1) + " " + C.toFixed(1));
+    elAct.setAttribute("stroke-dashoffset", "0");
+
+    elStb.setAttribute("stroke-dasharray", standbyLen.toFixed(1) + " " + C.toFixed(1));
+    elStb.setAttribute("stroke-dashoffset", (-activeLen).toFixed(1));
+
+    elOff.setAttribute("stroke-dasharray", offlineLen.toFixed(1) + " " + C.toFixed(1));
+    elOff.setAttribute("stroke-dashoffset", (-(activeLen + standbyLen)).toFixed(1));
+
+    $("donut-num").textContent = String(activeCnt + standbyCnt);
+    $("donut-sub").textContent = (activeCnt + standbyCnt) === 1 ? "relay ready" : "relays ready";
+    $("leg-active").textContent = String(activeCnt);
+    $("leg-standby").textContent = String(standbyCnt);
+    $("leg-offline").textContent = String(offlineCnt);
+  }
+
+  function renderSparkline(hist) {
+    const svg = $("sparkline");
+    const samples = (hist && hist.samples) || [];
+    $("spark-meta").textContent = samples.length + " samples · " + ((hist && hist.interval_seconds) || 10) + "s interval";
+    if (samples.length < 2) {
+      svg.innerHTML = '<text x="12" y="58" fill="#A1A1AA" font-size="12" font-family="Geist Mono, monospace">Collecting tip-history samples…</text>';
+      return;
+    }
+    const vals = samples.map(s => (s.age_seconds != null ? s.age_seconds : 0));
+    const maxV = Math.max(60, ...vals);
+    const W = 480, H = 110, pad = 10;
+    const pts = vals.map((v, i) => {
+      const x = pad + (i / (vals.length - 1)) * (W - pad * 2);
+      const y = H - pad - (Math.min(v, maxV) / maxV) * (H - pad * 2);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    });
+    const area = pad + "," + (H - pad) + " " + pts.join(" ") + " " + (W - pad) + "," + (H - pad);
+    svg.innerHTML =
+      '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF4D2E" stop-opacity="0.32"/><stop offset="100%" stop-color="#FF4D2E" stop-opacity="0"/></linearGradient></defs>' +
+      '<polygon points="' + area + '" fill="url(#sg)"/>' +
+      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#FF4D2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+
+  function renderEndpoints(listEl, eps, withCopy) {
+    listEl.innerHTML = (eps || []).map(ep => {
+      const copyHtml = withCopy ? '<button class="copy-btn" type="button" data-copy="' + esc(ep.internal) + '">Copy</button>' : '';
+      return '<li><div><div style="font-weight:500;font-size:13.5px">' + esc(ep.name) + '</div><div class="mono" style="color:var(--color-text-muted)">' + esc(ep.internal) + '</div></div>' + copyHtml + '</li>';
+    }).join("");
+    if (withCopy) {
+      listEl.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy);
+            const old = btn.textContent;
+            btn.textContent = "Copied";
+            setTimeout(() => btn.textContent = old, 1400);
+          } catch (_) {}
+        });
+      });
+    }
+  }
+
+  function renderSettingsRelays(pool) {
+    const relays = (pool && pool.relays) || [];
+    $("set-pool-count").textContent = relays.length + (relays.length === 1 ? " relay" : " relays");
+    $("settings-relay-list").innerHTML = relays.map((r, idx) => {
+      const isAct = r.role === "active";
+      let statusPill = '<span class="pill">Probing</span>';
+      if (isAct && r.status !== "unreachable") statusPill = '<span class="pill accent">Active</span>';
+      else if (r.status === "healthy") statusPill = '<span class="pill ok">Standby · Healthy</span>';
+      else if (r.status === "unreachable") statusPill = '<span class="pill err">Unreachable</span>';
+
+      const stats = [
+        r.rtt_ms != null ? ("RTT " + r.rtt_ms + " ms") : (r.last_error ? ("Error: " + r.last_error) : "Probing…"),
+        isAct && r.tunnel_uptime_seconds != null ? ("Tunnel " + fmtDuration(r.tunnel_uptime_seconds)) : null,
+        (r.bytes_in || r.bytes_out) ? ("In " + fmtBytes(r.bytes_in) + " / Out " + fmtBytes(r.bytes_out)) : null,
+      ].filter(Boolean).join(" · ");
+
+      return (
+        '<div class="relay-row ' + (isAct ? "is-active" : "") + '">' +
+          '<div class="relay-row-info">' +
+            '<div class="relay-row-top">' +
+              '<span class="relay-rank">#' + (idx + 1) + '</span>' +
+              '<span class="relay-row-name">' + esc(r.name) + '</span>' +
+              statusPill +
+              (r.custom ? '<span class="pill">Custom</span>' : '') +
+            '</div>' +
+            '<div class="relay-row-addr">' + esc(r.address) + '</div>' +
+            '<div class="relay-row-stats">' + esc(stats) + '</div>' +
+          '</div>' +
+          '<div class="relay-row-actions">' +
+            '<button class="btn-ghost" type="button" data-move="up" data-idx="' + idx + '" ' + (idx === 0 ? "disabled" : "") + ' aria-label="Move up">↑</button>' +
+            '<button class="btn-ghost" type="button" data-move="down" data-idx="' + idx + '" ' + (idx === relays.length - 1 ? "disabled" : "") + ' aria-label="Move down">↓</button>' +
+            (r.custom ? '<button class="btn-danger" type="button" data-del="' + esc(r.id) + '">Remove</button>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    $("settings-relay-list").querySelectorAll("[data-move]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.idx);
+        const dir = btn.dataset.move === "up" ? -1 : 1;
+        const ids = relays.map(r => r.id);
+        const swap = idx + dir;
+        if (swap < 0 || swap >= ids.length) return;
+        [ids[idx], ids[swap]] = [ids[swap], ids[idx]];
+        await fetch("api/relays", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: ids }) });
+        refresh();
+      });
+    });
+    $("settings-relay-list").querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        await fetch("api/relays/" + encodeURIComponent(btn.dataset.del), { method: "DELETE" });
+        refresh();
+      });
+    });
+  }
+
+  function renderStatus(st) {
+    lastStatus = st;
+    $("net-chip").textContent = st.network || "Preprod";
+    $("blocks-sub").textContent = "Cardano " + (st.network || "Preprod") + " · MiniBF";
+
+    // Uptime + Live Dot
+    const dot = $("live-dot");
+    dot.className = "live-dot" + (st.state === "synced" ? "" : (st.state === "unreachable" || st.state === "no_data" ? " err" : " warn"));
+    $("uptime-text").textContent = fmtRunning(st.dashboard_uptime_seconds);
+
+    // Relay pool summary
+    const pool = st.relay_pool || { relays: [] };
+    const relays = pool.relays || [];
+    const activeRelay = relays.find(r => r.role === "active") || relays[0];
+    const activeHealthy = activeRelay && activeRelay.status !== "unreachable" ? 1 : 0;
+    const standbyHealthy = relays.filter(r => r.role !== "active" && r.status === "healthy").length;
+    const offlineCount = relays.filter(r => r.status === "unreachable").length;
+
+    if (activeRelay) {
+      const rttTxt = activeRelay.rtt_ms != null ? (" · " + activeRelay.rtt_ms + " ms") : "";
+      $("active-relay-chip-text").textContent = "Active · " + activeRelay.name + rttTxt;
+    } else {
+      $("active-relay-chip-text").textContent = "No relays configured";
+    }
+
+    // Hero status block (truthful: 100% ONLY when synced!)
+    const hState = $("hero-state");
+    const hPct = $("hero-pct");
+    const hSub = $("hero-sub");
+    const activeDesc = activeRelay
+      ? ("Active: " + activeRelay.name + (activeRelay.rtt_ms != null ? " (" + activeRelay.rtt_ms + " ms)" : ""))
+      : "No active relay";
+    const standbyDesc = standbyHealthy + (standbyHealthy === 1 ? " standby ready" : " standbys ready");
+
+    if (st.state === "synced") {
+      $("hero-label").textContent = "Blockchain";
+      hState.textContent = "Synchronized";
+      hPct.textContent = "100%";
+      const ageTxt = st.tip && st.tip.age_seconds != null ? ("Tip is " + st.tip.age_seconds + "s old") : "Tip current";
+      hSub.textContent = ageTxt + " · " + activeDesc + " · " + standbyDesc;
+    } else if (st.state === "bootstrapping") {
+      $("hero-label").textContent = "Mithril Bootstrap";
+      hState.textContent = "Bootstrapping";
+      hPct.textContent = "";
+      const b = st.bootstrap || {};
+      const dl = b.snapshot_human ? (b.snapshot_human + " downloaded") : "Downloading Mithril snapshot";
+      const el = b.elapsed_seconds != null ? (" · " + fmtDuration(b.elapsed_seconds) + " elapsed") : "";
+      hSub.textContent = dl + el + " · " + (b.stage_detail || "Verifying immutable ledger");
+    } else if (st.state === "syncing") {
+      $("hero-label").textContent = "Blockchain";
+      hState.textContent = "Syncing";
+      hPct.textContent = "";
+      const ageTxt = st.tip && st.tip.age_seconds != null ? ("Tip is " + fmtDuration(st.tip.age_seconds) + " behind") : "Catching up to chain tip";
+      hSub.textContent = ageTxt + " · " + activeDesc + " · " + standbyDesc;
+    } else {
+      $("hero-label").textContent = "Blockchain";
+      hState.textContent = "Unavailable";
+      hPct.textContent = "";
+      hSub.textContent = st.state_detail || "Dolos MiniBF is not responding.";
+    }
+
+    // Connections Donut card
+    const fc = pool.failover_count || 0;
+    $("failover-pill").textContent = fc + (fc === 1 ? " failover" : " failovers");
+    $("proxy-listen-label").textContent = "Proxy " + (pool.proxy_listen || ":30010");
+    renderDonut(activeHealthy, standbyHealthy, offlineCount);
+
+    $("relay-mini-list").innerHTML = relays.slice(0, 4).map(r => {
+      const isAct = r.role === "active";
+      const dotColor = isAct ? "#FF4D2E" : (r.status === "healthy" ? "#5EEAD4" : (r.status === "unreachable" ? "#F87171" : "#A1A1AA"));
+      const rttStr = r.status === "unreachable" ? "offline" : (r.rtt_ms != null ? r.rtt_ms + " ms" : "probing");
+      return (
+        '<li>' +
+          '<div class="relay-mini-left">' +
+            '<span class="leg-swatch" style="background:' + dotColor + '"></span>' +
+            '<div style="min-width:0">' +
+              '<div class="relay-mini-name">' + esc(r.name) + (isAct ? ' <span style="color:var(--color-accent);font-size:11px;font-family:var(--font-mono)">ACTIVE</span>' : '') + '</div>' +
+              '<div class="relay-mini-addr">' + esc(r.address) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="relay-mini-rtt">' + esc(rttStr) + '</div>' +
+        '</li>'
+      );
+    }).join("");
+
+    // Latest Blocks 5-tile row
+    const blocks = st.recent_blocks || [];
+    if (blocks.length === 0) {
+      $("blocks-grid").innerHTML = "";
+      $("blocks-empty").style.display = "block";
+    } else {
+      $("blocks-empty").style.display = "none";
+      $("blocks-grid").innerHTML = blocks.slice(0, 5).map((b, i) => {
+        const metaParts = [];
+        if (b.tx_count != null) metaParts.push(b.tx_count + (b.tx_count === 1 ? " tx" : " txs"));
+        if (b.size != null && b.size > 0) metaParts.push(fmtBytes(b.size));
+        return (
+          '<div class="block-tile ' + (i === 0 ? "latest" : "") + '">' +
+            '<div>' +
+              '<div class="block-num">#' + esc(fmtNum(b.height)) + '</div>' +
+              '<div class="block-meta">' + esc(metaParts.join(" · ") || ("Slot " + fmtNum(b.slot))) + '</div>' +
+            '</div>' +
+            '<div class="block-foot">' +
+              '<span>' + esc(shortHash(b.hash)) + '</span>' +
+              '<span>' + esc(fmtAge(b.age_seconds)) + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    // Insights tab
+    renderSparkline(st.tip_history);
+    $("ins-slot").textContent = st.tip ? fmtNum(st.tip.slot) : "—";
+    $("ins-epoch").textContent = st.tip ? ("E" + fmtNum(st.tip.epoch) + " · #" + fmtNum(st.tip.height)) : "—";
+    $("ins-tunnels").textContent = (pool.active_tunnels || 0) + ((pool.active_tunnels || 0) === 1 ? " active tunnel" : " active tunnels");
+    $("ins-active-relay").textContent = activeRelay ? activeRelay.name : "—";
+    $("ins-rtt").textContent = activeRelay
+      ? (fmtDuration(activeRelay.tunnel_uptime_seconds) + " · " + (activeRelay.rtt_ms != null ? activeRelay.rtt_ms + " ms" : "—"))
+      : "—";
+    $("ins-bytes").textContent = activeRelay
+      ? (fmtBytes(activeRelay.bytes_in) + " / " + fmtBytes(activeRelay.bytes_out))
+      : "—";
+    $("ins-failovers").textContent = fc + " · stall > " + (pool.stall_threshold_seconds || 180) + "s";
+
+    // Storage
+    const disk = st.disk || {};
+    const pct = disk.percent_of_budget != null ? Math.min(100, Math.max(0, disk.percent_of_budget)) : 0;
+    $("disk-pct").textContent = disk.available ? (pct.toFixed(1) + "% of " + disk.budget_gb + " GB") : "Unavailable";
+    $("disk-bar").style.width = pct.toFixed(1) + "%";
+    $("disk-used").textContent = disk.used_human || "—";
+    $("disk-free").textContent = disk.filesystem_free_bytes != null ? fmtBytes(disk.filesystem_free_bytes) : "—";
+
+    // Endpoints & Security
+    renderEndpoints($("ins-endpoints"), st.endpoints, false);
+    renderEndpoints($("modal-endpoints"), st.endpoints, true);
+    $("ins-security").innerHTML = (st.security_notes || []).map(n => "<li>" + esc(n) + "</li>").join("");
+
+    // Settings tab
+    renderSettingsRelays(pool);
+  }
+
+  // Forms / Actions
+  $("add-relay-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("relay-name").value.trim();
+    const address = $("relay-addr").value.trim();
+    try {
+      const res = await fetch("api/relays", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, address }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("add-toast", data.error || "Could not add relay", false);
+        return;
+      }
+      $("relay-name").value = "";
+      $("relay-addr").value = "";
+      showToast("add-toast", "Added " + name + " (" + address + ")", true);
+      refresh();
+    } catch (err) {
+      showToast("add-toast", "Request failed: " + err.message, false);
+    }
+  });
+
+  $("btn-failover-now").addEventListener("click", async () => {
+    try {
+      const res = await fetch("api/relays/failover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("failover-toast", data.error || "Failover failed", false);
+        return;
+      }
+      const act = (data.relays || []).find(r => r.role === "active");
+      showToast("failover-toast", "Switched active relay to " + (act ? act.name : data.active_relay_id), true);
+      refresh();
+    } catch (err) {
+      showToast("failover-toast", "Request failed: " + err.message, false);
+    }
+  });
+
+  async function refresh() {
+    try {
+      const res = await fetch("api/status", { cache: "no-store" });
+      if (!res.ok) return;
+      const st = await res.json();
+      renderStatus(st);
+    } catch (_) {}
+  }
+  refresh();
+  setInterval(refresh, 10000);
+})();
 </script>
 </body>
 </html>
