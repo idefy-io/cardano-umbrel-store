@@ -74,10 +74,10 @@ The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-d
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2` (dashboard v0.3.2; was `0.3.1` / `0.1.0`)
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
 
-`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the verified `0.3.1` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50534163487):
+`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the verified `0.3.2` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50539343050):
 
 ```yaml
-image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1@sha256:3d79e1b8d53fda17d70b3f22e541066503717e6f1d4545a1ecc4656189afb087
+image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2@sha256:0bcc9e0f5a01c2b74b1121069917c17cb727aae9c9deb0f08ad40d505eb48ab9
 ```
 
 After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
@@ -93,7 +93,7 @@ In v0.3, the `dashboard` container also runs a zero-dependency Go raw TCP failov
 ### Dashboard v0.3 release flow
 
 1. Merge dashboard source changes to `main`. Because `dashboard/**` changed, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2` and `:latest` (multi-arch).
-2. `docker-compose.yml` pins the published `0.3.1` multi-arch index (`linux/amd64` + `linux/arm64`): `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.1@sha256:3d79e1b8d53fda17d70b3f22e541066503717e6f1d4545a1ecc4656189afb087`.
+2. `docker-compose.yml` pins the published `0.3.2` multi-arch index (`linux/amd64` + `linux/arm64`): `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2@sha256:0bcc9e0f5a01c2b74b1121069917c17cb727aae9c9deb0f08ad40d505eb48ab9`.
 3. After a later dashboard rebuild, copy the new multi-arch index digest from the job summary (`steps.build.outputs.digest`) and open a follow-up PR that updates the pin, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
 
 Dashboard v0.2 reads `dolos.toml` and the `snapshot/` directory from the already mounted read-only data dir (`/dolos`); no compose volume or environment changes are needed.
