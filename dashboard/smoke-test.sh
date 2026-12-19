@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local smoke tests for the dashboard (v0.3.1) against mocked Dolos MiniBF & TCP relays.
+# Local smoke tests for the dashboard (v0.3.2) against mocked Dolos MiniBF & TCP relays.
 # Usage: ./smoke-test.sh [path-to-dashboard-binary]
 set -uo pipefail
 BIN="${1:-/tmp/dash}"
@@ -140,7 +140,7 @@ check "state unreachable" unreachable "$(curl -s http://127.0.0.1:39105/api/stat
 
 echo "== v0.2: dolos.toml parsing (read-only config in data dir)"
 S=$(curl -s http://127.0.0.1:39101/api/status)
-check "dashboard_version 0.3.1" 0.3.1 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
+check "dashboard_version 0.3.2" 0.3.2 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
 check "configured available" True "$(echo "$S" | jq_ 'd["configured"]["available"]')"
 check "upstream peer_address parsed" "preprod-node.world.dev.cardano.org:30000" "$(echo "$S" | jq_ 'd["configured"]["upstream_peer_address"]')"
 check "mithril aggregator parsed" "https://aggregator.release-preprod.api.mithril.network/aggregator" "$(echo "$S" | jq_ 'd["configured"]["mithril_aggregator"]')"
@@ -383,7 +383,7 @@ open(sys.argv[1], "wb").write(("\r".join(lines) + "\r").encode())
 PY
 start_dash 39111 http://127.0.0.1:39999 "$WORK/bootlog"
 S=$(curl -s http://127.0.0.1:39111/api/status)
-check "v0.3.1 dashboard_version" 0.3.1 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
+check "v0.3.2 dashboard_version" 0.3.2 "$(echo "$S" | jq_ 'd["dashboard_version"]')"
 check "bootlog state bootstrapping" bootstrapping "$(echo "$S" | jq_ 'd["state"]')"
 check "bootlog progress source mithril_log" mithril_log "$(echo "$S" | jq_ 'd["bootstrap"]["progress_source"]')"
 check "bootlog files_done sticky 4866 (noise line did not overwrite)" 4866 "$(echo "$S" | jq_ 'd["bootstrap"]["files_done"]')"
@@ -433,11 +433,42 @@ contains "UI log drawer fixed height 140px" "$H" "height:140px;"
 contains "UI has Show bootstrap log toggle" "$H" "Show bootstrap log"
 contains "UI header Cardano Node" "$H" '<div class="brand-title">Cardano Node</div>'
 contains "UI subtitle IDEFY v1.6.6" "$H" "IDEFY v1.6.6"
-contains "Insights attribution Dashboard v0.3.1" "$H" "Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.1"
+contains "Insights attribution Dashboard v0.3.2" "$H" "Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.2"
 contains "Insights KPI grid" "$H" 'id="kpi-grid"'
 contains "Insights relay RTT bars" "$H" 'id="rtt-bars"'
 contains "Insights block cadence chart" "$H" 'id="cadence-chart"'
 check "completed bootstrap omits raw_logs content" 0 "$(curl -s http://127.0.0.1:39101/api/status | jq_ 'len(d["bootstrap"]["raw_logs"])')"
+
+echo "== v0.3.2: MiniBF up without tip, no marker, stays bootstrapping (no card blanking)"
+start_dash 39112 http://127.0.0.1:39003 "$WORK/boot"
+S=$(curl -s http://127.0.0.1:39112/api/status)
+check "flapping MiniBF still bootstrapping" bootstrapping "$(echo "$S" | jq_ 'd["state"]')"
+check "flapping MiniBF reachable" True "$(echo "$S" | jq_ 'd["minibf_reachable"]')"
+check "flapping MiniBF tip null" None "$(echo "$S" | jq_ 'd["tip"]')"
+
+echo "== v0.3.2: dual-bar PTY tail does not bounce 100% download -> 0% unpack"
+python3 - "$WORK/bootlog/.idefy-bootstrap.log" <<'PY'
+open(__import__("sys").argv[1], "wb").write(
+    b"\r\x1b[2K [00:00:38] 100.0% 20.74 GiB / 20.74 GiB downloading snapshot\r"
+    b"\x1b[2K [00:00:02] 0.0% 0 B / 20.74 GiB Restoring snapshot Unpacking archive\r"
+)
+PY
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "dual-bar phase stays downloading" "Downloading snapshot" "$(echo "$S" | jq_ 'd["bootstrap"]["phase"]')"
+check "dual-bar percent stays ~100" True "$(echo "$S" | jq_ 'd["bootstrap"]["percent"] is not None and d["bootstrap"]["percent"] >= 99.5')"
+check "dual-bar elapsed stays 38s not 2s" "38s" "$(echo "$S" | jq_ 'd["bootstrap"]["elapsed_human"]')"
+check "dual-bar downloaded not 0 B" True "$(echo "$S" | jq_ 'd["bootstrap"].get("downloaded_bytes") not in (None, 0)')"
+# Grow the log so the 512 KB parse window is only the 0% unpack bar; file size
+# still increases, so the in-memory tracker must not treat this as a new run.
+python3 - "$WORK/bootlog/.idefy-bootstrap.log" <<'PY'
+path = __import__("sys").argv[1]
+pad = (b"\r\x1b[2K [00:00:02] 0.0% 0 B / 20.74 GiB Restoring snapshot Unpacking archive\r") * 8000
+open(path, "ab").write(pad)
+PY
+S=$(curl -s http://127.0.0.1:39111/api/status)
+check "second poll phase still downloading (monotonic)" "Downloading snapshot" "$(echo "$S" | jq_ 'd["bootstrap"]["phase"]')"
+check "second poll percent still ~100 (monotonic)" True "$(echo "$S" | jq_ 'd["bootstrap"]["percent"] is not None and d["bootstrap"]["percent"] >= 99.5')"
+check "second poll elapsed still >= 38s" True "$(echo "$S" | jq_ 'd["bootstrap"].get("elapsed_seconds") is not None and d["bootstrap"]["elapsed_seconds"] >= 38')"
 
 echo "== v0.3.1: entrypoint captures Mithril output under pseudo-TTY"
 EP="$WORK/ep"
