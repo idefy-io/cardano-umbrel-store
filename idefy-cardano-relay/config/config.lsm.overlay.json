@@ -1,0 +1,27 @@
+{
+  "Configuration": {
+    "Storage": {
+      "LedgerDB": {
+        "Backend": {
+          "LSM": {}
+        }
+      }
+    },
+    "Network": {
+      "DiffusionMode": "InitiatorOnly",
+      "PeerSharing": false
+    },
+    "HermodTracing": {
+      "TraceOptions": {
+        "": {
+          "backends": [
+            "EKGBackend",
+            "Forwarder",
+            "PrometheusSimple suffix 0.0.0.0 12798",
+            "Stdout HumanFormatColoured"
+          ]
+        }
+      }
+    }
+  }
+}

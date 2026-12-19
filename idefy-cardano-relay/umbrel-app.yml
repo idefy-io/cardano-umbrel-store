@@ -1,0 +1,39 @@
+manifestVersion: 1
+id: idefy-cardano-relay
+storage:
+  dataRoot: data
+category: crypto
+name: Cardano Relay Node
+version: "11.2.4"
+tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
+description: >-
+  Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
+  Haskell cardano-node 11.2.4, which independently validates the chain and takes
+  part in Cardano P2P gossip, unlike the lightweight Dolos data node in the
+  Cardano Node app. The ledger uses the UTxO-HD OnDisk backend (LSM).
+
+  The initial scaffold defaults to Preprod. Mainnet is recommended only on
+  hardware with 16 GB RAM and 350 GB or more of NVMe storage.
+
+  Networking is outbound-only P2P by default, so no router changes are needed.
+  Inbound peering on TCP 3001 is opt-in for users who forward that port.
+
+  The dashboard shows chain sync and live P2P peers (hot, warm, cold, inbound,
+  outbound) from the node's internal Prometheus metrics. No API sidecars are
+  included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
+  API. This is a relay, not a stake pool, and it holds no signing keys.
+releaseNotes: ""
+developer: IDEFY
+website: https://github.com/IntersectMBO/cardano-node
+dependencies: []
+repo: https://github.com/idefy-io/cardano-umbrel-store
+support: https://github.com/idefy-io/cardano-umbrel-store/issues
+port: 3202
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/db/*
+submitter: IDEFY
+submission: https://github.com/idefy-io/cardano-umbrel-store

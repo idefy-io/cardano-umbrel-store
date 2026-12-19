@@ -1,0 +1,51 @@
+IDEFY Cardano Relay Node - configuration notes (scaffold)
+=========================================================
+
+Verified against the cardano-node 11.2.4 binary extracted from
+ghcr.io/intersectmbo/cardano-node:11.2.4 (linux/amd64) on 19 Dec 2026,
+using `cardano-node config resolve` and `cardano-node config schema`.
+
+1. Ledger backend (UTxO-HD OnDisk / LSM)
+   The image configs (/opt/cardano/config/{preprod,mainnet}/config.json) ship
+   "LedgerDB": { "Backend": "V2InMemory" }.
+   cardano-node 11.2.4 accepts the LSM backend as an object:
+     "Backend": { "LSM": {} }
+   or the string "V2LSM" (migrated with a warning).
+   "V1LSM" is REJECTED:
+     Error in $.LedgerDB.Backend: Expected "V2InMemory" but got "V1LSM"
+   The V1 LedgerDB was removed before 11.2.4. config.lsm.overlay.json therefore
+   uses { "LSM": {} }.
+
+2. Peer sharing
+   In the 11.2.4 envelope schema, Configuration.Network.PeerSharing is a
+   boolean. The resolved default is true. The strings "PeerSharingEnabled" and
+   "PeerSharingDisabled" belong to older config formats and are not used here.
+   The overlay sets "PeerSharing": false for the outbound-only default.
+
+3. Inbound connections
+   Configuration.Network.DiffusionMode defaults to "InitiatorAndResponder".
+   The overlay sets "InitiatorOnly" so the node only dials out, which is the
+   outbound-only default even if TCP 3001 is reachable. Opt-in inbound sets
+   DIFFUSION_MODE=InitiatorAndResponder (see docker-compose.yml).
+
+4. Metrics
+   The image binds Prometheus to 127.0.0.1:12798 ("PrometheusSimple suffix
+   127.0.0.1 12798"), which other containers cannot reach. The overlay rebinds
+   it to 0.0.0.0:12798 on the internal Docker network only; no host port is
+   published. The official image README shows this same merge.
+   EKG: the 11.2.4 config schema has no hasEKG key, and the binary contains no
+   "12788" string. EKGBackend is still listed, and in current releases EKG is
+   served through cardano-tracer's forwarder rather than a node port. The
+   dashboard therefore treats Prometheus as the source of truth and only
+   reports whether TCP node:12788 accepts a connection.
+
+5. Envelope format
+   11.2.4 network configs are cardano-config envelopes ({ "$schema",
+   "Configuration": {...}, "Version": 2 }). A merge document written in the old
+   flat shape silently does nothing, so the overlay nests keys under
+   "Configuration".
+
+6. Config files
+   config.preprod.json / config.mainnet.json are not committed. The entrypoint
+   merges config.lsm.overlay.json into the image's own network config at start,
+   which keeps genesis hashes tied to the pinned 11.2.4 image.
