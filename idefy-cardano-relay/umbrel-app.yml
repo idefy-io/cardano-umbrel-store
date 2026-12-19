@@ -4,13 +4,15 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-2"
+version: "11.2.4-3"
 tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
 description: >-
   Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
   Haskell cardano-node 11.2.4, which independently validates the chain and takes
   part in Cardano P2P gossip, unlike the lightweight Dolos data node in the
-  Cardano Node app. The ledger uses the UTxO-HD OnDisk backend (LSM).
+  Cardano Node app. The ledger uses the UTxO-HD in-memory backend (V2InMemory),
+  which does not require Linux io_uring (blocked by Docker's default seccomp
+  profile on Umbrel).
 
   The initial scaffold defaults to Preprod. Mainnet is recommended only on
   hardware with 16 GB RAM and 350 GB or more of NVMe storage.
@@ -23,9 +25,9 @@ description: >-
   included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
   API. This is a relay, not a stake pool, and it holds no signing keys.
 releaseNotes: >-
-  Fix Permission denied crash-loop when overwriting read-only Nix-store
-  genesis/config files (mode 0444) on restart, update, or Inbound P2P
-  Settings reload. Engine remains cardano-node 11.2.4.
+  Fix setupURing permission denied crash: the LSM LedgerDB backend calls
+  Linux io_uring, which Docker's default seccomp profile on Umbrel blocks.
+  Default LedgerDB.Backend is now V2InMemory. Engine remains cardano-node 11.2.4.
 developer: IDEFY
 website: https://github.com/IntersectMBO/cardano-node
 dependencies: []

@@ -11,7 +11,7 @@ services:
   #   linux/amd64 sha256:08d8111fe5202ae3a6e655940886a8a9796ca44e5d2d180e79925c236a0f2afb
   #   linux/arm64 sha256:9474b3dde40e559cd16214ffe35a27b7a9aabf6478e9548e136a25cc18662dec
   # hooks/pre-start writes relay-entrypoint.sh into config/, which merges the
-  # LSM overlay + /dashboard-data/relay-settings.json, runs the 5s ss -ti peer
+  # config overlay + /dashboard-data/relay-settings.json, runs the 5s ss -ti peer
   # socket collector, and supervises cardano-node for graceful in-app reloads.
   node:
     image: ghcr.io/intersectmbo/cardano-node:11.2.4@sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1
@@ -63,7 +63,7 @@ services:
       NODE_EKG_ADDR: node:12788
       CARDANO_NETWORK: Preprod
       CARDANO_NODE_VERSION: "11.2.4"
-      LEDGER_DB_BACKEND: UTxO-HD LSM
+      LEDGER_DB_BACKEND: UTxO-HD V2InMemory
       INBOUND_P2P: disabled
       HOST_P2P_PORT: "30001"
       DASHBOARD_DATA_DIR: /dashboard-data
