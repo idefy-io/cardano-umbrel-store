@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    environment:
+      # Umbrel login protection is on by default (no PROXY_AUTH_ADD override).
+      APP_HOST: idefy-cardano-dolos_dashboard_1
+      APP_PORT: 8080
+
+  # Dolos v1.6.6: Mithril bootstrap + daemon in ONE container via the
+  # entrypoint script seeded into /seed by hooks/pre-start. See README.
+  dolos:
+    image: ghcr.io/txpipe/dolos:v1.6.6@sha256:f9c695944458f47663de15246a49958fbed5d9779b64f4fe72aa60a8250e933a
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    mem_limit: 3g
+    cpus: 1.5
+    working_dir: /data
+    # Runs the entrypoint script that hooks/pre-start places in config/ (mounted
+    # read-only at /seed). Directory mounts only: a missing host FILE would be
+    # created by Docker as a directory, a missing directory is just empty, and
+    # the script then exits with a clear error.
+    entrypoint: ["/bin/bash", "/seed/dolos-entrypoint.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/data/dolos:/data
+      - ${APP_DATA_DIR}/config:/seed:ro
+    # No host ports: MiniBF :3000, MiniKupo :1442, UTxO RPC :50051 and the
+    # N2C socket stay on the internal umbrel_main_network in v0.1.
+
+  dashboard:
+    # Tag-only until the publish-dashboard workflow on main pushes the
+    # multi-arch image. Pin immediately after that with:
+    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:<index digest>
+    image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      PORT: "8080"
+      DOLOS_MINIBF_URL: http://dolos:3000
+      DOLOS_DATA_DIR: /dolos
+      DISK_BUDGET_GB: "150"
+      CARDANO_NETWORK: Preprod
+    volumes:
+      - ${APP_DATA_DIR}/data/dolos:/dolos:ro

@@ -1,0 +1,89 @@
+#!/bin/bash
+# IDEFY Tier 1 - refresh the read-only Dolos seed directory before containers start.
+#
+# umbrelOS renders top-level *.template files on every start and re-copies
+# *.template + hooks/ on every app update. Plain files such as config/ are only
+# copied at install. So this hook, on every start:
+#   1. copies the freshly rendered dolos.toml + genesis JSON into config/;
+#   2. writes dolos-entrypoint.sh into config/ from the copy embedded below.
+# The entrypoint is embedded here rather than shipped as a *.template because
+# umbrelOS runs envsubst on templates, which would blank every $VAR in a script.
+# The dolos container mounts config/ read-only at /seed.
+set -uo pipefail
+
+APP_DIR="${APP_DATA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+SEED="${APP_DIR}/config"
+
+mkdir -p "${SEED}"
+for f in dolos.toml byron.json shelley.json alonzo.json conway.json; do
+  if [[ ! -f "${APP_DIR}/${f}" ]]; then
+    echo "[idefy pre-start] WARNING: ${APP_DIR}/${f} missing (template not rendered?)" >&2
+    continue
+  fi
+  cp "${APP_DIR}/${f}" "${SEED}/.${f}.tmp" && mv -f "${SEED}/.${f}.tmp" "${SEED}/${f}"
+done
+
+cat > "${SEED}/.dolos-entrypoint.sh.tmp" <<'IDEFY_ENTRYPOINT'
+#!/bin/bash
+# IDEFY Tier 1 - Dolos v1.6.6 single-container entrypoint.
+# Runs inside the official ghcr.io/txpipe/dolos:v1.6.6 image (debian 12 slim, has bash).
+#
+# Why an entrypoint instead of a separate one-shot bootstrap service:
+#   - one container, one lifecycle: bootstrap always finishes (or is skipped)
+#     before the daemon starts, with no Compose depends_on conditions involved;
+#   - no file bind mounts, so a missing host file can never turn into a
+#     Docker-created directory and a crash loop;
+#   - config and genesis are re-seeded from the read-only /seed mount on every
+#     start, so package updates (which do not re-copy plain files) still apply.
+#
+# Mounts:
+#   /seed  read-only: this script + dolos.toml + byron/shelley/alonzo/conway genesis JSON
+#   /data  read-write: working dir (dolos.toml, genesis files, data/, snapshot/)
+set -euo pipefail
+
+SEED_DIR="${SEED_DIR:-/seed}"
+DATA_DIR="${DATA_DIR:-/data}"
+MARKER=".idefy-bootstrap-complete"
+
+log() { echo "[idefy-entrypoint] $*"; }
+
+mkdir -p "${DATA_DIR}"
+cd "${DATA_DIR}"
+
+# 1. Seed config + genesis from the package (always refresh, atomically).
+for f in dolos.toml byron.json shelley.json alonzo.json conway.json; do
+  if [[ ! -r "${SEED_DIR}/${f}" ]]; then
+    log "ERROR: missing ${SEED_DIR}/${f}; is the config directory mounted?"
+    exit 1
+  fi
+  cp "${SEED_DIR}/${f}" ".${f}.tmp"
+  mv -f ".${f}.tmp" "${f}"
+done
+log "seeded dolos.toml and genesis files into ${DATA_DIR}"
+
+# 2. Interrupted-bootstrap recovery.
+#    `bootstrap --skip-if-data` skips as soon as the state cursor exists, and the
+#    cursor can be written before a Mithril import has finished. If a previous
+#    bootstrap was killed midway (power loss, OOM, stop), re-run it with
+#    --force, which clears storage and starts clean. The Mithril download
+#    resumes from immutable files already in ./snapshot.
+if [[ ! -f "${MARKER}" ]] && [[ -d data ]] && [[ -n "$(ls -A data 2>/dev/null)" ]]; then
+  log "previous bootstrap did not finish; clearing partial stores and re-bootstrapping"
+  dolos bootstrap mithril --force
+  touch "${MARKER}"
+elif [[ ! -f "${MARKER}" ]]; then
+  # 3. Fresh install (or first start after upgrade from a completed store).
+  dolos bootstrap mithril --skip-if-data
+  touch "${MARKER}"
+else
+  # 4. Normal restart: data exists, bootstrap is skipped.
+  dolos bootstrap mithril --skip-if-data
+fi
+
+log "bootstrap step done; starting dolos daemon"
+exec dolos daemon
+IDEFY_ENTRYPOINT
+mv -f "${SEED}/.dolos-entrypoint.sh.tmp" "${SEED}/dolos-entrypoint.sh"
+chmod 644 "${SEED}"/*.toml "${SEED}"/*.json 2>/dev/null || true
+chmod 755 "${SEED}/dolos-entrypoint.sh" 2>/dev/null || true
+exit 0
