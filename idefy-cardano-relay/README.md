@@ -1,9 +1,9 @@
 # IDEFY Cardano Relay Node (Tier 2) — scaffold
 
 Status: **scaffold only, not installable yet.** The dashboard image
-`ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0` has not been published, Mithril
-bootstrap is documented but not automated, and nothing here has been run on an
-Umbrel. Nothing in this directory has been pushed.
+`ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0` is published and pinned by
+digest, Mithril bootstrap is documented but not automated, and nothing here has
+been run on an Umbrel. Nothing in this directory has been pushed.
 
 This app is separate from the Tier 1 **Cardano Node** app (`idefy-cardano-dolos`,
 Umbrel port 3201). The relay app uses Umbrel port **3202**.
@@ -28,7 +28,7 @@ dashboard  ── scrapes ──►  node: Prometheus http://node:12798/metrics
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/intersectmbo/cardano-node:11.2.4@sha256:66b99221…` | 10 GiB RAM, 2 CPU | `data/db`, `data/ipc`, `data/config`; seed `config/` read-only |
-| `dashboard` | `ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0` (unpublished) | 128 MiB RAM, 0.25 CPU | `data/ipc` and `data/config` read-only, `data/dashboard` writable |
+| `dashboard` | `ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:d2cbe2fb…` | 128 MiB RAM, 0.25 CPU | `data/ipc` and `data/config` read-only, `data/dashboard` writable |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no `cardano-submit-api`, and
 no Blockfrost-compatible API.
@@ -51,10 +51,14 @@ no Blockfrost-compatible API.
   multi-arch index digest is
   `sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1`
   (linux/amd64 `sha256:08d8111f…`, linux/arm64 `sha256:9474b3dd…`).
-- `ghcr.io/idefy-io/cardano-relay-node` and
-  `ghcr.io/idefy-io/cardano-relay-dashboard` do not exist or are not public
-  (anonymous token request denied). No custom node image is needed, because the
-  official image already ships bash, jq, and the network configs.
+- `ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0` exists and is public. Its
+  multi-arch index digest is
+  `sha256:d2cbe2fb4e0f21e6f25d4ad1d916b0dbe5be70a7007d4e0f45df388fb5ed3150`
+  (linux/amd64 + linux/arm64, from
+  [publish run 50534143703](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50534143703)).
+- `ghcr.io/idefy-io/cardano-relay-node` does not exist. No custom node image is
+  needed, because the official image already ships bash, jq, and the network
+  configs.
 - The amd64 image layers were extracted and the binary reports
   `cardano-node 11.2.4`.
 
@@ -140,4 +144,8 @@ CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tmp/relay-dash .
 
 The publish workflow is
 [`.github/workflows/publish-relay-dashboard.yml`](../.github/workflows/publish-relay-dashboard.yml).
-After it publishes, pin the digest in `docker-compose.yml`.
+`docker-compose.yml` pins the verified `0.1.0` multi-arch index
+(`linux/amd64` + `linux/arm64`):
+`ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:d2cbe2fb4e0f21e6f25d4ad1d916b0dbe5be70a7007d4e0f45df388fb5ed3150`.
+After a later dashboard rebuild, copy the new digest from the job summary
+(`steps.build.outputs.digest`) and update that pin.
