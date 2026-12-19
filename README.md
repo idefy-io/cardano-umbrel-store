@@ -73,18 +73,15 @@ The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-d
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0`
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
 
-After the first successful run:
+`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the multi-arch index from [the first publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819):
 
-1. Open the workflow run and copy the **multi-arch manifest index digest** from the job summary (`steps.build.outputs.digest`).
-2. Pin the dashboard service in `idefy-cardano-dolos/docker-compose.yml`:
+```yaml
+image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd1bb8ff8dbf213f66294dab3c748d649db14caf2cd1550
+```
 
-   ```yaml
-   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:<digest>
-   ```
+After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
 
-3. In GitHub **Packages**, set `cardano-dolos-dashboard` to **public** so Umbrel devices can pull it without a GHCR login.
-
-Until that pin lands, compose uses the `:0.1.0` tag.
+In GitHub **Packages**, keep `cardano-dolos-dashboard` **public** so Umbrel devices can pull it without a GHCR login.
 
 ## Local dashboard checks
 
