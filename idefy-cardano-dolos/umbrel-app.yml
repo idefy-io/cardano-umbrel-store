@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Node
-version: "1.6.6-3"
+version: "1.6.6-4"
 tagline: Cardano Preprod data node with local Blockfrost API
 description: >-
   Powered by TxPipe Dolos v1.6.6 on Cardano Preprod, packaged by IDEFY for
@@ -21,12 +21,10 @@ description: >-
   upstream Preprod relays rather than independently validating consensus, holds
   no signing keys, and never produces blocks.
 releaseNotes: >-
-  Dashboard v0.3.1: adds a fixed-height Mithril bootstrap progress bar with
-  zero layout shift and a floating log drawer, upgrades the globe to a
-  solid-shaded 3D sphere with reduced-motion failover repaint, and expands the
-  Insights tab with Tip Latency, Block Cadence, Relay Pool Latency, and Storage
-  Budget charts. Engine remains TxPipe Dolos v1.6.6; existing Mithril data is
-  preserved.
+  Dashboard v0.3.2: fixes Mithril Bootstrapping card blanking between 2s status
+  polls and 3D globe ocean-shading flicker, and stops bootstrap progress from
+  bouncing 100% Downloading ↔ 0% Unpacking on dual-bar PTY log tails. Layout
+  is unchanged from v0.3.1. Engine remains TxPipe Dolos v1.6.6.
 developer: IDEFY
 website: https://docs.txpipe.io/dolos
 dependencies: []

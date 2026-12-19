@@ -1,4 +1,4 @@
-// IDEFY Cardano Data Node (Dolos) status dashboard + multi-relay failover proxy v0.3.1.
+// IDEFY Cardano Data Node (Dolos) status dashboard + multi-relay failover proxy v0.3.2.
 // Zero-dependency Go HTTP server: static status UI, embedded brand assets and
 // fonts, /api/status JSON, /healthz.
 package main
@@ -29,7 +29,7 @@ import (
 var webFS embed.FS
 
 const (
-	dashboardVersion = "0.3.1"
+	dashboardVersion = "0.3.2"
 	historyCapacity  = 60
 	historyInterval  = 10 * time.Second
 	bootstrapMarker  = ".idefy-bootstrap-complete"
@@ -289,6 +289,7 @@ type server struct {
 
 	bootMu    sync.Mutex
 	bootSince time.Time // first time this dashboard process observed an unfinished bootstrap
+	bootTrack bootstrapTracker
 }
 
 func (s *server) get(ctx context.Context, path string) (int, []byte, error) {
@@ -510,6 +511,7 @@ func (s *server) bootstrap(now time.Time, marker, minibfReachable bool, hasTip b
 	s.bootMu.Lock()
 	if marker {
 		s.bootSince = time.Time{}
+		s.bootTrack.Reset()
 	} else if s.bootSince.IsZero() {
 		s.bootSince = now
 	}
@@ -556,11 +558,13 @@ func (s *server) bootstrap(now time.Time, marker, minibfReachable bool, hasTip b
 func (s *server) attachBootstrapProgress(b *bootstrapInfo, snapBytes uint64, elapsed int64) {
 	b.RawLogs = []string{}
 	var p bootstrapProgress
-	if raw, ok := readTail(filepath.Join(s.cfg.dataDir, bootstrapLogName), bootstrapTailMax); ok && len(raw) > 0 {
+	logPath := filepath.Join(s.cfg.dataDir, bootstrapLogName)
+	if raw, ok := readTail(logPath, bootstrapTailMax); ok && len(raw) > 0 {
 		p = parseBootstrapLog(raw)
 	} else {
 		p = bootstrapProgress{Source: "snapshot_dir", RawLogs: []string{}}
 	}
+	p = s.bootTrack.Apply(logPath, p)
 
 	// Phase: prefer the log; otherwise infer from disk/API state.
 	if p.PhaseKey == "" || p.PhaseKey == "starting" {
@@ -836,12 +840,19 @@ func (s *server) collect(ctx context.Context) status {
 	case st.Tip != nil:
 		st.State = "syncing"
 		st.StateDetail = "Dolos is serving data but its tip is behind wall-clock time; still catching up."
+	case !st.BootstrapMarker:
+		// MiniBF may flap up (health 200, no tip) while Mithril is still
+		// running. Keep state=bootstrapping so the UI never unmounts the
+		// bootstrap card between 2s polls.
+		st.State = "bootstrapping"
+		if st.MinibfReachable {
+			st.StateDetail = "Dolos API is up but bootstrap has not completed (Mithril snapshot download, verification and ledger rebuild)."
+		} else {
+			st.StateDetail = "Dolos API is not listening yet and bootstrap has not completed. On a fresh install this is the Mithril snapshot download, verification and ledger rebuild, which can take a long time."
+		}
 	case st.MinibfReachable:
 		st.State = "syncing"
 		st.StateDetail = "Dolos API is up but reports no chain tip yet."
-	case !st.BootstrapMarker:
-		st.State = "bootstrapping"
-		st.StateDetail = "Dolos API is not listening yet and bootstrap has not completed. On a fresh install this is the Mithril snapshot download, verification and ledger rebuild, which can take a long time."
 	case st.DataPresent:
 		st.State = "unreachable"
 		st.StateDetail = "Bootstrap completed earlier, but the Dolos API is not responding (starting, restarting, or stopped)."

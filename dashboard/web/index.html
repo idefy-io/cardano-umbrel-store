@@ -973,13 +973,13 @@
               <span class="hero-pct" id="hero-pct"></span>
             </div>
             <div class="hero-sub" id="hero-sub">Querying local MiniBF &amp; failover proxy…</div>
-            <div class="boot-panel" id="boot-panel" aria-live="polite">
+            <div class="boot-panel" id="boot-panel">
               <div class="boot-track" role="progressbar" aria-label="Mithril bootstrap progress" aria-valuemin="0" aria-valuemax="100" id="boot-track">
                 <div class="boot-fill indeterminate" id="boot-fill"></div>
               </div>
               <div class="boot-nums" id="boot-nums"><span class="bp-pct" id="boot-pct">—</span><span class="bp-sep">·</span><span id="boot-amount">Preparing download</span><span class="bp-sep">·</span><span class="bp-muted" id="boot-elapsed">Elapsed 0s</span></div>
               <div class="boot-stage-row">
-                <div class="boot-stage" id="boot-stage"><span class="bs-dot"></span><span id="boot-stage-text">Preparing bootstrap</span></div>
+                <div class="boot-stage" id="boot-stage"><span class="bs-dot"></span><span id="boot-stage-text" aria-live="polite">Preparing bootstrap</span></div>
                 <button class="boot-log-toggle" id="boot-log-toggle" type="button" aria-expanded="false" aria-controls="boot-log">Show bootstrap log</button>
               </div>
               <pre class="boot-log" id="boot-log" aria-label="Recent Mithril bootstrap log lines"></pre>
@@ -1133,7 +1133,7 @@
         <div class="card-head">
           <div>
             <h2>Local Endpoints &amp; Security</h2>
-            <div class="eyebrow" id="about-engine" style="margin-top:3px">Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.1</div>
+            <div class="eyebrow" id="about-engine" style="margin-top:3px">Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.2</div>
           </div>
           <span class="pill success">Internal network only</span>
         </div>
@@ -1391,7 +1391,13 @@
   const MITHRIL_ANCHOR = latLonToXYZ(48.8, 2.3);
 
   const globeCanvas = $("globe");
-  const gCtx = globeCanvas.getContext("2d");
+  // Opaque + offscreen buffer: never present a clearRect hole on the visible
+  // canvas (that was the ocean-shading dropout between lit and dark frames).
+  const gVisible = globeCanvas.getContext("2d", { alpha: false }) || globeCanvas.getContext("2d");
+  const globeBuf = document.createElement("canvas");
+  globeBuf.width = globeCanvas.width;
+  globeBuf.height = globeCanvas.height;
+  const gCtx = globeBuf.getContext("2d", { alpha: false }) || globeBuf.getContext("2d");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let rotY = 1.75; // starts facing North/South America + Atlantic + Europe/Africa
   let tiltX = 0.32; // pitch (positive tilts the north pole toward the viewer)
@@ -1540,11 +1546,16 @@
   const LAND_XYZ = LAND_POLYS.map(ring => ring.map(pt => latLonToXYZ(pt[1], pt[0])));
   void LAND_VIEW;
 
-  // Append a limb arc from angle a0 to angle a1, following direction dir (+1/-1).
+  // Append a limb arc from angle a0 to angle a1. Honour winding dir, but never
+  // take the long way around the disc: a >π wrap fills the ocean with land
+  // under evenodd and is the globe shading dropout.
   function limbArc(path, cx, cy, R, a0, a1, dir) {
     let delta = a1 - a0;
     if (dir > 0) { while (delta < 0) delta += Math.PI * 2; }
     else { while (delta > 0) delta -= Math.PI * 2; }
+    if (Math.abs(delta) > Math.PI) {
+      delta = delta > 0 ? delta - Math.PI * 2 : delta + Math.PI * 2;
+    }
     const steps = Math.max(2, Math.ceil(Math.abs(delta) / 0.06));
     for (let i = 1; i <= steps; i++) {
       const a = a0 + delta * (i / steps);
@@ -1642,11 +1653,12 @@
   }
 
   function renderGlobe() {
-    const w = globeCanvas.width, h = globeCanvas.height;
+    const w = globeBuf.width, h = globeBuf.height;
     const cx = w * 0.5, cy = h * 0.5;
     const R = Math.min(w, h) * 0.42;
 
-    gCtx.clearRect(0, 0, w, h);
+    gCtx.fillStyle = "#121215";
+    gCtx.fillRect(0, 0, w, h);
 
     // Atmospheric outer rim glow
     const halo = gCtx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.2);
@@ -1766,10 +1778,15 @@
         }
       });
     }
+    if (gVisible) gVisible.drawImage(globeBuf, 0, 0);
   }
 
   // Animation loop: slow auto-rotation, paused while dragging, gently resumed after release.
+  // A single outstanding RAF id — IntersectionObserver used to start a second
+  // loop, so two clearRect/fill passes raced and the ocean dropped out.
+  let globeRaf = 0;
   function globeFrame(ts) {
+    globeRaf = 0;
     const dt = lastFrameTs ? Math.min(64, ts - lastFrameTs) : 16.7;
     lastFrameTs = ts;
     if (!reducedMotion) {
@@ -1780,8 +1797,12 @@
       pulsePhase += 0.008 * (dt / 16.7);
     }
     renderGlobe();
-    if (!reducedMotion && globeVisible) requestAnimationFrame(globeFrame);
+    if (!reducedMotion && globeVisible) globeRaf = requestAnimationFrame(globeFrame);
     else lastFrameTs = 0;
+  }
+  function ensureGlobeLoop() {
+    if (reducedMotion || globeRaf) return;
+    globeRaf = requestAnimationFrame(globeFrame);
   }
   function redrawGlobeOnce() { if (reducedMotion) renderGlobe(); }
 
@@ -1824,16 +1845,19 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       const vis = entries[0].isIntersecting;
-      if (vis && !globeVisible) { globeVisible = true; if (!reducedMotion) requestAnimationFrame(globeFrame); }
+      if (vis && !globeVisible) { globeVisible = true; ensureGlobeLoop(); }
       globeVisible = vis;
     }).observe(globeCanvas);
   }
   renderGlobe();
-  if (!reducedMotion) requestAnimationFrame(globeFrame);
+  ensureGlobeLoop();
 
 
-  // v0.3.1: structured Mithril bootstrap progress rendering (fixed-height rows).
+  // v0.3.2: structured Mithril bootstrap progress rendering (fixed-height rows).
+  // is-boot is sticky: a single non-bootstrapping poll must not hide the panel
+  // (that was the 1–2s Mithril Bootstrapping blank, matching /api/status).
   let bootLogOpen = false;
+  let bootSticky = false;
   function fmtGiBPair(b) {
     if (b.files_done != null && b.files_total) {
       const bytes = b.downloaded_human ? (" · " + b.downloaded_human) : "";
@@ -1849,8 +1873,14 @@
   }
   function renderBootstrap(st) {
     const card = document.querySelector(".hero-globe-card");
-    const isBoot = st.state === "bootstrapping";
-    card.classList.toggle("is-boot", isBoot);
+    const bIn = st.bootstrap || {};
+    const confirmedDone = st.state === "synced" || (st.state === "syncing" && st.tip) || bIn.complete === true;
+    if (st.state === "bootstrapping") bootSticky = true;
+    if (confirmedDone) bootSticky = false;
+    const isBoot = bootSticky || st.state === "bootstrapping";
+    if (card.classList.contains("is-boot") !== isBoot) {
+      card.classList.toggle("is-boot", isBoot);
+    }
     if (!isBoot) {
       if (bootLogOpen) { bootLogOpen = false; $("boot-log").classList.remove("open"); }
       return;
@@ -1878,7 +1908,7 @@
     const logs = b.raw_logs || [];
     const logEl = $("boot-log");
     const atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 4;
-    logEl.textContent = logs.length ? logs.join("\n") : (b.log_available ? "Waiting for bootstrap output…" : "Bootstrap log not captured yet (available after the next restart on v0.3.1).");
+    logEl.textContent = logs.length ? logs.join("\n") : (b.log_available ? "Waiting for bootstrap output…" : "Bootstrap log not captured yet (available after the next restart on v0.3.2).");
     if (atBottom) logEl.scrollTop = logEl.scrollHeight;
   }
   $("boot-log-toggle").addEventListener("click", () => {
@@ -2190,7 +2220,7 @@
       hPct.textContent = "100%";
       const ageTxt = st.tip && st.tip.age_seconds != null ? ("Tip is " + st.tip.age_seconds + "s old") : "Tip current";
       hSub.textContent = ageTxt + " · " + activeDesc + " · " + standbyDesc;
-    } else if (st.state === "bootstrapping") {
+    } else if (st.state === "bootstrapping" || bootSticky) {
       $("hero-label").textContent = "Mithril Bootstrap";
       hState.textContent = "Bootstrapping";
       hPct.textContent = "";
