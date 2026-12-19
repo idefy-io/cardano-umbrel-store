@@ -2,181 +2,1069 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0B0B0D">
-<title>Cardano Relay Node — IDEFY</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEFY · Cardano Relay Node</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
-  /* Self-hosted, subset brand fonts (SIL OFL 1.1, see assets/fonts/OFL.txt). No CDN. */
-  @font-face { font-family:"Outfit"; src:url("assets/fonts/outfit.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
-  @font-face { font-family:"Inter"; src:url("assets/fonts/inter.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
-  @font-face { font-family:"Geist Mono"; src:url("assets/fonts/geist-mono.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+@font-face{font-family:'Outfit';src:url('/assets/fonts/outfit.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Inter';src:url('/assets/fonts/inter.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/assets/fonts/geist-mono.woff2') format('woff2');font-weight:400 600;font-display:swap}
+:root{
+  --obs:#0B0B0D;--char:#18181B;--verm:#FF4D2E;--ala:#F7F7F5;
+  --gray:#A1A1AA;--muted:#71717A;--bd:#27272A;--raised:#202024;
+  --ok:#5EEAD4;--warn:#F59E0B;--err:#EF4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--obs);color:var(--ala);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font-family:inherit;color:inherit}
 
-  /* IDEFY brand tokens v1.0 (Concept 4 Original, "The Break") */
-  :root {
-    --idefy-obsidian:#0B0B0D;
-    --idefy-charcoal:#18181B;
-    --idefy-surface-raised:#202024;
-    --idefy-vermilion:#FF4D2E;
-    --idefy-vermilion-hover:#FF6A50;
-    --idefy-alabaster:#F7F7F5;
-    --idefy-warm-gray:#A1A1AA;
-    --idefy-border:#27272A;
-    --idefy-border-strong:#3F3F46;
-    --color-success:#5EEAD4;
-    --color-warning:#FBBF24;
-    --color-danger:#F87171;
-    --font-display:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-mono:"Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --radius-md:12px;
-    --radius-lg:18px;
-    --radius-full:9999px;
-  }
-  * { box-sizing:border-box; }
-  html, body { max-width:100%; overflow-x:hidden; }
-  body {
-    margin:0; min-height:100vh; color:var(--idefy-alabaster);
-    font:15px/1.5 var(--font-sans);
-    background: radial-gradient(ellipse 80% 50% at 30% -10%, rgba(255,77,46,.07), transparent 60%), var(--idefy-obsidian);
-  }
-  .wrap { max-width:1120px; margin:0 auto; padding:24px 20px 40px; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
-  .brand { display:flex; align-items:center; gap:14px; }
-  .mark { width:26px; height:auto; }
-  .brand-title { font:600 24px/1.15 var(--font-display); letter-spacing:-.01em; }
-  .brand-sub { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px; color:var(--idefy-warm-gray); font:500 13px/1.3 var(--font-mono); }
-  .badges { display:flex; gap:8px; flex-wrap:wrap; }
-  .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:var(--radius-full); border:1px solid var(--idefy-border-strong); background:var(--idefy-charcoal); font:500 12px/1.2 var(--font-mono); color:var(--idefy-alabaster); white-space:nowrap; }
-  .badge.net { border-color:var(--idefy-vermilion); color:var(--idefy-vermilion); }
-  .badge .dot { width:7px; height:7px; border-radius:50%; background:var(--idefy-warm-gray); }
-  .badge.ok .dot { background:var(--color-success); }
-  .badge.warn .dot { background:var(--color-warning); }
-  .badge.bad .dot { background:var(--color-danger); }
-  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
-  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
-  .card { background:var(--idefy-charcoal); border:1px solid var(--idefy-border); border-radius:var(--radius-lg); padding:18px 20px; min-height:220px; }
-  .card h2 { margin:0 0 14px; font:600 15px/1.2 var(--font-display); color:var(--idefy-warm-gray); text-transform:uppercase; letter-spacing:.08em; }
-  .stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
-  .stat { background:var(--idefy-surface-raised); border:1px solid var(--idefy-border); border-radius:var(--radius-md); padding:12px; min-height:78px; }
-  .stat .k { color:var(--idefy-warm-gray); font:500 12px/1.2 var(--font-sans); }
-  .stat .v { margin-top:6px; font:500 22px/1.2 var(--font-mono); font-variant-numeric:tabular-nums; }
-  .stat.accent .v { color:var(--idefy-vermilion); }
-  .peers { grid-template-columns:repeat(5, minmax(0,1fr)); }
-  @media (max-width:520px) { .peers { grid-template-columns:repeat(2, minmax(0,1fr)); } .stats { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  .sync-state { display:flex; align-items:center; gap:10px; margin-bottom:14px; font:600 20px/1.2 var(--font-display); }
-  .bar { height:8px; border-radius:var(--radius-full); background:var(--idefy-surface-raised); overflow:hidden; margin:6px 0 14px; }
-  .bar > i { display:block; height:100%; width:0; background:var(--idefy-vermilion); transition:width .4s ease; }
-  .muted { color:var(--idefy-warm-gray); font-size:13px; }
-  .notes { margin-top:16px; padding:12px 14px; border-radius:var(--radius-md); border:1px dashed var(--idefy-border-strong); color:var(--idefy-warm-gray); font:400 12px/1.5 var(--font-mono); min-height:44px; }
-  footer { margin-top:22px; color:var(--idefy-warm-gray); font:400 12px/1.5 var(--font-mono); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.frame{max-width:1600px;margin:0 auto;padding:14px 22px 16px}
+
+/* Header */
+.hdr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand svg{height:32px;width:auto;display:block;flex-shrink:0}
+.wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.wm .sep{color:#3F3F46;margin:0 10px;font-weight:400;letter-spacing:0}
+.wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:21px}
+
+.badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.025em;height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.7)}
+.pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.6)}
+.pill .dot.err{background:var(--err);box-shadow:0 0 8px rgba(239,68,68,.5)}
+.pill.p2p-on{border-color:rgba(255,77,46,.5);color:#FFD6CE;background:rgba(255,77,46,.09)}
+.btn-set{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.btn-set:hover{border-color:var(--verm);background:#26262B}
+.btn-set svg{width:14px;height:14px;opacity:.85}
+
+/* KPI Row */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 16px 15px;position:relative;overflow:hidden;min-height:86px}
+.kpi .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;color:var(--gray);text-transform:uppercase}
+.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:7px;overflow:hidden;text-overflow:ellipsis}
+.kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+.kpi .val .n{font-family:'Geist Mono',monospace;font-weight:500;letter-spacing:-.01em}
+.kpi .bar{position:absolute;left:18px;right:18px;bottom:11px;height:3px;border-radius:2px;background:#27272A;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm)}
+
+/* Main Grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:14px;margin-top:12px;align-items:stretch}
+.card{background:var(--char);border:1px solid var(--bd);border-radius:16px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.ch{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.ch .t{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+.ch .t span{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:.04em}
+
+.toggle{display:flex;background:var(--obs);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px;flex-shrink:0}
+.toggle button{font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:6px 14px;border-radius:7px;color:var(--gray);background:transparent;border:none;cursor:pointer;transition:background .15s,color .15s}
+.toggle button:hover{color:var(--ala)}
+.toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
+
+/* Topology Stage */
+.topo{height:calc(100vh - 186px);min-height:620px;max-height:708px}
+.stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden}
+.stage.draggable{cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage svg{width:100%;height:100%;display:block}
+.stage svg text{font-family:'Geist Mono',monospace}
+.stage-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:24px}
+.stage-empty .et{font-family:'Outfit',sans-serif;font-size:16px;font-weight:500;color:#D4D4D8}
+.stage-empty .es{font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted);max-width:340px}
+
+.legend{min-height:50px;border-top:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:10px 20px;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;flex-shrink:0}
+.legend .li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.legend svg{display:block;flex-shrink:0}
+
+/* Right Peer Panel */
+.side{height:calc(100vh - 186px);min-height:620px;max-height:708px}
+.plist{flex:1;overflow-y:auto;padding:4px 0}
+.prow{display:grid;grid-template-columns:28px minmax(0,1fr) 50px 62px 60px;align-items:center;padding:0 16px;min-height:50px;border-bottom:1px solid #202023;gap:4px}
+.prow.hd{min-height:34px;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bd)}
+.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B}
+.prow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13.5px;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
+.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.04)}
+.prow .rtt,.prow .pp{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;white-space:nowrap}
+.prow .pp{color:var(--gray);font-size:12px}
+.prow.hd .rtt,.prow.hd .pp{font-size:10.5px;color:var(--muted)}
+.pempty{padding:42px 22px;text-align:center;color:var(--muted);font-family:'Geist Mono',monospace;font-size:12px;line-height:1.6}
+
+.sfoot{border-top:1px solid var(--bd);padding:14px 18px 16px;background:var(--char);flex-shrink:0}
+.sfoot .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tier{border:1px solid var(--bd);border-radius:10px;padding:9px 11px;background:var(--obs)}
+.tier .k{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.07em;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier .v{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;margin-top:3px;display:flex;align-items:center;gap:7px}
+.tier .v i{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* Settings Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(5,5,7,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:520px;background:var(--char);border:1px solid #323238;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.mhdr h2{font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.mclose{background:transparent;border:1px solid var(--bd);color:var(--gray);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.mclose:hover{color:var(--ala);border-color:#52525B}
+.mbody{padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-height:76vh;overflow-y:auto}
+.mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.mrow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.mrow h3{font-size:14.5px;font-weight:600;color:var(--ala)}
+.mrow p{font-size:12.5px;color:var(--gray);line-height:1.45;margin-top:4px}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0;margin-top:2px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#27272A;border:1px solid #3F3F46;border-radius:999px;cursor:pointer;transition:.18s}
+.slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;top:3px;background:#D4D4D8;border-radius:50%;transition:.18s}
+.switch input:checked + .slider{background:var(--verm);border-color:var(--verm)}
+.switch input:checked + .slider:before{transform:translateX(20px);background:#0B0B0D}
+
+.mmeta{margin-top:12px;padding-top:11px;border-top:1px solid #202024;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;display:flex;flex-direction:column;gap:5px}
+.mmeta code{color:var(--verm);background:rgba(255,77,46,.1);padding:1px 5px;border-radius:4px}
+.mnote{font-size:12px;color:var(--gray);line-height:1.5;margin-top:10px;padding:10px 12px;border-radius:8px;background:#131316;border:1px solid #242429}
+.mnote strong{color:var(--ala);font-weight:500}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.07em;color:var(--gray);text-transform:uppercase}
+.field input{background:#121215;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ala);outline:none}
+.field input:focus{border-color:var(--verm)}
+
+.mftr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-top:1px solid var(--bd);background:#141417}
+.mmsg{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--ok);min-height:16px}
+.mmsg.err{color:var(--err)}
+.mbtns{display:flex;gap:8px;flex-shrink:0}
+.btn-sec{padding:8px 14px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:#D4D4D8;font-size:13px;font-weight:500;cursor:pointer}
+.btn-sec:hover{border-color:#52525B;color:var(--ala)}
+.btn-pri{padding:8px 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
+.btn-pri:hover{filter:brightness(1.08)}
+.btn-pri:disabled{opacity:.5;cursor:not-allowed}
+
+/* Animations */
+@keyframes beaconPulse{0%{r:10;opacity:.75}100%{r:34;opacity:0}}
+@keyframes rippleOut{0%{r:6;opacity:.9}100%{r:46;opacity:0}}
+.beacon-pulse{animation:beaconPulse 2.6s cubic-bezier(.15,.6,.35,1) infinite}
+.ripple-ring{animation:rippleOut 2.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .beacon-pulse,.ripple-ring{animation:none}
+}
+
+/* Responsive */
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .topo{height:auto;min-height:520px;max-height:none}
+  .stage{min-height:430px}
+  .side{height:auto;min-height:auto;max-height:none}
+}
+@media (max-width:640px){
+  .frame{padding:14px 12px 20px}
+  .wm,.wm .sub{font-size:17px}
+  .wm .sep{margin:0 7px}
+  .brand svg{height:26px}
+  .badges{gap:6px}
+  .pill{font-size:11px;padding:0 9px;height:27px}
+  .btn-set{height:27px;padding:0 10px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 13px 14px;min-height:84px;border-radius:13px}
+  .kpi .val{font-size:16.5px;gap:5px;flex-wrap:wrap;white-space:normal}
+  .kpi .val small{font-size:11px}
+  .ch{padding:10px 14px;flex-wrap:wrap}
+  .ch .t{font-size:16px}
+  .toggle button{padding:5px 11px;font-size:12px}
+  .topo{min-height:440px}
+  .stage{min-height:330px}
+  .legend{padding:10px 14px;gap:8px 14px;font-size:10.5px}
+  .prow{grid-template-columns:24px minmax(0,1fr) 46px 56px 52px;padding:0 12px;font-size:12px}
+  .prow .nm b{font-size:12.5px}
+  .prow .rtt,.prow .pp{font-size:11.5px}
+  .fgrid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="frame">
+  <header class="hdr">
     <div class="brand">
-      <img class="mark" src="assets/brand/idefy-mark-vermilion.svg" alt="IDEFY">
-      <div class="brand-titles">
-        <div class="brand-title">Cardano Relay Node</div>
-        <div class="brand-sub"><span>IDEFY · cardano-node 11.2.4 · UTxO-HD LSM</span><span id="net-badge" class="badge net">Preprod</span></div>
-      </div>
+      <svg viewBox="0 0 155 338" aria-hidden="true">
+        <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
+        <path fill="#FF4D2E" d="M 0 247.89 L 149.89 98 L 149.89 167.29 L 118 199.18 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 247.89 Z"/>
+      </svg>
+      <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Relay Node</span></div>
     </div>
     <div class="badges">
-      <span id="p2p-badge" class="badge"><span class="dot"></span><span id="p2p-text">Outbound-Only P2P</span></span>
-      <span id="state-badge" class="badge"><span class="dot"></span><span id="state-text">Loading…</span></span>
+      <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">cardano-node 11.2.4 · Connecting</span></div>
+      <div class="pill" id="portPill">:3202</div>
+      <div class="pill" id="p2pPill">TCP 3001: Outbound-Only</div>
+      <button class="btn-set" id="btnSettings" type="button" aria-label="Relay Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
     </div>
   </header>
 
-  <main class="grid">
-    <section class="card" aria-labelledby="sync-h">
-      <h2 id="sync-h">Chain Sync</h2>
-      <div class="sync-state"><span id="sync-state">—</span></div>
-      <div class="bar" aria-hidden="true"><i id="sync-bar"></i></div>
-      <div class="stats">
-        <div class="stat accent"><div class="k">Block</div><div class="v" id="c-block">—</div></div>
-        <div class="stat"><div class="k">Slot</div><div class="v" id="c-slot">—</div></div>
-        <div class="stat"><div class="k">Epoch</div><div class="v" id="c-epoch">—</div></div>
-        <div class="stat"><div class="k">Slot in epoch</div><div class="v" id="c-slotepoch">—</div></div>
-        <div class="stat"><div class="k">Chain density</div><div class="v" id="c-density">—</div></div>
-        <div class="stat"><div class="k">Txs in mempool</div><div class="v" id="c-mempool">—</div></div>
+  <section class="kpis" aria-label="Node telemetry">
+    <div class="kpi">
+      <div class="lbl">Sync State</div>
+      <div class="val"><span class="n" id="kpiSync">—</span><small id="kpiEpoch">Waiting for node</small></div>
+      <div class="bar"><i id="kpiSyncBar" style="width:0%"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Chain Tip</div>
+      <div class="val"><span class="n" id="kpiBlock">—</span><small id="kpiTipAge"></small></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">P2P Peers</div>
+      <div class="val">
+        <span class="n" id="kpiHot">—</span><small style="color:#FF4D2E">Hot</small>
+        <span class="n" id="kpiWarm" style="color:#D4D4D8">—</span><small>Warm</small>
+        <span class="n" id="kpiCold" style="color:#A1A1AA">—</span><small>Cold</small>
       </div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Median RTT</div>
+      <div class="val"><span class="n" id="kpiRtt">—</span><small id="kpiDirCounts">0 Out / 0 In</small></div>
+    </div>
+  </section>
+
+  <main class="main">
+    <section class="card topo" aria-label="Network Topology">
+      <div class="ch">
+        <div class="t">Network Topology <span id="viewName">SOVEREIGN EARTH · GLOBE</span></div>
+        <div class="toggle" role="tablist" aria-label="Topology view">
+          <button id="btnGlobe" type="button" role="tab" aria-selected="true" class="on">Globe</button>
+          <button id="btnOrbit" type="button" role="tab" aria-selected="false">P2P Orbit</button>
+        </div>
+      </div>
+      <div class="stage draggable" id="stage"></div>
+      <div class="legend" id="legend"></div>
     </section>
 
-    <section class="card" aria-labelledby="peers-h">
-      <h2 id="peers-h">Live P2P Peers</h2>
-      <div class="stats peers">
-        <div class="stat accent"><div class="k">Hot</div><div class="v" id="p-hot">—</div></div>
-        <div class="stat"><div class="k">Warm</div><div class="v" id="p-warm">—</div></div>
-        <div class="stat"><div class="k">Cold</div><div class="v" id="p-cold">—</div></div>
-        <div class="stat"><div class="k">Inbound</div><div class="v" id="p-in">—</div></div>
-        <div class="stat"><div class="k">Outbound</div><div class="v" id="p-out">—</div></div>
+    <aside class="card side" aria-label="Live Peer Activity">
+      <div class="ch">
+        <div class="t">Live Peer Activity</div>
+        <div class="pill" style="height:26px;font-size:11px" id="peerBadge">Top hot peers</div>
       </div>
-      <p class="muted" id="peers-note" style="margin:14px 0 0">Hot peers are actively used for block sync; warm peers are connected and established; cold peers are known candidates.</p>
-      <div class="stats" style="margin-top:14px; grid-template-columns:repeat(2, minmax(0,1fr));">
-        <div class="stat"><div class="k">Node memory</div><div class="v" id="n-mem">—</div></div>
-        <div class="stat"><div class="k">Metrics source</div><div class="v" id="n-src" style="font-size:15px">—</div></div>
+      <div class="plist" id="plist">
+        <div class="pempty">Waiting for active P2P sockets…</div>
       </div>
-    </section>
+      <div class="sfoot">
+        <div class="lbl">Peer tiers · Ouroboros P2P governor</div>
+        <div class="tiers">
+          <div class="tier"><div class="k">HOT · ACTIVE</div><div class="v"><i style="background:#FF4D2E;box-shadow:0 0 8px #FF4D2E"></i><span id="tierHot">—</span></div></div>
+          <div class="tier"><div class="k">WARM · STANDBY</div><div class="v"><i style="background:rgba(247,247,245,.45)"></i><span id="tierWarm">—</span></div></div>
+          <div class="tier"><div class="k">COLD · KNOWN</div><div class="v"><i style="background:rgba(161,161,170,.35)"></i><span id="tierCold">—</span></div></div>
+        </div>
+      </div>
+    </aside>
   </main>
-
-  <div class="notes" id="notes">Waiting for status…</div>
-
-  <footer>
-    <span>IDEFY · Tier 2 Cardano Relay Node · scaffold v0.1.0</span>
-    <span id="updated">—</span>
-  </footer>
 </div>
+
+<!-- Settings Modal -->
+<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <div class="mhdr">
+      <h2 id="settingsTitle">Relay Settings</h2>
+      <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="mbody">
+      <div class="mblock">
+        <div class="mrow">
+          <div>
+            <h3>Inbound P2P (TCP 3001)</h3>
+            <p>Allow external Cardano relays to connect to your node and participate in peer sharing. Toggling this automatically triggers a graceful <code>cardano-node</code> reload.</p>
+          </div>
+          <label class="switch" aria-label="Toggle Inbound P2P">
+            <input type="checkbox" id="optInbound">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="mmeta">
+          <div>DiffusionMode: <code id="previewMode">InitiatorOnly</code></div>
+          <div>PeerSharing: <code id="previewSharing">false</code></div>
+          <div>Container port: <code>TCP 3001</code> &rarr; Umbrel host port: <code id="previewHostPort">TCP 30001</code></div>
+        </div>
+        <div class="mnote">
+          <strong>Router port forwarding:</strong> Forward external <strong>TCP 3001</strong> (or <strong>30001</strong>) on your router to <strong>&lt;umbrel-ip&gt;:<span id="noteHostPort">30001</span></strong>. Host port 30001 avoids colliding with Umbrel&rsquo;s Ride The Lightning app on port 3001. When Inbound P2P is OFF, <code>cardano-node</code> stays in <code>InitiatorOnly</code> mode and rejects inbound connections.
+        </div>
+      </div>
+
+      <div class="mblock">
+        <div class="mrow">
+          <div>
+            <h3>Relay Beacon Location (Local Only)</h3>
+            <p>Set where your relay beacon appears on Sovereign Earth. Stored locally in <code>relay-settings.json</code>; zero external GeoIP requests are ever made.</p>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="field"><label for="optLabel">Relay Label</label><input id="optLabel" type="text" maxlength="48" placeholder="YOUR RELAY"></div>
+          <div class="field"><label for="optRegion">Region Subtitle</label><input id="optRegion" type="text" maxlength="48" placeholder="Phoenix, US-West"></div>
+          <div class="field"><label for="optLat">Latitude (-90 to 90)</label><input id="optLat" type="number" step="0.01" min="-90" max="90"></div>
+          <div class="field"><label for="optLon">Longitude (-180 to 180)</label><input id="optLon" type="number" step="0.01" min="-180" max="180"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mftr">
+      <div class="mmsg" id="modalMsg"></div>
+      <div class="mbtns">
+        <button class="btn-sec" id="btnCancelModal" type="button">Cancel</button>
+        <button class="btn-pri" id="btnSaveSettings" type="button">Save &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/d3.min.js"></script>
+<script src="/assets/vendor/topojson-client.min.js"></script>
 <script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (n) { return (n === null || n === undefined) ? "—" : Number(n).toLocaleString("en-US"); };
-  var labels = { offline: "Node offline", bootstrapping: "Bootstrapping", syncing: "Syncing", synced: "Synced" };
-  var cls = { offline: "bad", bootstrapping: "warn", syncing: "warn", synced: "ok" };
-  var bars = { offline: 0, bootstrapping: 15, syncing: 60, synced: 100 };
+(function(){
+  'use strict';
+  const VERM = '#FF4D2E', ALA = '#F7F7F5', GRAY = '#A1A1AA';
+  const NS = 'http://www.w3.org/2000/svg';
+  const qs = new URLSearchParams(location.search);
 
-  function render(s) {
-    $("net-badge").textContent = s.network || "Preprod";
-    $("p2p-text").textContent = s.inboundP2P === "enabled" ? "Inbound TCP 3001 enabled (opt-in)" : "Outbound-Only P2P · Inbound 3001 off";
-    $("p2p-badge").className = "badge " + (s.inboundP2P === "enabled" ? "warn" : "ok");
-    var st = s.state || "offline";
-    $("state-text").textContent = labels[st] || st;
-    $("state-badge").className = "badge " + (cls[st] || "");
-    $("sync-state").textContent = labels[st] || st;
-    $("sync-bar").style.width = (bars[st] || 0) + "%";
-    var c = s.chain || {};
-    $("c-block").textContent = fmt(c.block);
-    $("c-slot").textContent = fmt(c.slot);
-    $("c-epoch").textContent = fmt(c.epoch);
-    $("c-slotepoch").textContent = fmt(c.slotInEpoch);
-    $("c-density").textContent = (c.density === null || c.density === undefined) ? "—" : (c.density * 100).toFixed(2) + "%";
-    $("c-mempool").textContent = fmt(c.txsInMempool);
-    var p = s.peers || {};
-    $("p-hot").textContent = fmt(p.hot);
-    $("p-warm").textContent = fmt(p.warm);
-    $("p-cold").textContent = fmt(p.cold);
-    $("p-in").textContent = fmt(p.inbound);
-    $("p-out").textContent = fmt(p.outbound);
-    $("n-mem").textContent = s.memoryBytes ? (s.memoryBytes / 1073741824).toFixed(2) + " GiB" : "—";
-    $("n-src").textContent = s.metricsReachable ? "Prometheus" : "Unavailable";
-    var notes = (s.notes || []).slice();
-    if (s.inboundP2P !== "enabled") notes.push("Inbound TCP 3001 is off by default; enable it only after forwarding the port on your router.");
-    $("notes").textContent = notes.length ? notes.join(" · ") : "Node metrics are flowing normally.";
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
+  let currentView = qs.get('view') === 'orbit' ? 'orbit' : 'globe';
+  let latestStatus = null;
+  let lastBlockSeen = null;
+  let blockPulseUntil = 0;
+  let worldLand = null;
+  let landDots = []; // precomputed [lon, lat] land grid points for 60fps drag
+  let globeRot = [22, -18, 0];
+  let globeUserDragged = false;
+  let dragging = false, dragStart = null, rotStart = null;
+
+  const stage = document.getElementById('stage');
+  const legendEl = document.getElementById('legend');
+  const plistEl = document.getElementById('plist');
+  const btnGlobe = document.getElementById('btnGlobe');
+  const btnOrbit = document.getElementById('btnOrbit');
+  const viewNameEl = document.getElementById('viewName');
+
+  function el(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    if(attrs){ for(const k in attrs) e.setAttribute(k, attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function fmtInt(n){ return (n === null || n === undefined) ? '—' : Number(n).toLocaleString('en-US'); }
+  function fmtMs(n){ return (n === null || n === undefined) ? '—' : Math.round(Number(n)) + ' ms'; }
+  function fmtAge(sec){
+    if(sec === null || sec === undefined) return '';
+    if(sec < 60) return '+' + sec + 's ago';
+    if(sec < 3600) return '+' + Math.floor(sec/60) + 'm ago';
+    if(sec < 86400) return '+' + Math.floor(sec/3600) + 'h ago';
+    return '+' + Math.floor(sec/86400) + 'd ago';
+  }
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  function tick() {
-    fetch("api/status", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(render)
-      .catch(function () {
-        $("state-text").textContent = "Dashboard unreachable";
-        $("state-badge").className = "badge bad";
+  // Precompute Fibonacci-like spherical land dots once from countries-110m.json
+  async function loadWorld(){
+    try {
+      const resp = await fetch('/assets/vendor/countries-110m.json');
+      if(!resp.ok) return;
+      const world = await resp.json();
+      worldLand = topojson.feature(world, world.objects.land);
+      const pts = [];
+      const N = 8200;
+      const ga = Math.PI * (3 - Math.sqrt(5));
+      for(let i = 0; i < N; i++){
+        const y = 1 - (i / (N - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = ga * i;
+        const lon = Math.atan2(Math.sin(theta) * r, Math.cos(theta) * r) * 180 / Math.PI;
+        const lat = Math.asin(y) * 180 / Math.PI;
+        if(d3.geoContains(worldLand, [lon, lat])){
+          pts.push([lon, lat]);
+        }
+      }
+      landDots = pts;
+      renderStage();
+    } catch(_e){}
+  }
+
+  function setView(v){
+    currentView = v === 'orbit' ? 'orbit' : 'globe';
+    btnGlobe.classList.toggle('on', currentView === 'globe');
+    btnOrbit.classList.toggle('on', currentView === 'orbit');
+    btnGlobe.setAttribute('aria-selected', currentView === 'globe');
+    btnOrbit.setAttribute('aria-selected', currentView === 'orbit');
+    stage.classList.toggle('draggable', currentView === 'globe');
+    viewNameEl.textContent = currentView === 'globe' ? 'SOVEREIGN EARTH · GLOBE' : 'P2P ORBIT · PEER TIERS BY RTT';
+    renderStage();
+  }
+  btnGlobe.addEventListener('click', () => setView('globe'));
+  btnOrbit.addEventListener('click', () => setView('orbit'));
+
+  // Globe drag rotation
+  stage.addEventListener('pointerdown', e => {
+    if(currentView !== 'globe') return;
+    dragging = true;
+    globeUserDragged = true;
+    dragStart = [e.clientX, e.clientY];
+    rotStart = globeRot.slice();
+    stage.classList.add('dragging');
+    if(stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if(!dragging || currentView !== 'globe') return;
+    const dx = e.clientX - dragStart[0];
+    const dy = e.clientY - dragStart[1];
+    globeRot = [
+      rotStart[0] + dx * 0.35,
+      Math.max(-65, Math.min(65, rotStart[1] - dy * 0.35)),
+      0
+    ];
+    renderStage();
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging = false;
+    stage.classList.remove('dragging');
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  function renderInfoPanel(svg, lines){
+    const info = el('g', {transform: 'translate(22,26)'}, svg);
+    lines.forEach((l, i) => {
+      const a = el('text', {x: 0, y: i * 21, 'font-size': 10.5, 'letter-spacing': '0.08em', fill: '#71717A'}, info);
+      a.textContent = l[0];
+      const b = el('text', {x: 58, y: i * 21, 'font-size': 11.5, fill: '#C4C4CB'}, info);
+      b.textContent = l[1];
+    });
+  }
+
+  function drawTag(svg, text, x, y, anchor, color, border, fs){
+    fs = fs || 11.5;
+    const cw = fs * 0.61, padX = 7, h = 21;
+    const w = text.length * cw + padX * 2;
+    const rx = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+    const g = el('g', {}, svg);
+    el('rect', {x: rx, y: y - h / 2, width: w, height: h, rx: 6, fill: '#0B0B0D', 'fill-opacity': 0.92, stroke: border || '#3F3F46', 'stroke-width': 1}, g);
+    const t = el('text', {x: rx + w / 2, y: y + 4, 'text-anchor': 'middle', 'font-size': fs, fill: color || '#E4E4E7'}, g);
+    t.textContent = text;
+    return {rx, ry: y - h / 2, w, h, cx: rx + w / 2, cy: y};
+  }
+
+  function boxesOverlap(a, b, pad){
+    pad = pad || 4;
+    return !(a.rx + a.w + pad < b.rx || b.rx + b.w + pad < a.rx || a.ry + a.h + pad < b.ry || b.ry + b.h + pad < a.ry);
+  }
+
+  function renderGlobe(st){
+    const W = 1040, H = 580;
+    stage.innerHTML = '';
+    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet'}, stage);
+
+    const cx = 560, cy = 294, R = 264;
+    const relayLat = st && st.relay ? st.relay.lat : 33.45;
+    const relayLon = st && st.relay ? st.relay.lon : -112.07;
+    if(!globeUserDragged){
+      // Center slightly east of relay so trans-Atlantic & Americas arcs frame cleanly
+      globeRot = [-(relayLon + 45), -(relayLat - 12), 0];
+    }
+
+    const proj = d3.geoOrthographic().rotate(globeRot).translate([cx, cy]).scale(R).clipAngle(90).precision(0.3);
+    const path = d3.geoPath(proj);
+    const center = [-globeRot[0], -globeRot[1]];
+    const visible = ll => d3.geoDistance(ll, center) < Math.PI / 2 - 0.015;
+
+    const defs = el('defs', {}, svg);
+    defs.innerHTML =
+      '<radialGradient id="ocean" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#151519"/><stop offset="60%" stop-color="#0E0E11"/><stop offset="100%" stop-color="#0B0B0D"/></radialGradient>' +
+      '<radialGradient id="atmo" cx="50%" cy="50%" r="50%"><stop offset="86%" stop-color="rgba(247,247,245,0)"/><stop offset="95.5%" stop-color="rgba(247,247,245,0.09)"/><stop offset="100%" stop-color="rgba(247,247,245,0)"/></radialGradient>' +
+      '<radialGradient id="shade" cx="36%" cy="30%" r="78%"><stop offset="0%" stop-color="rgba(255,255,255,0.035)"/><stop offset="65%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,0.55)"/></radialGradient>' +
+      '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<clipPath id="sph"><circle cx="' + cx + '" cy="' + cy + '" r="' + (R - 1) + '"/></clipPath>';
+
+    el('circle', {cx, cy, r: R + 16, fill: 'url(#atmo)'}, svg);
+    el('circle', {cx, cy, r: R, fill: 'url(#ocean)', stroke: '#2E2E34', 'stroke-width': 1.2}, svg);
+
+    const gGrat = el('g', {'clip-path': 'url(#sph)'}, svg);
+    el('path', {d: path(d3.geoGraticule().step([15, 15])()), fill: 'none', stroke: '#25252B', 'stroke-width': 0.85}, gGrat);
+
+    if(landDots.length > 0){
+      const gDots = el('g', {'clip-path': 'url(#sph)'}, svg);
+      let dStr = '';
+      for(let i = 0; i < landDots.length; i++){
+        const ll = landDots[i];
+        if(!visible(ll)) continue;
+        const p = proj(ll);
+        if(!p) continue;
+        const x = p[0].toFixed(1), y = p[1].toFixed(1);
+        dStr += 'M' + x + ',' + y + 'h0.1';
+      }
+      el('path', {d: dStr, fill: 'none', stroke: '#5A5A66', 'stroke-width': 2.6, 'stroke-linecap': 'round'}, gDots);
+    }
+    if(worldLand){
+      el('path', {d: path(worldLand), fill: 'none', stroke: '#6B6B78', 'stroke-width': 0.75, 'stroke-opacity': 0.65, 'clip-path': 'url(#sph)'}, svg);
+    }
+    el('circle', {cx, cy, r: R, fill: 'url(#shade)'}, svg);
+    el('circle', {cx, cy, r: R, fill: 'none', stroke: '#33333A', 'stroke-width': 1}, svg);
+
+    const relayLL = [relayLon, relayLat];
+    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    const mapped = peers.filter(p => p.mapped && p.lat !== null && p.lon !== null);
+    const outPeers = mapped.filter(p => p.direction !== 'in');
+    const inPeers = mapped.filter(p => p.direction === 'in');
+
+    // Great-circle arc helper
+    function arcPts(a, b, lift){
+      const interp = d3.geoInterpolate(a, b);
+      const N = 64, pts = [];
+      const ang = d3.geoDistance(a, b);
+      for(let i = 0; i <= N; i++){
+        const t = i / N;
+        const ll = interp(t);
+        if(!visible(ll)){ pts.push(null); continue; }
+        const p = proj(ll);
+        if(!p){ pts.push(null); continue; }
+        const h = 1 + lift * Math.sin(Math.PI * t) * Math.min(1, ang / 0.5);
+        pts.push([cx + (p[0] - cx) * h, cy + (p[1] - cy) * h]);
+      }
+      return pts;
+    }
+    function dOf(pts){
+      let d = '', pen = false;
+      for(let i = 0; i < pts.length; i++){
+        const p = pts[i];
+        if(!p){ pen = false; continue; }
+        d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+        pen = true;
+      }
+      return d;
+    }
+
+    const activePulse = Date.now() < blockPulseUntil || (st && st.state === 'synced' && outPeers.length > 0);
+
+    // Outbound solid Vermilion arcs
+    outPeers.forEach((peer, idx) => {
+      const ll = [peer.lon, peer.lat];
+      const dist = d3.geoDistance(relayLL, ll);
+      const lift = 0.04 + 0.08 * Math.min(1, dist / 1.6);
+      const pts = arcPts(relayLL, ll, lift);
+      const d = dOf(pts);
+      if(d){
+        el('path', {d, fill: 'none', stroke: VERM, 'stroke-width': 1.35, 'stroke-opacity': 0.65, 'stroke-linecap': 'round'}, svg);
+        if(activePulse && idx < 3){
+          const visPts = pts.filter(Boolean);
+          if(visPts.length > 6){
+            const mp = visPts[Math.floor(visPts.length * 0.55)];
+            el('circle', {cx: mp[0], cy: mp[1], r: 9.5, fill: VERM, 'fill-opacity': 0.2, filter: 'url(#glow)'}, svg);
+            el('circle', {cx: mp[0], cy: mp[1], r: 4, fill: '#FFF1EC', filter: 'url(#glow)'}, svg);
+          }
+        }
+      }
+    });
+
+    // Inbound dashed Alabaster reverse-flow arcs
+    inPeers.forEach(peer => {
+      const ll = [peer.lon, peer.lat];
+      const pts = arcPts(ll, relayLL, 0.12).reverse();
+      const d = dOf(pts);
+      if(d){
+        el('path', {d, fill: 'none', stroke: ALA, 'stroke-width': 1.55, 'stroke-opacity': 0.85, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round'}, svg);
+        const visPts = pts.filter(Boolean);
+        if(visPts.length > 8){
+          const a = visPts[Math.floor(visPts.length * 0.78)];
+          const b = visPts[Math.floor(visPts.length * 0.85)];
+          const an = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+          el('path', {d: 'M -5 -4 L 1 0 L -5 4', transform: 'translate(' + b[0].toFixed(1) + ',' + b[1].toFixed(1) + ') rotate(' + an.toFixed(1) + ')', fill: 'none', stroke: ALA, 'stroke-width': 1.5, 'stroke-linecap': 'round'}, svg);
+        }
+      }
+    });
+
+    // Peer dots
+    outPeers.forEach(peer => {
+      const ll = [peer.lon, peer.lat];
+      if(!visible(ll)) return;
+      const p = proj(ll);
+      el('circle', {cx: p[0], cy: p[1], r: 7, fill: VERM, 'fill-opacity': 0.16}, svg);
+      el('circle', {cx: p[0], cy: p[1], r: 3.6, fill: VERM, stroke: '#0B0B0D', 'stroke-width': 1}, svg);
+    });
+    inPeers.forEach(peer => {
+      const ll = [peer.lon, peer.lat];
+      if(!visible(ll)) return;
+      const p = proj(ll);
+      el('circle', {cx: p[0], cy: p[1], r: 4.2, fill: '#0B0B0D', stroke: ALA, 'stroke-width': 1.6}, svg);
+    });
+
+    // Relay beacon
+    const placedBoxes = [];
+    if(visible(relayLL)){
+      const rp = proj(relayLL);
+      el('circle', {cx: rp[0], cy: rp[1], r: 22, fill: 'none', stroke: VERM, 'stroke-width': 1.1, class: 'beacon-pulse'}, svg);
+      [26, 15].forEach((r, i) => el('circle', {cx: rp[0], cy: rp[1], r, fill: 'none', stroke: VERM, 'stroke-width': i === 1 ? 1.3 : 0.9, 'stroke-opacity': i === 1 ? 0.55 : 0.25}, svg));
+      el('circle', {cx: rp[0], cy: rp[1], r: 8.5, fill: VERM, 'fill-opacity': 0.35, filter: 'url(#glow)'}, svg);
+      el('circle', {cx: rp[0], cy: rp[1], r: 5.5, fill: VERM, stroke: ALA, 'stroke-width': 1.5}, svg);
+
+      const lbl = (st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY').toUpperCase();
+      const w = lbl.length * 7.2 + 16;
+      const lx = Math.max(24, rp[0] - w - 26);
+      const ly = rp[1];
+      el('line', {x1: rp[0] - 14, y1: rp[1], x2: lx + w, y2: ly, stroke: VERM, 'stroke-width': 1}, svg);
+      el('rect', {x: lx, y: ly - 11, width: w, height: 22, rx: 6, fill: VERM}, svg);
+      const tt = el('text', {x: lx + w / 2, y: ly + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: '#0B0B0D'}, svg);
+      tt.textContent = lbl;
+      placedBoxes.push({rx: lx, ry: ly - 11, w, h: 22});
+    }
+
+    // Non-overlapping callouts for top visible peers (deduped by region code)
+    const seenCode = new Set();
+    const calloutCandidates = [];
+    for(const peer of [...inPeers, ...outPeers]){
+      const ll = [peer.lon, peer.lat];
+      if(!visible(ll)) continue;
+      const key = peer.direction + ':' + peer.code;
+      if(seenCode.has(key)) continue;
+      seenCode.add(key);
+      calloutCandidates.push(peer);
+      if(calloutCandidates.length >= 8) break;
+    }
+    calloutCandidates.forEach(peer => {
+      const p = proj([peer.lon, peer.lat]);
+      const isIn = peer.direction === 'in';
+      const txt = peer.code + (isIn ? ' · IN' : '') + (peer.rttMs !== null ? ' · ' + Math.round(peer.rttMs) + ' ms' : '');
+      const onLeft = p[0] < cx;
+      const anc = onLeft ? 'end' : 'start';
+      const offsets = onLeft
+        ? [[-34, -18], [-44, 14], [-34, -40], [-34, 38], [34, -22]]
+        : [[34, -18], [44, 14], [34, -40], [34, 38], [-34, -22]];
+      for(const [dx, dy] of offsets){
+        const tx = Math.max(20, Math.min(W - 20, p[0] + dx));
+        const ty = Math.max(26, Math.min(H - 26, p[1] + dy));
+        const estW = txt.length * 7.1 + 14;
+        const rx = anc === 'end' ? tx - estW : tx;
+        const box = {rx, ry: ty - 10.5, w: estW, h: 21};
+        if(rx < 14 || rx + estW > W - 14) continue;
+        if(!placedBoxes.some(b => boxesOverlap(b, box, 6))){
+          const drawn = drawTag(svg, txt, tx, ty, anc, isIn ? ALA : '#E4E4E7', isIn ? 'rgba(247,247,245,.5)' : '#3F3F46', 11.5);
+          const ex = anc === 'end' ? drawn.rx + drawn.w : drawn.rx;
+          el('line', {x1: p[0] + (ex > p[0] ? 5 : -5), y1: p[1], x2: ex, y2: ty, stroke: isIn ? 'rgba(247,247,245,.55)' : '#52525B', 'stroke-width': 1}, svg);
+          placedBoxes.push(drawn);
+          break;
+        }
+      }
+    });
+
+    const outC = st ? (st.socketOutbound || (st.peers && st.peers.outbound) || 0) : 0;
+    const inC = st ? (st.socketInbound || (st.peers && st.peers.inbound) || 0) : 0;
+    renderInfoPanel(svg, [
+      ['VIEW', 'Orthographic · Drag to rotate'],
+      ['RELAY', st && st.relay && st.relay.region ? st.relay.region : 'Local Relay'],
+      ['LINKS', outC + ' outbound · ' + inC + ' inbound']
+    ]);
+
+    if(peers.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'stage-empty';
+      empty.innerHTML = '<div class="et">Waiting for active P2P peers</div><div class="es">Peer arcs appear automatically once cardano-node establishes TCP connections.</div>';
+      stage.appendChild(empty);
+    }
+
+    legendEl.innerHTML =
+      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#FF4D2E" stroke-width="2"/></svg>Vermilion solid: Outbound Hot Peer</div>' +
+      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#F7F7F5" stroke-width="2" stroke-dasharray="6 4"/></svg>Alabaster dashed: Inbound TCP 3001</div>' +
+      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="3.4" fill="#F7F7F5" fill-opacity=".35"/></svg>Warm Standby</div>' +
+      '<div class="li"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#FF4D2E" fill-opacity=".2"/><circle cx="8" cy="8" r="3.2" fill="#FFF1EC"/></svg>Pulse: Live Block Arrival</div>';
+  }
+
+  function renderOrbit(st){
+    const W = 1040, H = 580;
+    stage.innerHTML = '';
+    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet'}, stage);
+
+    const cx = 520, cy = 294;
+    const rHotIn = 78, rHotOut = 182, rWarm = 224, rCold = 264;
+
+    const defs = el('defs', {}, svg);
+    defs.innerHTML =
+      '<radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(255,77,46,0.15)"/><stop offset="100%" stop-color="rgba(255,77,46,0)"/></radialGradient>' +
+      '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+
+    el('circle', {cx, cy, r: rHotOut + 8, fill: 'url(#core)'}, svg);
+
+    // Crosshairs & degree ticks
+    const gC = el('g', {}, svg);
+    el('line', {x1: cx - rCold - 16, y1: cy, x2: cx + rCold + 16, y2: cy, stroke: '#27272A', 'stroke-width': 1}, gC);
+    el('line', {x1: cx, y1: cy - rCold - 16, x2: cx, y2: cy + rCold + 16, stroke: '#27272A', 'stroke-width': 1}, gC);
+    el('line', {x1: cx - rCold * 0.72, y1: cy - rCold * 0.72, x2: cx + rCold * 0.72, y2: cy + rCold * 0.72, stroke: '#1E1E22', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
+    el('line', {x1: cx - rCold * 0.72, y1: cy + rCold * 0.72, x2: cx + rCold * 0.72, y2: cy - rCold * 0.72, stroke: '#1E1E22', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
+    for(let a = 0; a < 360; a += 5){
+      const rad = (a - 90) * Math.PI / 180, L = (a % 30 === 0) ? 9 : 4;
+      el('line', {
+        x1: cx + Math.cos(rad) * (rCold + 6), y1: cy + Math.sin(rad) * (rCold + 6),
+        x2: cx + Math.cos(rad) * (rCold + 6 + L), y2: cy + Math.sin(rad) * (rCold + 6 + L),
+        stroke: a % 30 === 0 ? '#3F3F46' : '#27272A', 'stroke-width': 1
+      }, gC);
+    }
+
+    // Concentric rings
+    el('circle', {cx, cy, r: rHotIn, fill: 'none', stroke: '#2A2A2F', 'stroke-width': 1, 'stroke-dasharray': '1 4'}, svg);
+    el('circle', {cx, cy, r: rHotOut, fill: 'none', stroke: 'rgba(255,77,46,.42)', 'stroke-width': 1.2}, svg);
+    el('circle', {cx, cy, r: rWarm, fill: 'none', stroke: '#3A3A40', 'stroke-width': 1}, svg);
+    el('circle', {cx, cy, r: rCold, fill: 'none', stroke: '#2A2A2F', 'stroke-width': 1, 'stroke-dasharray': '3 5'}, svg);
+
+    const pol = (r, deg) => {
+      const a = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    };
+
+    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    const warmCount = (st && st.peers && st.peers.warm) ? Math.min(40, st.peers.warm) : 0;
+    const coldCount = (st && st.peers && st.peers.cold) ? Math.min(60, st.peers.cold) : 0;
+
+    // Warm & Cold governor dots on outer rings (exact count from Prometheus)
+    for(let i = 0; i < warmCount; i++){
+      const p = pol(rWarm, (i / warmCount) * 360 + 7);
+      el('circle', {cx: p[0], cy: p[1], r: 3.1, fill: ALA, 'fill-opacity': 0.32}, svg);
+    }
+    for(let i = 0; i < coldCount; i++){
+      const p = pol(rCold, (i / coldCount) * 360 + 3);
+      el('circle', {cx: p[0], cy: p[1], r: 2.3, fill: GRAY, 'fill-opacity': 0.32}, svg);
+    }
+
+    // Ring tier labels (top-left quadrant)
+    const hotCnt = (st && st.peers && st.peers.hot != null) ? st.peers.hot : peers.length;
+    const rl = [
+      ['COLD · ' + (st && st.peers && st.peers.cold != null ? st.peers.cold : 0) + ' KNOWN', 22, 114, '#71717A'],
+      ['WARM · ' + (st && st.peers && st.peers.warm != null ? st.peers.warm : 0) + ' STANDBY', 22, 134, '#A1A1AA'],
+      ['HOT · ' + hotCnt + ' ACTIVE · SCALED BY RTT', 22, 154, '#FF8A72']
+    ];
+    rl.forEach(([txt, x, y, col]) => {
+      const t = el('text', {x, y, 'text-anchor': 'start', 'font-size': 10.5, 'letter-spacing': '0.07em', fill: col}, svg);
+      t.textContent = txt;
+    });
+
+    // Plot active peers scaled by RTT, evenly spaced in angle avoiding top-center (-22..+22 deg)
+    const rttVals = peers.map(p => p.rttMs).filter(v => v !== null && v !== undefined);
+    const minRtt = rttVals.length ? Math.min(15, ...rttVals) : 15;
+    const maxRtt = rttVals.length ? Math.max(140, ...rttVals) : 140;
+    const rttR = ms => {
+      const v = (ms === null || ms === undefined) ? (minRtt + maxRtt) / 2 : ms;
+      const frac = (Math.max(minRtt, Math.min(maxRtt, v)) - minRtt) / Math.max(1, maxRtt - minRtt);
+      return rHotIn + frac * (rHotOut - rHotIn - 8);
+    };
+
+    const placedBoxes = [];
+    // Reserve center relay hub + YOUR RELAY pill
+    placedBoxes.push({rx: cx - 54, ry: cy - 82, w: 108, h: 120});
+
+    // Distribute angles cleanly around 315° arc (from 26° to 334°, leaving top clear for YOUR RELAY)
+    const plotPeers = peers.slice(0, 18);
+    const peerNodes = plotPeers.map((peer, idx) => {
+      const span = 304;
+      const deg = plotPeers.length === 1 ? 65 : 28 + (idx / Math.max(1, plotPeers.length - 1)) * span;
+      const r = rttR(peer.rttMs);
+      const pos = pol(r, deg);
+      return {peer, deg, r, pos};
+    });
+
+    // Draw spokes first
+    peerNodes.forEach(({peer, pos}) => {
+      const isIn = peer.direction === 'in';
+      el('line', {
+        x1: cx, y1: cy, x2: pos[0], y2: pos[1],
+        stroke: isIn ? ALA : VERM,
+        'stroke-width': isIn ? 1.4 : 1.15,
+        'stroke-opacity': isIn ? 0.8 : 0.55,
+        'stroke-dasharray': isIn ? '6 4' : ''
+      }, svg);
+    });
+
+    // Live block adoption ripple on fastest/first peer
+    if(peerNodes.length > 0 && st && st.chain && st.chain.block != null){
+      const fp = peerNodes[0].pos;
+      [0, 1, 2].forEach(i => {
+        const f = 0.12 + i * 0.16;
+        const px = fp[0] + (cx - fp[0]) * f, py = fp[1] + (cy - fp[1]) * f;
+        el('circle', {cx: px, cy: py, r: 9 + i * 11, fill: 'none', stroke: VERM, 'stroke-width': 1.4 - i * 0.3, 'stroke-opacity': 0.8 - i * 0.22}, svg);
       });
+      if(Date.now() < blockPulseUntil){
+        el('circle', {cx: fp[0], cy: fp[1], r: 10, fill: 'none', stroke: VERM, 'stroke-width': 1.6, class: 'ripple-ring'}, svg);
+      }
+      const delayTxt = st.chain.blockDelayMs != null ? ' · Adopted +' + Math.round(st.chain.blockDelayMs) + 'ms' : '';
+      const badgeTxt = 'Block #' + fmtInt(st.chain.block) + delayTxt;
+      const bw = badgeTxt.length * 7.2 + 30, bh = 28;
+      const bx = Math.min(W - bw - 18, cx + 128), by = 54;
+      el('line', {x1: fp[0] + 6, y1: fp[1] - 6, x2: bx + 6, y2: by + bh / 2, stroke: 'rgba(255,77,46,.55)', 'stroke-width': 1}, svg);
+      el('rect', {x: bx, y: by - bh / 2, width: bw, height: bh, rx: 8, fill: '#141416', stroke: VERM, 'stroke-width': 1.2}, svg);
+      el('circle', {cx: bx + 13, cy: by, r: 3.3, fill: VERM}, svg);
+      const bt = el('text', {x: bx + 23, y: by + 4, 'font-size': 11.5, fill: ALA}, svg);
+      bt.textContent = badgeTxt;
+      placedBoxes.push({rx: bx, ry: by - bh / 2, w: bw, h: bh});
+    }
+
+    // Draw peer nodes + non-overlapping labels
+    peerNodes.forEach(({peer, deg, pos}) => {
+      const isIn = peer.direction === 'in';
+      if(isIn){
+        el('circle', {cx: pos[0], cy: pos[1], r: 4.5, fill: '#0B0B0D', stroke: ALA, 'stroke-width': 1.7}, svg);
+      } else {
+        el('circle', {cx: pos[0], cy: pos[1], r: 7.5, fill: VERM, 'fill-opacity': 0.18}, svg);
+        el('circle', {cx: pos[0], cy: pos[1], r: 3.9, fill: VERM, stroke: '#0B0B0D', 'stroke-width': 1}, svg);
+      }
+      const txt = peer.code + (isIn ? ' IN' : '') + (peer.rttMs !== null ? ' ' + Math.round(peer.rttMs) + 'ms' : '');
+      const rightSide = deg < 180;
+      const anc = rightSide ? 'start' : 'end';
+      const rad = (deg - 90) * Math.PI / 180;
+      // Try radial push outward with small vertical nudges to guarantee zero overlap
+      const estW = txt.length * 6.9 + 14;
+      for(let attempt = 0; attempt < 9; attempt++){
+        const push = 16 + Math.floor(attempt / 3) * 24;
+        const dyNudge = (attempt % 3 === 0) ? 0 : (attempt % 3 === 1 ? -18 : 18);
+        const tx = pos[0] + Math.cos(rad) * push + (rightSide ? 6 : -6);
+        const ty = Math.max(22, Math.min(H - 22, pos[1] + Math.sin(rad) * push + dyNudge));
+        const rx = anc === 'end' ? tx - estW : tx;
+        const box = {rx, ry: ty - 10, w: estW, h: 20};
+        if(rx < 12 || rx + estW > W - 12) continue;
+        if(!placedBoxes.some(b => boxesOverlap(b, box, 4))){
+          const drawn = drawTag(svg, txt, tx, ty, anc, isIn ? ALA : '#E4E4E7', isIn ? 'rgba(247,247,245,.5)' : '#323238', 11);
+          if(Math.hypot(tx - pos[0], ty - pos[1]) > 24){
+            const ex = anc === 'end' ? drawn.rx + drawn.w : drawn.rx;
+            el('line', {x1: pos[0], y1: pos[1], x2: ex, y2: ty, stroke: '#3F3F46', 'stroke-width': 0.85}, svg);
+          }
+          placedBoxes.push(drawn);
+          break;
+        }
+      }
+    });
+
+    // Center IDEFY relay hub
+    el('circle', {cx, cy, r: 34, fill: '#0B0B0D', stroke: VERM, 'stroke-width': 1.5, 'stroke-opacity': 0.6}, svg);
+    el('circle', {cx, cy, r: 24, fill: '#141417', stroke: VERM, 'stroke-width': 1.8}, svg);
+    const hubG = el('g', {transform: 'translate(' + (cx - 7.5) + ',' + (cy - 16) + ') scale(0.095)'}, svg);
+    el('path', {fill: VERM, d: 'M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z'}, hubG);
+    el('path', {fill: VERM, d: 'M 0 247.89 L 149.89 98 L 149.89 167.29 L 118 199.18 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 247.89 Z'}, hubG);
+
+    // YOUR RELAY badge above hub
+    {
+      const text = (st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY').toUpperCase();
+      const w = text.length * 7.2 + 16, y = cy - 60;
+      el('rect', {x: cx - w / 2, y: y - 11, width: w, height: 22, rx: 6, fill: VERM}, svg);
+      const t = el('text', {x: cx, y: y + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: '#0B0B0D'}, svg);
+      t.textContent = text;
+    }
+
+    const outC = st ? (st.socketOutbound || (st.peers && st.peers.outbound) || 0) : 0;
+    const inC = st ? (st.socketInbound || (st.peers && st.peers.inbound) || 0) : 0;
+    renderInfoPanel(svg, [
+      ['SCALE', 'Inner band radius = RTT'],
+      ['RINGS', 'Hot -> Warm -> Cold'],
+      ['LINKS', outC + ' outbound · ' + inC + ' inbound']
+    ]);
+
+    if(peers.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'stage-empty';
+      empty.innerHTML = '<div class="et">Waiting for active P2P peers</div><div class="es">Peers will orbit by kernel TCP RTT once cardano-node connects.</div>';
+      stage.appendChild(empty);
+    }
+
+    legendEl.innerHTML =
+      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#FF4D2E" stroke-width="2"/></svg>Vermilion spoke: Outbound Hot Peer</div>' +
+      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#F7F7F5" stroke-width="2" stroke-dasharray="6 4"/></svg>Alabaster dashed: Inbound TCP 3001</div>' +
+      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="3.2" fill="#F7F7F5" fill-opacity=".35"/></svg>Warm Standby</div>' +
+      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="2.5" fill="#A1A1AA" fill-opacity=".35"/></svg>Cold Known</div>' +
+      '<div class="li"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="none" stroke="#FF4D2E" stroke-opacity=".7"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#FF4D2E"/></svg>Ripple: Live Block Arrival</div>';
   }
-  tick();
-  setInterval(tick, 5000);
+
+  function renderStage(){
+    if(currentView === 'orbit') renderOrbit(latestStatus);
+    else renderGlobe(latestStatus);
+  }
+
+  function renderPeers(st){
+    const list = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    const peerBadge = document.getElementById('peerBadge');
+    peerBadge.textContent = list.length > 0 ? list.length + ' active sockets' : 'Top hot peers';
+
+    if(list.length === 0){
+      plistEl.innerHTML = '<div class="pempty">No active P2P sockets reported yet.<br>Waiting for cardano-node peer connections…</div>';
+      return;
+    }
+
+    const delayMs = st && st.chain ? st.chain.blockDelayMs : null;
+    const rows = list.slice(0, 8).map((p, i) => {
+      const rk = String(i + 1).padStart(2, '0');
+      const isIn = p.direction === 'in';
+      const sub = p.mapped
+        ? (p.region + (isIn ? ' · inbound 3001' : ''))
+        : (p.ip + ':' + p.port + (isIn ? ' · inbound' : ''));
+      const prop = delayMs != null ? Math.round(delayMs + (p.rttMs || 0) * 0.4) + ' ms' : (p.state || 'estab.');
+      return '<div class="prow">' +
+        '<div class="rk">' + rk + '</div>' +
+        '<div class="nm"><b>' + escHtml(p.id || p.ip) + '</b><i title="' + escHtml(p.ip + ':' + p.port) + '">' + escHtml(sub) + '</i></div>' +
+        '<div><span class="dir ' + (isIn ? 'in' : 'out') + '">' + (isIn ? 'IN' : 'OUT') + '</span></div>' +
+        '<div class="rtt">' + fmtMs(p.rttMs) + '</div>' +
+        '<div class="pp">' + escHtml(prop) + '</div>' +
+      '</div>';
+    }).join('');
+    plistEl.innerHTML = '<div class="prow hd"><div>#</div><div>Peer · Region</div><div>Dir</div><div class="rtt">RTT</div><div class="pp">Propag.</div></div>' + rows;
+  }
+
+  function applyStatus(st){
+    latestStatus = st;
+    if(st.chain && st.chain.block != null){
+      if(lastBlockSeen !== null && st.chain.block > lastBlockSeen){
+        blockPulseUntil = Date.now() + 4500;
+      }
+      lastBlockSeen = st.chain.block;
+    }
+
+    // Header status pill
+    const dot = document.getElementById('statusDot');
+    const stText = document.getElementById('statusText');
+    const stateLabels = {synced: 'Synced', syncing: 'Syncing', bootstrapping: 'Bootstrapping', reloading: 'Reloading', offline: 'Offline'};
+    dot.className = 'dot ' + (st.state === 'synced' ? 'ok' : (st.state === 'offline' ? 'err' : 'warn'));
+    stText.textContent = 'cardano-node ' + (st.nodeVersion || '11.2.4') + ' · ' + (stateLabels[st.state] || st.state);
+
+    // P2P pill
+    const p2pPill = document.getElementById('p2pPill');
+    const inOn = st.inboundP2P === 'enabled';
+    p2pPill.classList.toggle('p2p-on', inOn);
+    p2pPill.textContent = inOn ? 'TCP 3001: Inbound Enabled' : 'TCP 3001: Outbound-Only';
+
+    // KPI 1: Sync State
+    const syncPct = st.chain && st.chain.syncProgress != null ? st.chain.syncProgress : (st.state === 'synced' ? 100.0 : null);
+    document.getElementById('kpiSync').textContent = syncPct !== null ? syncPct.toFixed(1) + '%' : (st.state === 'bootstrapping' ? '0.0%' : '—');
+    document.getElementById('kpiSyncBar').style.width = (syncPct !== null ? Math.max(2, Math.min(100, syncPct)) : 0) + '%';
+    const epTxt = [];
+    if(st.chain && st.chain.epoch != null) epTxt.push('Epoch ' + fmtInt(st.chain.epoch));
+    if(st.chain && st.chain.slot != null) epTxt.push('Slot ' + fmtInt(st.chain.slot));
+    document.getElementById('kpiEpoch').textContent = epTxt.length ? epTxt.join(' · ') : (st.network || 'Preprod') + ' · ' + (st.ledgerBackend || 'UTxO-HD LSM');
+
+    // KPI 2: Chain Tip
+    document.getElementById('kpiBlock').textContent = (st.chain && st.chain.block != null) ? 'Block #' + fmtInt(st.chain.block) : '—';
+    document.getElementById('kpiTipAge').textContent = (st.chain && st.chain.tipAgeSeconds != null) ? fmtAge(st.chain.tipAgeSeconds) : '';
+
+    // KPI 3: P2P Peers
+    const hot = st.peers ? st.peers.hot : null;
+    const warm = st.peers ? st.peers.warm : null;
+    const cold = st.peers ? st.peers.cold : null;
+    document.getElementById('kpiHot').textContent = fmtInt(hot);
+    document.getElementById('kpiWarm').textContent = fmtInt(warm);
+    document.getElementById('kpiCold').textContent = fmtInt(cold);
+    document.getElementById('tierHot').textContent = fmtInt(hot);
+    document.getElementById('tierWarm').textContent = fmtInt(warm);
+    document.getElementById('tierCold').textContent = fmtInt(cold);
+
+    // KPI 4: Median RTT
+    document.getElementById('kpiRtt').textContent = fmtMs(st.medianRttMs);
+    const outN = st.socketOutbound || (st.peers && st.peers.outbound) || 0;
+    const inN = st.socketInbound || (st.peers && st.peers.inbound) || 0;
+    document.getElementById('kpiDirCounts').textContent = outN + ' Out / ' + inN + ' In';
+
+    renderPeers(st);
+    renderStage();
+  }
+
+  async function poll(){
+    try {
+      const r = await fetch('/api/status', {cache: 'no-store'});
+      if(r.ok){
+        const st = await r.json();
+        applyStatus(st);
+      }
+    } catch(_e){}
+  }
+
+  // ---------- Settings Modal ----------
+  const modal = document.getElementById('settingsModal');
+  const optInbound = document.getElementById('optInbound');
+  const optLabel = document.getElementById('optLabel');
+  const optRegion = document.getElementById('optRegion');
+  const optLat = document.getElementById('optLat');
+  const optLon = document.getElementById('optLon');
+  const modalMsg = document.getElementById('modalMsg');
+  const btnSave = document.getElementById('btnSaveSettings');
+
+  function updateModalPreview(){
+    const on = optInbound.checked;
+    document.getElementById('previewMode').textContent = on ? 'InitiatorAndResponder' : 'InitiatorOnly';
+    document.getElementById('previewSharing').textContent = on ? 'true' : 'false';
+  }
+  optInbound.addEventListener('change', updateModalPreview);
+
+  async function openSettings(){
+    modalMsg.textContent = '';
+    modalMsg.className = 'mmsg';
+    modal.classList.add('open');
+    try {
+      const r = await fetch('/api/settings', {cache: 'no-store'});
+      if(r.ok){
+        const s = await r.json();
+        optInbound.checked = !!s.inbound_p2p;
+        optLabel.value = s.relay_label || 'YOUR RELAY';
+        optRegion.value = s.relay_region || '';
+        optLat.value = s.relay_lat != null ? s.relay_lat : 33.45;
+        optLon.value = s.relay_lon != null ? s.relay_lon : -112.07;
+        document.getElementById('previewHostPort').textContent = 'TCP ' + (s.host_p2p_port || 30001);
+        document.getElementById('noteHostPort').textContent = String(s.host_p2p_port || 30001);
+        updateModalPreview();
+      }
+    } catch(_e){
+      modalMsg.textContent = 'Could not load current settings.';
+      modalMsg.className = 'mmsg err';
+    }
+  }
+  function closeSettings(){ modal.classList.remove('open'); }
+
+  document.getElementById('btnSettings').addEventListener('click', openSettings);
+  document.getElementById('btnCloseModal').addEventListener('click', closeSettings);
+  document.getElementById('btnCancelModal').addEventListener('click', closeSettings);
+  modal.addEventListener('click', e => { if(e.target === modal) closeSettings(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('open')) closeSettings(); });
+
+  btnSave.addEventListener('click', async () => {
+    btnSave.disabled = true;
+    modalMsg.textContent = 'Saving…';
+    modalMsg.className = 'mmsg';
+    try {
+      const payload = {
+        inbound_p2p: optInbound.checked,
+        relay_label: optLabel.value.trim(),
+        relay_region: optRegion.value.trim(),
+        relay_lat: parseFloat(optLat.value),
+        relay_lon: parseFloat(optLon.value)
+      };
+      const r = await fetch('/api/settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const res = await r.json();
+      if(!r.ok){
+        modalMsg.textContent = res.error || 'Failed to save settings';
+        modalMsg.className = 'mmsg err';
+      } else {
+        modalMsg.textContent = res.reload_pending
+          ? 'Saved — cardano-node is reloading gracefully.'
+          : 'Saved.';
+        modalMsg.className = 'mmsg';
+        globeUserDragged = false;
+        poll();
+      }
+    } catch(e){
+      modalMsg.textContent = 'Network error saving settings';
+      modalMsg.className = 'mmsg err';
+    } finally {
+      btnSave.disabled = false;
+    }
+  });
+
+  // Init
+  setView(currentView);
+  loadWorld();
+  poll();
+  setInterval(poll, 4000);
+  if(qs.get('settings') === '1'){
+    openSettings();
+  }
 })();
 </script>
 </body>

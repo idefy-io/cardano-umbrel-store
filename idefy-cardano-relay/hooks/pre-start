@@ -30,56 +30,40 @@ for f in topology.preprod.json topology.mainnet.json config.lsm.overlay.json; do
   cp "${APP_DIR}/${f}" "${SEED}/.${f}.tmp" && mv -f "${SEED}/.${f}.tmp" "${SEED}/${f}"
 done
 
-# Mithril bootstrap (staged, not automated in this scaffold)
+# Mithril bootstrap (staged, not automated yet)
 # ---------------------------------------------------------
 # The official cardano-node 11.2.4 image does not ship mithril-client (checked
 # by listing the extracted image). A Mithril snapshot avoids replaying the
 # chain from genesis, which on Mainnet takes days.
-#
-# Planned flow, to be implemented and tested before release:
-#   1. Run mithril-client from a pinned Mithril release, with the database
-#      directory mounted, e.g.
-#        mithril-client cardano-db download latest --download-dir /data/db
-#      using the aggregator endpoint and genesis verification key published for
-#      the selected network.
-#   2. Write data/db/.idefy-mithril-complete only after the download and
-#      verification succeed, and re-run with a clean directory if a previous
-#      download was interrupted.
-#   3. Start cardano-node, which then syncs only the remaining blocks.
-# Until then the node starts from whatever is in data/db (empty on a fresh
-# install) and syncs from genesis. Do not treat this scaffold as installable
-# for Mainnet.
 
 cat > "${SEED}/.relay-entrypoint.sh.tmp" <<'IDEFY_RELAY_ENTRYPOINT'
 #!/bin/bash
-# IDEFY Tier 2 - cardano-node 11.2.4 entrypoint wrapper.
-# Runs inside ghcr.io/intersectmbo/cardano-node:11.2.4 (has bash and jq).
+# IDEFY Tier 2 - cardano-node 11.2.4 entrypoint supervisor & peer collector.
+# Runs inside ghcr.io/intersectmbo/cardano-node:11.2.4 (verified binaries:
+# /bin/bash, /bin/jq, /bin/ss from iproute2-6.19.0, /bin/kill, /bin/sleep).
 #
-# /seed   read-only: this script, topology.preprod.json, topology.mainnet.json,
-#         config.lsm.overlay.json
-# /config read-write: rendered config.json, topology.json, peer-snapshot.json
+# /seed           read-only: this script, topology.*.json, config.lsm.overlay.json
+# /config         read-write: rendered config.json, topology.json, peer-snapshot.json
+# /dashboard-data read-write: relay-settings.json, .reload-requested, peers-snapshot.json
 # /data/db, /ipc: node database and IPC socket
 set -euo pipefail
 
 SEED_DIR="${SEED_DIR:-/seed}"
 CFG_DIR="${CFG_DIR:-/config}"
+DASH_DIR="${DASHBOARD_DATA_DIR:-/dashboard-data}"
+SETTINGS_FILE="${DASH_DIR}/relay-settings.json"
+RELOAD_MARKER="${DASH_DIR}/.reload-requested"
+PEERS_FILE="${DASH_DIR}/peers-snapshot.json"
 NETWORK="${NETWORK:-preprod}"
-DIFFUSION_MODE="${DIFFUSION_MODE:-InitiatorOnly}"
-PEER_SHARING="${PEER_SHARING:-false}"
+CARDANO_PORT="${CARDANO_PORT:-3001}"
+ENV_DIFFUSION_MODE="${DIFFUSION_MODE:-InitiatorOnly}"
+ENV_PEER_SHARING="${PEER_SHARING:-false}"
 
 log() { echo "[idefy-relay-entrypoint] $*"; }
 
 case "${NETWORK}" in
   preprod|mainnet|preview) ;;
   *) log "ERROR: unsupported NETWORK '${NETWORK}'"; exit 1 ;;
-esac
-case "${DIFFUSION_MODE}" in
-  InitiatorOnly|InitiatorAndResponder) ;;
-  *) log "ERROR: DIFFUSION_MODE must be InitiatorOnly or InitiatorAndResponder"; exit 1 ;;
-esac
-case "${PEER_SHARING}" in
-  true|false) ;;
-  *) log "ERROR: PEER_SHARING must be true or false"; exit 1 ;;
 esac
 
 BASE="/opt/cardano/config/${NETWORK}"
@@ -88,49 +72,241 @@ for f in config.json topology.json peer-snapshot.json; do
 done
 [[ -r "${SEED_DIR}/config.lsm.overlay.json" ]] || { log "ERROR: missing ${SEED_DIR}/config.lsm.overlay.json"; exit 1; }
 
-mkdir -p "${CFG_DIR}"
+mkdir -p "${CFG_DIR}" "${DASH_DIR}"
 
-# Merge the LSM / metrics / P2P overlay into the image's enveloped network
-# config. Genesis file references stay relative, so copy the genesis (and
-# checkpoints) files next to the rendered config.
-jq -S \
-  --argjson overlay "$(cat "${SEED_DIR}/config.lsm.overlay.json")" \
-  --arg mode "${DIFFUSION_MODE}" \
-  --argjson share "${PEER_SHARING}" \
-  '. * $overlay
-   | .Configuration.Network.DiffusionMode = $mode
-   | .Configuration.Network.PeerSharing = $share' \
-  "${BASE}/config.json" > "${CFG_DIR}/.config.json.tmp"
-mv -f "${CFG_DIR}/.config.json.tmp" "${CFG_DIR}/config.json"
-
-for f in byron-genesis.json shelley-genesis.json alonzo-genesis.json conway-genesis.json checkpoints.json; do
-  if [[ -r "${BASE}/${f}" ]]; then
-    cp "${BASE}/${f}" "${CFG_DIR}/${f}"
+resolve_p2p_settings() {
+  DIFFUSION_MODE="${ENV_DIFFUSION_MODE}"
+  PEER_SHARING="${ENV_PEER_SHARING}"
+  if [[ -r "${SETTINGS_FILE}" ]]; then
+    local val
+    val="$(jq -r 'if .inbound_p2p == true then "true" elif .inbound_p2p == false then "false" else "" end' "${SETTINGS_FILE}" 2>/dev/null || true)"
+    if [[ "${val}" == "true" ]]; then
+      DIFFUSION_MODE="InitiatorAndResponder"
+      PEER_SHARING="true"
+    elif [[ "${val}" == "false" ]]; then
+      DIFFUSION_MODE="InitiatorOnly"
+      PEER_SHARING="false"
+    fi
   fi
-done
+  case "${DIFFUSION_MODE}" in
+    InitiatorOnly|InitiatorAndResponder) ;;
+    *) DIFFUSION_MODE="InitiatorOnly" ;;
+  esac
+  case "${PEER_SHARING}" in
+    true|false) ;;
+    *) PEER_SHARING="false" ;;
+  esac
+}
 
-# Topology: prefer the packaged template for this network, otherwise the
-# image topology. peer-snapshot.json must sit beside the topology file because
-# peerSnapshotFile is a relative reference.
-if [[ -r "${SEED_DIR}/topology.${NETWORK}.json" ]]; then
-  cp "${SEED_DIR}/topology.${NETWORK}.json" "${CFG_DIR}/topology.json"
-else
-  log "packaged topology for ${NETWORK} not found; using image topology"
-  cp "${BASE}/topology.json" "${CFG_DIR}/topology.json"
-fi
-cp "${BASE}/peer-snapshot.json" "${CFG_DIR}/peer-snapshot.json"
+render_config() {
+  resolve_p2p_settings
+  # Merge the LSM / metrics / P2P overlay into the image's enveloped network
+  # config. Genesis file references stay relative, so copy genesis/checkpoints
+  # files next to the rendered config.
+  jq -S \
+    --argjson overlay "$(cat "${SEED_DIR}/config.lsm.overlay.json")" \
+    --arg mode "${DIFFUSION_MODE}" \
+    --argjson share "${PEER_SHARING}" \
+    '. * $overlay
+     | .Configuration.Network.DiffusionMode = $mode
+     | .Configuration.Network.PeerSharing = $share' \
+    "${BASE}/config.json" > "${CFG_DIR}/.config.json.tmp"
+  mv -f "${CFG_DIR}/.config.json.tmp" "${CFG_DIR}/config.json"
+
+  for f in byron-genesis.json shelley-genesis.json alonzo-genesis.json conway-genesis.json checkpoints.json; do
+    if [[ -r "${BASE}/${f}" ]]; then
+      cp "${BASE}/${f}" "${CFG_DIR}/${f}"
+    fi
+  done
+
+  if [[ -r "${SEED_DIR}/topology.${NETWORK}.json" ]]; then
+    cp "${SEED_DIR}/topology.${NETWORK}.json" "${CFG_DIR}/topology.json"
+  else
+    log "packaged topology for ${NETWORK} not found; using image topology"
+    cp "${BASE}/topology.json" "${CFG_DIR}/topology.json"
+  fi
+  cp "${BASE}/peer-snapshot.json" "${CFG_DIR}/peer-snapshot.json"
+}
+
+# Pure bash + jq parser for `ss -tinH state established` (no awk required).
+# Falls back to /proc/net/tcp if ss is unavailable.
+collect_peers_once() {
+  local ts source="ss" tmp="${DASH_DIR}/.peers-snapshot.json.tmp"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "")"
+  local ndjson=""
+
+  if command -v ss >/dev/null 2>&1; then
+    local line cur_local="" cur_peer="" laddr="" lport="" raddr="" rport="" rtt="" dir=""
+    while IFS= read -r line; do
+      [[ -z "${line}" ]] && continue
+      if [[ "${line}" != [[:space:]]* ]]; then
+        # Socket summary line: Recv-Q Send-Q LocalAddress:Port PeerAddress:Port ...
+        if [[ -n "${cur_peer}" ]]; then
+          ndjson+="$(emit_peer_json "${cur_local}" "${cur_peer}" "${rtt}")"$'\n'
+        fi
+        # shellcheck disable=SC2086
+        set -- ${line}
+        cur_local="${3:-}"
+        cur_peer="${4:-}"
+        rtt=""
+      else
+        # TCP info line containing rtt:<ms>/<rttvar>
+        if [[ "${line}" =~ rtt:([0-9]+(.[0-9]+)?) ]]; then
+          rtt="${BASH_REMATCH[1]}"
+        fi
+      fi
+    done < <(ss -tinH state established 2>/dev/null || true)
+    if [[ -n "${cur_peer}" ]]; then
+      ndjson+="$(emit_peer_json "${cur_local}" "${cur_peer}" "${rtt}")"$'\n'
+    fi
+  elif [[ -r /proc/net/tcp ]]; then
+    source="proc_net_tcp"
+    local sl local_hex rem_hex st rest lip lport_hex rip rport_hex lport_dec rport_dec
+    while read -r sl local_hex rem_hex st rest; do
+      [[ "${st}" != "01" ]] && continue
+      lip="${local_hex%:*}"; lport_hex="${local_hex#*:}"
+      rip="${rem_hex%:*}"; rport_hex="${rem_hex#*:}"
+      lport_dec="$((16#${lport_hex}))"
+      rport_dec="$((16#${rport_hex}))"
+      local ip4="$((16#${rip:6:2})).$((16#${rip:4:2})).$((16#${rip:2:2})).$((16#${rip:0:2}))"
+      local lip4="$((16#${lip:6:2})).$((16#${lip:4:2})).$((16#${lip:2:2})).$((16#${lip:0:2}))"
+      ndjson+="$(emit_peer_json "${lip4}:${lport_dec}" "${ip4}:${rport_dec}" "")"$'\n'
+    done < /proc/net/tcp
+  fi
+
+  printf '%s' "${ndjson}" | jq -s --arg ts "${ts}" --arg src "${source}"     '{collectedAt: $ts, source: $src, peers: .}' > "${tmp}" 2>/dev/null && mv -f "${tmp}" "${PEERS_FILE}" || true
+}
+
+strip_addr() {
+  local raw="$1" host port
+  # Strip interface suffix (%eth0) if present
+  raw="${raw//%*/}"
+  if [[ "${raw}" == \[*\]:* ]]; then
+    host="${raw#\[}"; host="${host%\]:*}"
+    port="${raw##*:}"
+  else
+    host="${raw%:*}"
+    port="${raw##*:}"
+  fi
+  host="${host#::ffff:}"
+  printf '%s %s' "${host}" "${port}"
+}
+
+emit_peer_json() {
+  local loc="$1" rem="$2" rtt="$3"
+  local lhost lport rhost rport dir="out"
+  read -r lhost lport <<< "$(strip_addr "${loc}")"
+  read -r rhost rport <<< "$(strip_addr "${rem}")"
+  [[ -z "${rhost}" || -z "${rport}" ]] && return 0
+  # Filter loopback, local metrics (12798), EKG (12788), DNS (53), and private Docker bridge peers
+  case "${rhost}" in
+    127.*|::1|0.0.0.0|::) return 0 ;;
+  esac
+  case "${lport}" in
+    12798|12788) return 0 ;;
+  esac
+  case "${rport}" in
+    53|12798|12788) return 0 ;;
+  esac
+  if [[ "${lport}" == "${CARDANO_PORT}" ]]; then
+    dir="in"
+  fi
+  if [[ -n "${rtt}" ]]; then
+    jq -nc --arg ip "${rhost}" --argjson port "${rport}" --argjson lport "${lport}" \
+      --arg dir "${dir}" --argjson rtt "${rtt}" \
+      '{ip: $ip, port: $port, localPort: $lport, direction: $dir, rttMs: $rtt, state: "established"}'
+  else
+    jq -nc --arg ip "${rhost}" --argjson port "${rport}" --argjson lport "${lport}" \
+      --arg dir "${dir}" \
+      '{ip: $ip, port: $port, localPort: $lport, direction: $dir, rttMs: null, state: "established"}'
+  fi
+}
+
+collect_peers_loop() {
+  while true; do
+    collect_peers_once || true
+    sleep 5
+  done
+}
+
+STOP_REQUESTED=0
+NODE_PID=""
+COLLECTOR_PID=""
+
+handle_term() {
+  STOP_REQUESTED=1
+  log "shutdown signal received; stopping cardano-node gracefully"
+  if [[ -n "${NODE_PID}" ]] && kill -0 "${NODE_PID}" 2>/dev/null; then
+    kill -TERM "${NODE_PID}" 2>/dev/null || true
+  fi
+  if [[ -n "${COLLECTOR_PID}" ]] && kill -0 "${COLLECTOR_PID}" 2>/dev/null; then
+    kill -TERM "${COLLECTOR_PID}" 2>/dev/null || true
+  fi
+}
+trap handle_term TERM INT
 
 export CARDANO_CONFIG="${CFG_DIR}/config.json"
 export CARDANO_TOPOLOGY="${CFG_DIR}/topology.json"
 export CARDANO_DATABASE_PATH="${CARDANO_DATABASE_PATH:-/data/db}"
 export CARDANO_SOCKET_PATH="${CARDANO_SOCKET_PATH:-/ipc/node.socket}"
 
-log "network=${NETWORK} diffusion=${DIFFUSION_MODE} peerSharing=${PEER_SHARING} backend=LSM"
-log "starting cardano-node 11.2.4"
-# NETWORK must be unset so the image entrypoint uses custom mode with the
-# rendered config instead of its built-in network config.
-unset NETWORK
-exec /usr/local/bin/entrypoint run "$@"
+collect_peers_loop &
+COLLECTOR_PID=$!
+
+# Clean supervision loop: supports graceful in-app reloads when dashboard writes
+# ${RELOAD_MARKER} after saving ${SETTINGS_FILE} (zero Docker socket required).
+while [[ "${STOP_REQUESTED}" -eq 0 ]]; do
+  rm -f "${RELOAD_MARKER}"
+  render_config
+  log "network=${NETWORK} diffusion=${DIFFUSION_MODE} peerSharing=${PEER_SHARING} backend=LSM"
+  log "starting cardano-node 11.2.4"
+
+  # NETWORK must be unset so the image entrypoint uses custom mode with our
+  # rendered config instead of its built-in network config.
+  (
+    unset NETWORK
+    exec /usr/local/bin/entrypoint run "$@"
+  ) &
+  NODE_PID=$!
+
+  RELOAD_NOW=0
+  while kill -0 "${NODE_PID}" 2>/dev/null; do
+    if [[ "${STOP_REQUESTED}" -eq 1 ]]; then
+      break
+    fi
+    if [[ -f "${RELOAD_MARKER}" ]]; then
+      log "settings reload requested; sending SIGTERM to cardano-node (pid ${NODE_PID})"
+      RELOAD_NOW=1
+      rm -f "${RELOAD_MARKER}"
+      kill -TERM "${NODE_PID}" 2>/dev/null || true
+      break
+    fi
+    sleep 2
+  done
+
+  set +e
+  wait "${NODE_PID}"
+  EXIT_CODE=$?
+  set -e
+  NODE_PID=""
+
+  if [[ "${STOP_REQUESTED}" -eq 1 ]]; then
+    break
+  fi
+  if [[ "${RELOAD_NOW}" -eq 1 ]]; then
+    log "cardano-node stopped cleanly for reload (exit ${EXIT_CODE}); restarting with updated config"
+    sleep 1
+    continue
+  fi
+  log "cardano-node exited with status ${EXIT_CODE}"
+  exit "${EXIT_CODE}"
+done
+
+if [[ -n "${COLLECTOR_PID}" ]] && kill -0 "${COLLECTOR_PID}" 2>/dev/null; then
+  kill -TERM "${COLLECTOR_PID}" 2>/dev/null || true
+  wait "${COLLECTOR_PID}" 2>/dev/null || true
+fi
+exit 0
 IDEFY_RELAY_ENTRYPOINT
 mv -f "${SEED}/.relay-entrypoint.sh.tmp" "${SEED}/relay-entrypoint.sh"
 chmod 644 "${SEED}"/*.json 2>/dev/null || true

@@ -10,9 +10,9 @@ services:
   # index sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1
   #   linux/amd64 sha256:08d8111fe5202ae3a6e655940886a8a9796ca44e5d2d180e79925c236a0f2afb
   #   linux/arm64 sha256:9474b3dde40e559cd16214ffe35a27b7a9aabf6478e9548e136a25cc18662dec
-  # The image entrypoint is "entrypoint"; hooks/pre-start writes the wrapper
-  # script relay-entrypoint.sh into config/, which merges the LSM overlay into
-  # the image's network config and then execs the image entrypoint.
+  # hooks/pre-start writes relay-entrypoint.sh into config/, which merges the
+  # LSM overlay + /dashboard-data/relay-settings.json, runs the 5s ss -ti peer
+  # socket collector, and supervises cardano-node for graceful in-app reloads.
   node:
     image: ghcr.io/intersectmbo/cardano-node:11.2.4@sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1
     user: "1000:1000"
@@ -27,42 +27,29 @@ services:
     working_dir: /data
     entrypoint: ["/bin/bash", "/seed/relay-entrypoint.sh"]
     environment:
-      # Scaffold default network. Switching to mainnet is documented in README
-      # and is not exposed in the UI yet.
+      # Default network. Switching to mainnet is documented in README.
       NETWORK: preprod
       CARDANO_DATABASE_PATH: /data/db
       CARDANO_SOCKET_PATH: /ipc/node.socket
       CARDANO_PORT: "3001"
+      DASHBOARD_DATA_DIR: /dashboard-data
+    ports:
+      # Host port 30001 maps to container TCP 3001 (Cardano P2P). Host port 3001
+      # is reserved by Umbrel's Ride The Lightning app (ports.unique lint rule).
+      # Outbound-only P2P is enforced by default via DiffusionMode: InitiatorOnly
+      # (cardano-node does not accept inbound connections until toggled ON in
+      # the dashboard Settings panel and forwarded on your router).
+      - "30001:3001/tcp"
     volumes:
       - ${APP_DATA_DIR}/data/db:/data/db
       - ${APP_DATA_DIR}/data/ipc:/ipc
       - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/dashboard:/dashboard-data
       - ${APP_DATA_DIR}/config:/seed:ro
-    # Outbound-only P2P by default: the overlay sets DiffusionMode InitiatorOnly
-    # and no host port is published, so the node stays on the internal
-    # umbrel_main_network.
-    #
-    # OPT-IN inbound TCP 3001 (only after forwarding TCP 3001 on your router to
-    # this Umbrel). Add the block below to this service and restart the app:
-    #
-    #   ports:
-    #     - "3001:3001"
-    #
-    # and change the node environment to accept inbound peers and share peers:
-    #
-    #   environment:
-    #     DIFFUSION_MODE: InitiatorAndResponder
-    #     PEER_SHARING: "true"
-    #
-    # In cardano-node 11.2.4, PeerSharing is a boolean (default true). The
-    # legacy strings PeerSharingEnabled / PeerSharingDisabled are not used.
-    # The entrypoint reads DIFFUSION_MODE and PEER_SHARING.
 
   dashboard:
-    # Relay dashboard scaffold v0.1.0.
-    # Pins the verified 0.1.0 multi-arch GHCR index (linux/amd64 + linux/arm64)
-    # from .github/workflows/publish-relay-dashboard.yml
-    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50534143703)
+    # Relay dashboard. Kept pinned at verified 0.1.0 digest until 0.1.1
+    # publishes via .github/workflows/publish-relay-dashboard.yml.
     image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:d2cbe2fb4e0f21e6f25d4ad1d916b0dbe5be70a7007d4e0f45df388fb5ed3150
     user: "1000:1000"
     restart: on-failure
@@ -76,12 +63,13 @@ services:
       CARDANO_NODE_VERSION: "11.2.4"
       LEDGER_DB_BACKEND: UTxO-HD LSM
       INBOUND_P2P: disabled
+      HOST_P2P_PORT: "30001"
+      DASHBOARD_DATA_DIR: /dashboard-data
     volumes:
       # Node IPC socket and rendered config, read-only.
       - ${APP_DATA_DIR}/data/ipc:/node-ipc:ro
       - ${APP_DATA_DIR}/data/config:/node-config:ro
-      # Dedicated writable mount for dashboard settings.
+      # Shared writable mount for relay-settings.json and peers-snapshot.json.
       - ${APP_DATA_DIR}/data/dashboard:/dashboard-data
 
-  # No API sidecars in this scaffold: no Ogmios, no Kupo, no cardano-submit-api,
-  # no Blockfrost RYO.
+  # No API sidecars: no Ogmios, no Kupo, no cardano-submit-api, no Blockfrost RYO.
