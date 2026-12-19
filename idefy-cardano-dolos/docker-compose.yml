@@ -28,11 +28,11 @@ services:
     # N2C socket stay on the internal umbrel_main_network.
 
   dashboard:
-    # Dashboard v0.3 (multi-relay TCP failover proxy + Concept 4 UI) is staged in
-    # dashboard/ and will publish on merge to main. Keep the published pin here
-    # until the 0.3.0 multi-arch image builds, then replace in a follow-up PR with:
-    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:<0.3.0 index digest>
-    image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd1bb8ff8dbf213f66294dab3c748d649db14caf2cd1550
+    # Dashboard v0.3 (multi-relay TCP failover proxy + Concept 4 UI).
+    # Pins the verified 0.3.0 multi-arch GHCR index (linux/amd64 + linux/arm64)
+    # from .github/workflows/publish-dashboard.yml
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50526507660)
+    image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:bb2464af920fb5441781ed766d24af7a3047956ab1ffa5f0d5e41fa6f08bb2a5
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
