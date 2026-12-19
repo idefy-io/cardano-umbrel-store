@@ -40,7 +40,8 @@ cardano-umbrel-store/                  https://github.com/idefy-io/cardano-umbre
     hooks/pre-start                    refreshes config/ before every start; embeds dolos-entrypoint.sh
     config/.gitkeep                    seed dir, mounted read-only at /seed in the dolos container
     data/dolos/.gitkeep                Dolos working dir, mounted at /data
-  dashboard/                           status dashboard source (Go, zero dependencies)
+  dashboard/                           status dashboard source (Go, zero dependencies; v0.2 UI,
+                                         self-hosted brand fonts + IDEFY marks under dashboard/web/)
   .github/workflows/publish-dashboard.yml
 ```
 
@@ -70,7 +71,7 @@ The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-d
 - **Triggers:** `push` to `main` when `dashboard/**` or the workflow file changes, and `workflow_dispatch`.
 - **Platforms:** `linux/amd64` and `linux/arm64`.
 - **Tags:**
-  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0`
+  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0` (dashboard v0.2; was `0.1.0` for the first release)
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
 
 `idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the multi-arch index from [the first publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819):
@@ -80,6 +81,14 @@ image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd
 ```
 
 After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
+
+### Dashboard v0.2 release flow
+
+1. Merge the dashboard v0.2 source PR. Because `dashboard/**` changed on `main`, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0` and `:latest` (multi-arch).
+2. Until the follow-up pin lands, `docker-compose.yml` stays pinned to the published `0.1.0` digest, so installed apps keep running v0.1.
+3. Copy the `0.2.0` multi-arch index digest from the job summary and open a second PR that changes the pin to `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0@sha256:<index digest>`, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
+
+Dashboard v0.2 reads `dolos.toml` and the `snapshot/` directory from the already mounted read-only data dir (`/dolos`); no compose volume or environment changes are needed.
 
 In GitHub **Packages**, keep `cardano-dolos-dashboard` **public** so Umbrel devices can pull it without a GHCR login.
 

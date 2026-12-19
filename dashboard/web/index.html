@@ -3,93 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0B0D">
 <title>IDEFY · Cardano Data Node (Dolos)</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --fg:#e8eaf0; --muted:#9aa3b2; --ok:#3ecf8e; --warn:#f5b942; --bad:#f26d6d; --accent:#7aa2ff; }
+  /* Self-hosted, subset brand fonts (SIL OFL 1.1, see assets/fonts/OFL.txt). No CDN. */
+  @font-face { font-family:"Outfit"; src:url("assets/fonts/outfit.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:"Inter"; src:url("assets/fonts/inter.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:"Geist Mono"; src:url("assets/fonts/geist-mono.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+
+  /* IDEFY brand tokens v1.0 (Concept 4 Original, "The Break"). Mirrors /idefy-brand/tokens.css. */
+  :root {
+    --idefy-obsidian:#0B0B0D; --idefy-charcoal:#18181B; --idefy-vermilion:#FF4D2E; --idefy-alabaster:#F7F7F5;
+    --idefy-warm-gray:#A1A1AA; --idefy-border:#27272A; --idefy-vermilion-hover:#FF6A50; --idefy-vermilion-active:#E63F22; --idefy-surface-raised:#202024; --idefy-ink-on-accent:#0B0B0D;
+    --color-bg:var(--idefy-obsidian); --color-surface:var(--idefy-charcoal); --color-text:var(--idefy-alabaster);
+    --color-text-muted:var(--idefy-warm-gray); --color-border:var(--idefy-border); --color-border-strong:#3F3F46;
+    --color-accent:var(--idefy-vermilion); --color-accent-hover:var(--idefy-vermilion-hover); --color-accent-active:var(--idefy-vermilion-active); --color-on-accent:var(--idefy-ink-on-accent); --color-text-accent:var(--idefy-vermilion); --color-focus-ring:var(--idefy-vermilion);
+    --color-success:#5EEAD4; --color-warning:#FBBF24; --color-danger:#F87171;
+
+    /* Typography: CMO final tokens (Outfit / Inter / Geist Mono). Swap here only. */
+    --font-display:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono:"Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-full:9999px;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
-  h1 { font-size:22px; margin:0; }
-  h1 small { color:var(--muted); font-weight:400; font-size:14px; margin-left:8px; }
-  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
-  .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-weight:600; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }
-  .synced .dot { background:var(--ok); } .syncing .dot, .bootstrapping .dot { background:var(--warn); } .unreachable .dot, .no_data .dot { background:var(--bad); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
-  dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; }
-  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
-  .bar { height:10px; background:#0b0d11; border-radius:999px; overflow:hidden; border:1px solid var(--line); margin-top:8px; }
-  .bar > div { height:100%; width:0; background:var(--accent); transition:width .3s; }
-  .bar > div.warn { background:var(--warn); } .bar > div.bad { background:var(--bad); }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:500; }
-  ul { margin:0; padding-left:18px; } li { margin:4px 0; }
-  footer { color:var(--muted); font-size:13px; margin-top:8px; }
-  a { color:var(--accent); }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { margin:0; background:var(--color-bg); color:var(--color-text); font:15px/1.55 var(--font-sans); -webkit-font-smoothing:antialiased; }
+  main { max-width:1240px; margin:0 auto; padding:20px 24px 48px; }
+  h1,h2,h3 { font-family:var(--font-display); margin:0; letter-spacing:-0.02em; }
+  code, .mono { font-family:var(--font-mono); font-size:13px; }
+  .eyebrow { font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-muted); }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
+
+  /* Header */
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0 20px; border-bottom:1px solid var(--color-border); }
+  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand img.mark { height:34px; width:auto; display:block; }
+  .wordmark { font-family:var(--font-display); text-transform:uppercase; letter-spacing:.04em; font-weight:500; font-size:19px; }
+  .brand .sep { width:1px; height:24px; background:var(--color-border-strong); }
+  .brand .app { font-family:var(--font-display); font-size:16px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand .app small { color:var(--color-text-muted); font-weight:400; margin-left:6px; font-family:var(--font-mono); font-size:12px; }
+  .net-chip { font-family:var(--font-mono); font-size:12px; padding:4px 10px; border:1px solid var(--color-border); border-radius:var(--radius-full); color:var(--color-text-muted); }
+  .actions { display:flex; align-items:center; gap:10px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:var(--radius-md); padding:9px 16px; border:1px solid transparent; font-weight:600; font-size:14px; }
+  .btn-primary { background:var(--color-accent); color:var(--color-on-accent); }
+  .btn-primary:hover { background:var(--color-accent-hover); }
+  .btn-primary:active { background:var(--color-accent-active); }
+  .btn-ghost { background:transparent; color:var(--color-text); border-color:var(--color-border-strong); }
+  .btn-ghost:hover { background:var(--idefy-surface-raised); }
+
+  /* Hero row */
+  .hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.05fr); gap:16px; margin-top:20px; align-items:stretch; }
+  .card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:20px; min-width:0; }
+  .hero-status { display:flex; flex-direction:column; justify-content:center; background:transparent; border-color:transparent; padding-left:4px; }
+  .state-line { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--color-text-muted); flex:none; }
+  .s-synced .dot { background:var(--color-success); box-shadow:0 0 0 4px rgba(94,234,212,.12); }
+  .s-syncing .dot, .s-bootstrapping .dot { background:var(--color-warning); box-shadow:0 0 0 4px rgba(251,191,36,.12); }
+  .s-unreachable .dot { background:var(--color-danger); box-shadow:0 0 0 4px rgba(248,113,113,.12); }
+  .state-word { font-family:var(--font-display); font-weight:600; font-size:clamp(38px,4.2vw,60px); line-height:1.02; letter-spacing:-0.03em; overflow-wrap:normal; word-break:normal; hyphens:manual; }
+  .state-sub { color:var(--color-text-muted); font-size:16px; margin-top:12px; max-width:36ch; }
+  .state-sub b { color:var(--color-text); font-weight:500; }
+  .hero-metrics { display:flex; gap:24px; margin-top:22px; flex-wrap:wrap; }
+  .hero-metrics div { min-width:0; }
+  .hero-metrics .v { font-family:var(--font-mono); font-size:18px; margin-top:2px; font-variant-numeric:tabular-nums; }
+
+  .globe-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; background:radial-gradient(circle at 50% 45%, #131316 0%, var(--color-surface) 70%); overflow:hidden; }
+  .globe-card canvas { width:100%; max-width:360px; aspect-ratio:1/1; height:auto; display:block; }
+  .globe-caption { font-family:var(--font-mono); font-size:11.5px; color:var(--color-text-muted); text-align:center; padding:4px 8px 6px; overflow-wrap:anywhere; }
+  .globe-caption .arc-key { color:var(--color-accent); }
+
+  .conn h2, .card h2 { font-size:13px; font-family:var(--font-mono); font-weight:400; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:12px; }
+  .conn-list { list-style:none; margin:0; padding:0; }
+  .conn-list li { padding:10px 0; border-top:1px solid var(--color-border); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; }
+  .conn-list li:first-child { border-top:0; padding-top:0; }
+  .conn-name { font-weight:500; display:flex; align-items:center; gap:8px; }
+  .conn-target { grid-column:1 / -1; font-family:var(--font-mono); font-size:12.5px; color:var(--color-text); overflow-wrap:anywhere; }
+  .conn-src { grid-column:1 / -1; font-size:12px; color:var(--color-text-muted); }
+  .tag { font-family:var(--font-mono); font-size:11px; padding:2px 8px; border-radius:var(--radius-full); border:1px solid var(--color-border-strong); color:var(--color-text-muted); white-space:nowrap; }
+  .tag.ok { color:var(--color-success); border-color:rgba(94,234,212,.35); }
+  .tag.warn { color:var(--color-warning); border-color:rgba(251,191,36,.35); }
+  .cdot { width:7px; height:7px; border-radius:50%; background:var(--color-text-muted); flex:none; }
+  .cdot.ok { background:var(--color-success); } .cdot.warn { background:var(--color-warning); } .cdot.accent { background:var(--color-accent); }
+  .conn-foot { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+
+  /* Lower grid */
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:16px; }
+  .grid .span2 { grid-column:span 2; }
+  dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:7px 16px; margin:0; }
+  dt { color:var(--color-text-muted); } dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; min-width:0; }
+  .hash-row { display:flex; align-items:flex-start; gap:8px; min-width:0; }
+  .hash-row code { overflow-wrap:anywhere; word-break:break-all; }
+  .copy { flex:none; background:transparent; border:1px solid var(--color-border-strong); color:var(--color-text-muted); border-radius:var(--radius-sm); padding:2px 8px; font-size:12px; font-family:var(--font-mono); }
+  .copy:hover { color:var(--color-text); background:var(--idefy-surface-raised); }
+  .copy.done { color:var(--color-success); border-color:rgba(94,234,212,.4); }
+  .bar { height:8px; background:var(--idefy-obsidian); border-radius:999px; overflow:hidden; border:1px solid var(--color-border); margin-top:12px; }
+  .bar > div { height:100%; width:0; background:var(--color-accent); transition:width .3s; }
+  .bar > div.warn { background:var(--color-warning); } .bar > div.bad { background:var(--color-danger); }
+  .spark { width:100%; height:120px; display:block; margin-top:6px; }
+  .spark-meta { display:flex; justify-content:space-between; gap:8px; color:var(--color-text-muted); font-family:var(--font-mono); font-size:11.5px; margin-top:6px; flex-wrap:wrap; }
+  .boot-big { font-family:var(--font-display); font-size:30px; font-weight:600; letter-spacing:-0.02em; }
+  .muted { color:var(--color-text-muted); }
+  .small { font-size:12.5px; }
+  ul.notes { margin:0; padding-left:18px; color:var(--color-text-muted); font-size:13.5px; } ul.notes li { margin:4px 0; }
+  footer { color:var(--color-text-muted); font-size:12.5px; margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+  footer a { color:var(--color-text-muted); }
+
+  /* Connect drawer */
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:opacity .2s; z-index:40; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(480px,100vw); background:var(--color-surface); border-left:1px solid var(--color-border); transform:translateX(100%); transition:transform .25s ease; z-index:50; display:flex; flex-direction:column; }
+  body.drawer-open .scrim { opacity:1; pointer-events:auto; }
+  body.drawer-open .drawer { transform:none; }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid var(--color-border); }
+  .drawer-head h2 { font-size:20px; }
+  .drawer-body { overflow-y:auto; padding:16px 20px 32px; }
+  .conn-item { border:1px solid var(--color-border); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; background:var(--idefy-obsidian); }
+  .conn-item .row { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .conn-item .val { font-family:var(--font-mono); font-size:13px; margin-top:6px; overflow-wrap:anywhere; }
+  pre { margin:8px 0 0; padding:10px; background:#050506; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-family:var(--font-mono); font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--color-text); }
+  .icon-btn { background:transparent; border:1px solid var(--color-border-strong); color:var(--color-text); border-radius:var(--radius-sm); width:34px; height:34px; font-size:18px; line-height:1; }
+
+  @media (max-width: 1024px) {
+    .hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .hero .conn { grid-column:1 / -1; }
+    .grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .grid .span2 { grid-column:span 2; }
+  }
+  @media (max-width: 680px) {
+    main { padding:14px 14px 40px; }
+    .hero, .grid { grid-template-columns:minmax(0,1fr); }
+    .grid .span2 { grid-column:auto; }
+    .hero-status { padding:4px 2px 0; }
+    .brand .app small { display:none; }
+    .brand .sep, .net-chip { display:none; }
+    .globe-card canvas { max-width:300px; }
+    dl { grid-template-columns:minmax(0,1fr); gap:2px; }
+    dl dd { margin-bottom:8px; }
+    .state-word { font-size:44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer, .scrim, .bar > div { transition:none; }
+  }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Cardano Data Node <small>TxPipe Dolos v1.6.6 · IDEFY</small></h1>
-    <div id="state" class="pill"><span class="dot"></span><span id="state-label">Loading…</span></div>
+    <div class="brand">
+      <img class="mark" src="assets/brand/idefy-mark-vermilion.svg" alt="IDEFY" width="16" height="34">
+      <span class="wordmark">IDEFY</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="app">Cardano Data Node <small>TxPipe Dolos v1.6.6</small></span>
+    </div>
+    <div class="actions">
+      <span class="net-chip" id="network">Preprod</span>
+      <button class="btn btn-primary" id="open-connect" aria-haspopup="dialog" aria-controls="drawer">Connect</button>
+    </div>
   </header>
 
-  <section>
-    <h2>Status</h2>
-    <dl>
-      <dt>Network</dt><dd id="network">—</dd>
-      <dt>State</dt><dd id="detail">—</dd>
-      <dt>MiniBF API</dt><dd id="minibf">—</dd>
-      <dt>Bootstrap marker</dt><dd id="marker">—</dd>
-    </dl>
-  </section>
+  <div class="hero">
+    <section class="hero-status s-loading" id="hero" aria-live="polite">
+      <div class="state-line"><span class="dot"></span><span class="eyebrow" id="hero-eyebrow">Cardano Preprod · data node</span></div>
+      <div class="state-word" id="state-word">Loading…</div>
+      <div class="state-sub" id="state-sub">Reading node status…</div>
+      <div class="hero-metrics">
+        <div><div class="eyebrow">Tip slot</div><div class="v" id="m-slot">—</div></div>
+        <div><div class="eyebrow">Block</div><div class="v" id="m-height">—</div></div>
+        <div><div class="eyebrow">Epoch</div><div class="v" id="m-epoch">—</div></div>
+      </div>
+    </section>
+
+    <section class="card globe-card" aria-label="Network illustration">
+      <canvas id="globe" width="360" height="360" role="img" aria-label="Wireframe globe"></canvas>
+      <div class="globe-caption" id="globe-caption">Illustration · positions are schematic, not geographic</div>
+    </section>
+
+    <section class="card conn">
+      <h2>Connections</h2>
+      <ul class="conn-list" id="conn-list"><li><span class="muted">Loading…</span></li></ul>
+      <div class="conn-foot">
+        <span class="small muted" id="conn-note"></span>
+      </div>
+    </section>
+  </div>
 
   <div class="grid">
-    <section>
+    <section class="card span2">
       <h2>Chain tip</h2>
       <dl>
         <dt>Slot</dt><dd id="slot">—</dd>
         <dt>Epoch</dt><dd id="epoch">—</dd>
         <dt>Block height</dt><dd id="height">—</dd>
-        <dt>Block hash</dt><dd><code id="hash">—</code></dd>
+        <dt>Block hash</dt><dd><div class="hash-row"><code id="hash">—</code><button class="copy" data-copy-target="hash" aria-label="Copy block hash">Copy</button></div></dd>
         <dt>Block time</dt><dd id="time">—</dd>
         <dt>Tip age</dt><dd id="age">—</dd>
+        <dt>Transactions in block</dt><dd id="txcount">—</dd>
       </dl>
     </section>
-    <section>
+
+    <section class="card" id="boot-card">
+      <h2>Mithril bootstrap</h2>
+      <div class="boot-big" id="boot-main">—</div>
+      <div class="muted small" id="boot-sub"></div>
+      <dl style="margin-top:12px">
+        <dt>Completion marker</dt><dd id="marker">—</dd>
+        <dt>Snapshot directory</dt><dd id="boot-snap">—</dd>
+      </dl>
+      <p class="muted small" id="boot-note" style="margin:10px 0 0"></p>
+    </section>
+
+    <section class="card span2">
+      <h2>Tip history <span class="muted" style="text-transform:none;letter-spacing:0">· observed by this dashboard</span></h2>
+      <svg class="spark" id="spark" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Tip progression sparkline"></svg>
+      <div class="spark-meta"><span id="spark-left">—</span><span id="spark-right">—</span></div>
+    </section>
+
+    <section class="card">
       <h2>Storage &amp; runtime</h2>
       <dl>
         <dt>Data used</dt><dd id="disk-used">—</dd>
         <dt>Budget</dt><dd id="disk-budget">—</dd>
         <dt>Filesystem free</dt><dd id="disk-free">—</dd>
         <dt>Dashboard uptime</dt><dd id="uptime">—</dd>
+        <dt>History window</dt><dd id="history-window">—</dd>
       </dl>
       <div class="bar"><div id="disk-bar"></div></div>
     </section>
+
+    <section class="card span2">
+      <h2>Status details</h2>
+      <dl>
+        <dt>State</dt><dd id="detail">—</dd>
+        <dt>MiniBF API</dt><dd id="minibf">—</dd>
+        <dt>dolos.toml</dt><dd id="cfg-state">—</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Security notes</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
   </div>
 
-  <section>
-    <h2>Internal API endpoints</h2>
-    <table>
-      <thead><tr><th>API</th><th>Address</th><th>Exposure</th></tr></thead>
-      <tbody id="endpoints"></tbody>
-    </table>
-  </section>
-
-  <section>
-    <h2>Security notes</h2>
-    <ul id="notes"></ul>
-  </section>
-
-  <footer>Auto-refreshes every 10 s · <span id="generated"></span> · <a href="api/status">JSON</a></footer>
+  <footer><span>Auto-refreshes every 10 s</span> · <span id="generated"></span> · <a href="api/status">JSON</a> · <span id="dashver"></span></footer>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="drawer-title">Connect to this node</h2>
+    <button class="icon-btn" id="close-connect" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body">
+    <p class="muted small" style="margin-top:0">These addresses resolve only for containers on the internal Umbrel Docker network (<code>umbrel_main_network</code>). Nothing is published to your LAN. Run commands from another container attached to that network.</p>
+    <div id="drawer-items"></div>
+  </div>
+</aside>
+
 <script>
 const $ = (id) => document.getElementById(id);
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n === null || n === undefined) ? "—" : Number(n).toLocaleString("en-US");
 const gib = (b) => (b === null || b === undefined) ? "—" : (b / 1073741824).toFixed(2) + " GiB";
 function dur(s) {
@@ -101,53 +278,344 @@ function dur(s) {
   if (m) return m + "m " + (s % 60) + "s";
   return s + "s";
 }
-const labels = { synced: "Synced", syncing: "Syncing", bootstrapping: "Bootstrapping (Mithril)", unreachable: "Dolos unreachable", no_data: "No data" };
+const WORDS = { synced: "Synchronized", syncing: "Syncing", bootstrapping: "Bootstrapping", unreachable: "Unreachable", no_data: "Waiting" };
+let lastStatus = null;
+
+/* ---------- clipboard with fallback for plain-HTTP LAN ---------- */
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+function flashCopied(btn, ok) {
+  const prev = btn.dataset.label || btn.textContent;
+  btn.dataset.label = prev;
+  btn.textContent = ok ? "Copied" : "Copy failed";
+  btn.classList.toggle("done", ok);
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.textContent = prev; btn.classList.remove("done"); }, 1600);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy-target],[data-copy-text]");
+  if (!b) return;
+  const text = b.dataset.copyText !== undefined ? b.dataset.copyText : ($(b.dataset.copyTarget) || {}).textContent;
+  if (!text || text === "—") return;
+  flashCopied(b, await copyText(text));
+});
+
+/* ---------- globe: Canvas 2D wireframe, no libraries ---------- */
+const Globe = (() => {
+  const cv = $("globe"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const D = Math.PI / 180;
+  // Coarse, hand-simplified continent outlines [lon, lat]. Decorative only.
+  const LAND = [
+    [[-168,66],[-160,71],[-140,70],[-125,70],[-105,73],[-90,74],[-80,73],[-70,68],[-60,60],[-56,52],[-66,45],[-70,42],[-74,40],[-76,35],[-81,31],[-81,25],[-90,29],[-97,26],[-97,22],[-91,18],[-87,13],[-83,9],[-79,9],[-83,15],[-92,15],[-105,20],[-110,24],[-114,30],[-120,34],[-124,40],[-124,48],[-130,54],[-140,60],[-150,59],[-158,57],[-165,60]],
+    [[-80,9],[-72,11],[-62,10],[-52,5],[-44,-2],[-35,-6],[-39,-16],[-41,-22],[-48,-25],[-53,-34],[-58,-38],[-62,-40],[-65,-45],[-68,-52],[-74,-52],[-72,-45],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-79,-6],[-80,0]],
+    [[-10,36],[-9,42],[-2,43],[-1,46],[-4,48],[2,51],[-5,50],[-5,55],[-2,58],[3,58],[5,62],[8,63],[12,66],[15,69],[20,70],[28,71],[30,66],[24,60],[28,60],[30,60],[24,57],[21,56],[14,54],[10,54],[7,53],[4,52],[0,51],[-5,43],[-9,37]],
+    [[5,58],[10,58],[12,56],[11,55],[8,56]],
+    [[-5,36],[-6,33],[-10,30],[-16,22],[-17,15],[-12,8],[-5,5],[3,6],[9,4],[9,-1],[13,-6],[12,-16],[15,-22],[20,-28],[25,-34],[28,-33],[32,-28],[35,-22],[40,-15],[41,-2],[43,0],[51,12],[43,12],[39,15],[33,28],[32,31],[25,32],[20,31],[10,33],[10,37],[3,36]],
+    [[35,31],[43,13],[52,17],[58,23],[56,26],[50,29],[48,30],[44,38],[36,36]],
+    [[28,41],[36,36],[36,42],[44,40],[48,42],[53,42],[60,44],[66,40],[70,36],[77,8],[80,13],[87,21],[92,21],[94,16],[98,8],[100,13],[104,1],[109,11],[109,19],[106,20],[110,21],[117,23],[122,30],[122,37],[126,35],[128,38],[130,42],[135,45],[140,48],[142,54],[135,55],[142,59],[150,59],[157,62],[163,60],[170,60],[180,65],[180,70],[160,70],[140,73],[110,76],[100,77],[80,73],[70,68],[60,69],[50,68],[44,66],[40,66],[33,60],[28,60],[24,57],[28,46],[28,41]],
+    [[68,24],[72,21],[73,16],[77,8],[80,13],[80,16],[87,21],[80,25],[72,24]],
+    [[95,5],[98,-2],[104,-6],[106,-6],[102,2]],
+    [[109,-7],[114,-8],[114,-3],[109,-1]],
+    [[120,18],[122,14],[125,7],[121,6],[120,13]],
+    [[131,31],[135,34],[140,36],[141,41],[140,42],[142,44],[145,44],[141,39],[137,35],[132,32]],
+    [[114,-22],[113,-26],[115,-34],[120,-34],[124,-33],[129,-32],[135,-34],[138,-36],[141,-38],[146,-39],[150,-37],[153,-31],[153,-25],[146,-19],[142,-11],[136,-12],[132,-12],[128,-14],[125,-14]],
+    [[166,-46],[168,-44],[171,-42],[174,-41],[174,-37],[178,-38],[176,-40],[172,-43]],
+    [[-45,60],[-30,68],[-22,70],[-20,75],[-30,82],[-45,83],[-58,82],[-68,76],[-60,68],[-52,64]],
+    [[43,-12],[47,-16],[50,-16],[50,-22],[47,-25],[44,-22],[43,-16]],
+    [[-180,-70],[-150,-75],[-120,-74],[-90,-72],[-60,-70],[-30,-70],[0,-70],[30,-69],[60,-67],[90,-66],[120,-66],[150,-68],[180,-70],[180,-85],[-180,-85]]
+  ];
+  let rot = -20 * D, raf = 0, last = 0, mode = { state: "loading", target: null, kind: null };
+  const TILT = 18 * D;
+
+  function project(lon, lat, R, cx, cy) {
+    const l = lon * D + rot, p = lat * D;
+    const x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l);
+    const y2 = y * Math.cos(TILT) - z * Math.sin(TILT), z2 = y * Math.sin(TILT) + z * Math.cos(TILT);
+    return [cx + R * x, cy - R * y2, z2];
+  }
+  function strokePath(pts, R, cx, cy, style, width) {
+    ctx.beginPath(); let pen = false;
+    for (const [lon, lat] of pts) {
+      const [x, y, z] = project(lon, lat, R, cx, cy);
+      if (z <= 0.0) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = style; ctx.lineWidth = width; ctx.stroke();
+  }
+  function densify(poly, step) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      let dl = b[0] - a[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+      const n = Math.max(1, Math.ceil(Math.max(Math.abs(dl), Math.abs(b[1] - a[1])) / step));
+      for (let k = 0; k < n; k++) out.push([a[0] + dl * k / n, a[1] + (b[1] - a[1]) * k / n]);
+    }
+    out.push(poly[0]); return out;
+  }
+  const LAND_D = LAND.map(p => densify(p, 3));
+
+  function draw() {
+    const w = cv.clientWidth || 360, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, w);
+    const cx = w / 2, cy = w / 2, R = w * 0.41;
+    // sphere body + rim
+    const g = ctx.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
+    g.addColorStop(0, "#16161a"); g.addColorStop(1, "#0B0B0D");
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = "rgba(247,247,245,0.45)"; ctx.lineWidth = 1; ctx.stroke();
+    // graticule
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const pts = []; for (let lon = -180; lon <= 180; lon += 4) pts.push([lon, lat]);
+      strokePath(pts, R, cx, cy, "rgba(247,247,245,0.13)", 1);
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      const pts = []; for (let lat = -90; lat <= 90; lat += 3) pts.push([lon, lat]);
+      strokePath(pts, R, cx, cy, "rgba(247,247,245,0.13)", 1);
+    }
+    for (const poly of LAND_D) strokePath(poly, R, cx, cy, "rgba(247,247,245,0.62)", 1.1);
+
+    // one Vermilion arc: this node -> configured upstream relay (synced/syncing) or Mithril aggregator (bootstrap)
+    const active = mode.target && (mode.state === "synced" || mode.state === "syncing" || mode.state === "bootstrapping");
+    const A = [-95, 38], B = mode.kind === "mithril" ? [15, 50] : [30, 30];
+    const a = project(A[0], A[1], R, cx, cy);
+    if (active) {
+      const la = A[0] * D, pa = A[1] * D, lb = B[0] * D, pb = B[1] * D;
+      const va = [Math.cos(pa) * Math.cos(la), Math.cos(pa) * Math.sin(la), Math.sin(pa)];
+      const vb = [Math.cos(pb) * Math.cos(lb), Math.cos(pb) * Math.sin(lb), Math.sin(pb)];
+      const om = Math.acos(Math.max(-1, Math.min(1, va[0]*vb[0] + va[1]*vb[1] + va[2]*vb[2])));
+      ctx.beginPath(); let started = false, endPt = null;
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48;
+        const s1 = Math.sin((1 - t) * om) / Math.sin(om), s2 = Math.sin(t * om) / Math.sin(om);
+        const v = [va[0]*s1 + vb[0]*s2, va[1]*s1 + vb[1]*s2, va[2]*s1 + vb[2]*s2];
+        const lat = Math.asin(v[2]) / D, lon = Math.atan2(v[1], v[0]) / D;
+        const lift = 1 + 0.22 * Math.sin(Math.PI * t);
+        const [x, y, z] = project(lon, lat, R * lift, cx, cy);
+        if (z < -0.15 * R) { started = false; continue; }
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        endPt = [x, y, z];
+      }
+      ctx.strokeStyle = "#FF4D2E"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.stroke();
+      if (endPt && endPt[2] > -0.1) { ctx.beginPath(); ctx.arc(endPt[0], endPt[1], 4, 0, Math.PI * 2); ctx.fillStyle = "#FF4D2E"; ctx.fill(); }
+    }
+    if (a[2] > -0.1) {
+      ctx.beginPath(); ctx.arc(a[0], a[1], 7, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,77,46,0.22)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(a[0], a[1], 3.5, 0, Math.PI * 2); ctx.fillStyle = "#F7F7F5"; ctx.fill();
+    }
+  }
+  function frame(ts) {
+    raf = 0;
+    if (!last) last = ts;
+    rot += (ts - last) * 0.00012; last = ts;
+    draw();
+    if (!reduce.matches && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf && !reduce.matches && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+  reduce.addEventListener?.("change", () => { if (reduce.matches) { cancelAnimationFrame(raf); raf = 0; draw(); } else start(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
+  window.addEventListener("resize", draw);
+  draw(); start();
+  return {
+    set(state, target, kind) { mode = { state, target, kind }; draw(); },
+    redraw: draw,
+  };
+})();
+
+/* ---------- sparkline ---------- */
+function sparkline(h) {
+  const svg = $("spark");
+  const W = 600, H = 120, pad = 8;
+  const samples = (h && h.samples) || [];
+  const pts = samples.filter(s => s.slot !== null && s.slot !== undefined);
+  let out = "";
+  for (let i = 1; i < 4; i++) { const y = pad + (H - 2 * pad) * i / 4; out += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#27272A" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }
+  if (pts.length < 2) {
+    out += '<text x="' + W / 2 + '" y="' + H / 2 + '" fill="#A1A1AA" font-size="13" text-anchor="middle" font-family="Geist Mono, monospace">' + (samples.length ? "Waiting for tip samples…" : "Collecting samples…") + '</text>';
+    svg.innerHTML = out; $("spark-left").textContent = samples.length + " / " + ((h && h.capacity) || 60) + " samples"; $("spark-right").textContent = "";
+    return;
+  }
+  const t0 = samples[0].t, t1 = samples[samples.length - 1].t || t0 + 1;
+  const slots = pts.map(p => p.slot);
+  let lo = Math.min(...slots), hi = Math.max(...slots);
+  if (hi === lo) { hi = lo + 1; lo = lo - 1; }
+  const X = (t) => t1 === t0 ? W / 2 : pad + (W - 2 * pad) * (t - t0) / (t1 - t0);
+  const Y = (v) => H - pad - (H - 2 * pad) * (v - lo) / (hi - lo);
+  const line = pts.map(p => X(p.t).toFixed(1) + "," + Y(p.slot).toFixed(1)).join(" ");
+  const area = "M" + X(pts[0].t).toFixed(1) + "," + (H - pad) + " L" + line.replace(/ /g, " L") + " L" + X(pts[pts.length - 1].t).toFixed(1) + "," + (H - pad) + " Z";
+  out += '<path d="' + area + '" fill="rgba(255,77,46,0.10)"/>';
+  out += '<polyline points="' + line + '" fill="none" stroke="#FF4D2E" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  const lastP = pts[pts.length - 1];
+  out += '<circle cx="' + X(lastP.t).toFixed(1) + '" cy="' + Y(lastP.slot).toFixed(1) + '" r="3.5" fill="#F7F7F5" stroke="#FF4D2E" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  svg.innerHTML = out;
+  const span = Math.max(0, t1 - t0);
+  const adv = lastP.slot - pts[0].slot;
+  $("spark-left").textContent = "slot " + fmt(lo === pts[0].slot - 1 ? pts[0].slot : lo) + " → " + fmt(lastP.slot) + " (+" + fmt(adv) + ")";
+  $("spark-right").textContent = samples.length + " samples · " + dur(span) + " · every " + ((h && h.interval_seconds) || 10) + " s";
+}
+
+/* ---------- connections ---------- */
+function connTag(c) {
+  const map = { reachable: ["Reachable", "ok"], present: ["Present", "ok"], not_reachable: ["Not reachable", "warn"], not_observed: ["Not observed", ""], configured: ["Configured", ""], not_configured: ["Not configured", ""], unknown: ["Unknown", ""] };
+  return map[c.status] || [c.status, ""];
+}
+function renderConnections(s) {
+  const items = (s.connections && s.connections.items) || [];
+  $("conn-list").replaceChildren(...items.map(c => {
+    const li = document.createElement("li");
+    const [label, cls] = connTag(c);
+    const name = document.createElement("span"); name.className = "conn-name";
+    const d = document.createElement("span"); d.className = "cdot " + (cls || (c.kind !== "local_api" ? "accent" : ""));
+    name.append(d, document.createTextNode(c.name));
+    const tag = document.createElement("span"); tag.className = "tag " + cls; tag.textContent = label;
+    const tgt = document.createElement("div"); tgt.className = "conn-target"; tgt.textContent = c.target;
+    const src = document.createElement("div"); src.className = "conn-src"; src.textContent = "Status source: " + c.source + (c.detail ? " · " + c.detail : "");
+    li.append(name, tag, tgt, src);
+    return li;
+  }));
+  $("conn-note").textContent = (s.connections && s.connections.note) || "";
+}
+
+/* ---------- connect drawer ---------- */
+function drawerItems(s) {
+  const cfg = s.configured || {};
+  const port = (listen, d) => { if (!listen) return d; const i = listen.lastIndexOf(":"); return i >= 0 ? listen.slice(i + 1) : d; };
+  const bf = port(cfg.minibf_listen_address, "3000"), ku = port(cfg.minikupo_listen_address, "1442"), gr = port(cfg.grpc_listen_address, "50051");
+  const sock = "/data/" + ((cfg.ouroboros_listen_path || "dolos.socket").split("/").pop());
+  return [
+    { name: "MiniBF · Blockfrost-compatible REST", value: "http://dolos:" + bf, snip: "curl http://dolos:" + bf + "/blocks/latest\ncurl http://dolos:" + bf + "/health" },
+    { name: "MiniKupo · Kupo-compatible", value: "http://dolos:" + ku, snip: "curl http://dolos:" + ku + "/health" },
+    { name: "UTxO RPC · gRPC / gRPC-Web", value: "dolos:" + gr, snip: "grpcurl -plaintext dolos:" + gr + " list" },
+    { name: "Ouroboros node-to-client socket", value: sock, snip: "# inside the Dolos container (path relative to /data)\n# CARDANO_NODE_SOCKET_PATH=" + sock },
+    { name: "Docker service hostnames", value: "dolos · idefy-cardano-dolos_dolos_1", snip: "docker network connect umbrel_main_network <your-container>" },
+  ];
+}
+function renderDrawer(s) {
+  $("drawer-items").replaceChildren(...drawerItems(s).map(it => {
+    const box = document.createElement("div"); box.className = "conn-item";
+    const row = document.createElement("div"); row.className = "row";
+    const n = document.createElement("span"); n.className = "eyebrow"; n.textContent = it.name;
+    const b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy"; b.dataset.copyText = it.value;
+    row.append(n, b);
+    const v = document.createElement("div"); v.className = "val"; v.textContent = it.value;
+    box.append(row, v);
+    if (it.snip) {
+      const pre = document.createElement("pre"); pre.textContent = it.snip;
+      const sb = document.createElement("button"); sb.className = "copy"; sb.style.marginTop = "8px"; sb.textContent = "Copy snippet"; sb.dataset.copyText = it.snip;
+      box.append(pre, sb);
+    }
+    return box;
+  }));
+}
+let lastFocus = null;
+function openDrawer() { lastFocus = document.activeElement; document.body.classList.add("drawer-open"); $("drawer").setAttribute("aria-hidden", "false"); $("close-connect").focus(); }
+function closeDrawer() { document.body.classList.remove("drawer-open"); $("drawer").setAttribute("aria-hidden", "true"); if (lastFocus) lastFocus.focus(); }
+$("open-connect").addEventListener("click", openDrawer);
+$("close-connect").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("drawer-open")) closeDrawer(); });
+
+/* ---------- render ---------- */
+function subtitle(s) {
+  const t = s.tip || {}, b = s.bootstrap || {};
+  switch (s.state) {
+    case "synced": return "Tip is <b>" + dur(t.age_seconds) + "</b> old · following " + esc(s.network || "the network");
+    case "syncing": return t.slot !== null && t.slot !== undefined ? "Catching up · tip is <b>" + dur(t.age_seconds) + "</b> behind wall clock" : "Dolos API is up · no chain tip yet";
+    case "bootstrapping": {
+      let x = "Mithril snapshot";
+      if (b.snapshot_bytes !== null && b.snapshot_bytes !== undefined) x += " · <b>" + (b.snapshot_human || "") + "</b> downloaded";
+      if (b.elapsed_seconds !== null && b.elapsed_seconds !== undefined) x += " · " + dur(b.elapsed_seconds) + " elapsed";
+      return x;
+    }
+    case "unreachable": return "Bootstrap finished earlier, but the Dolos API is not responding";
+    case "no_data": return "Waiting for Dolos · no chain data found yet";
+  }
+  return s.state_detail || "";
+}
+
+function render(s) {
+  lastStatus = s;
+  $("hero").className = "hero-status s-" + s.state;
+  $("state-word").textContent = WORDS[s.state] || s.state;
+  $("state-sub").innerHTML = subtitle(s);
+  $("hero-eyebrow").textContent = "Cardano " + (s.network || "") + " · data node";
+  $("network").textContent = s.network || "—";
+  const t = s.tip || {};
+  for (const id of ["m-slot", "slot"]) $(id).textContent = fmt(t.slot);
+  for (const id of ["m-height", "height"]) $(id).textContent = fmt(t.height);
+  for (const id of ["m-epoch", "epoch"]) $(id).textContent = fmt(t.epoch);
+  $("hash").textContent = t.hash || "—";
+  $("time").textContent = t.time_iso ? new Date(t.time_iso).toLocaleString() : "—";
+  $("age").textContent = dur(t.age_seconds);
+  $("txcount").textContent = fmt(t.tx_count);
+
+  const cfg = s.configured || {};
+  const boot = s.state === "bootstrapping";
+  const target = boot ? cfg.mithril_aggregator : cfg.upstream_peer_address;
+  Globe.set(s.state, target || null, boot ? "mithril" : "upstream");
+  const host = (u) => (u || "").replace(/^https?:\/\//, "").split("/")[0];
+  let cap = "Illustration · positions are schematic, not geographic";
+  if (target && (s.state === "synced" || s.state === "syncing")) cap = '<span class="arc-key">●</span> arc → configured upstream ' + esc(host(target)) + " · schematic, not geographic";
+  else if (target && boot) cap = '<span class="arc-key">●</span> arc → Mithril aggregator ' + esc(host(target)) + " · schematic, not geographic";
+  $("globe-caption").innerHTML = cap;
+
+  renderConnections(s);
+  renderDrawer(s);
+
+  const b = s.bootstrap || {};
+  $("marker").textContent = s.bootstrap_complete_marker ? "Present (bootstrap complete)" : "Not present yet";
+  if (b.complete) {
+    $("boot-main").textContent = "Complete";
+    $("boot-sub").textContent = "Snapshot download directory is removed by Dolos after import.";
+  } else {
+    $("boot-main").textContent = (b.snapshot_human || "0 B") + " downloaded";
+    $("boot-sub").textContent = (b.elapsed_seconds !== null && b.elapsed_seconds !== undefined ? dur(b.elapsed_seconds) + " elapsed · " : "") + (b.stage_detail || "");
+  }
+  $("boot-snap").textContent = b.complete ? "—" : (b.snapshot_present ? (b.snapshot_files ?? 0) + " files in snapshot/" : "snapshot/ not present");
+  $("boot-note").textContent = b.measurement_note || "";
+
+  sparkline(s.tip_history);
+
+  const d = s.disk || {};
+  $("disk-used").textContent = d.available ? d.used_human + " (" + (d.percent_of_budget ?? 0).toFixed(1) + "% of budget)" : (d.error || "unavailable");
+  $("disk-budget").textContent = d.budget_gb + " GB soft budget";
+  $("disk-free").textContent = gib(d.filesystem_free_bytes);
+  $("uptime").textContent = dur(s.dashboard_uptime_seconds);
+  $("history-window").textContent = cfg.max_history_seconds ? "rolling ~" + Math.round(cfg.max_history_seconds / 86400) + " days" : "—";
+  const bar = $("disk-bar");
+  const pct = Math.min(100, d.percent_of_budget ?? 0);
+  bar.style.width = pct + "%";
+  bar.className = pct >= 100 ? "bad" : pct >= 80 ? "warn" : "";
+
+  $("detail").textContent = s.state_detail || "—";
+  $("minibf").textContent = s.minibf_reachable ? "Reachable (probed)" : "Not reachable (probed)";
+  $("cfg-state").textContent = cfg.available ? "Read (upstream " + (cfg.upstream_peer_address || "—") + ")" : (cfg.error || "unavailable");
+  $("notes").replaceChildren(...(s.security_notes || []).map(n => { const li = document.createElement("li"); li.textContent = n; return li; }));
+  $("generated").textContent = "updated " + new Date(s.generated_at).toLocaleTimeString();
+  $("dashver").textContent = "dashboard v" + (s.dashboard_version || "");
+}
 
 async function refresh() {
   try {
     const r = await fetch("api/status", { cache: "no-store" });
-    const s = await r.json();
-    $("state").className = "pill " + s.state;
-    $("state-label").textContent = labels[s.state] || s.state;
-    $("network").textContent = s.network;
-    $("detail").textContent = s.state_detail;
-    $("minibf").textContent = s.minibf_reachable ? "Reachable" : "Not reachable";
-    $("marker").textContent = s.bootstrap_complete_marker ? "Bootstrap complete" : "Not complete yet";
-    const t = s.tip || {};
-    $("slot").textContent = fmt(t.slot);
-    $("epoch").textContent = fmt(t.epoch);
-    $("height").textContent = fmt(t.height);
-    $("hash").textContent = t.hash || "—";
-    $("time").textContent = t.time_iso ? new Date(t.time_iso).toLocaleString() : "—";
-    $("age").textContent = dur(t.age_seconds);
-    const d = s.disk || {};
-    $("disk-used").textContent = d.available ? d.used_human + " (" + (d.percent_of_budget ?? 0).toFixed(1) + "% of budget)" : (d.error || "unavailable");
-    $("disk-budget").textContent = d.budget_gb + " GB soft budget";
-    $("disk-free").textContent = gib(d.filesystem_free_bytes);
-    $("uptime").textContent = dur(s.dashboard_uptime_seconds);
-    const bar = $("disk-bar");
-    const pct = Math.min(100, d.percent_of_budget ?? 0);
-    bar.style.width = pct + "%";
-    bar.className = pct >= 100 ? "bad" : pct >= 80 ? "warn" : "";
-    $("endpoints").replaceChildren(...(s.endpoints || []).map(e => {
-      const tr = document.createElement("tr");
-      for (const v of [e.name, e.internal, e.exposure]) {
-        const td = document.createElement("td");
-        if (v === e.internal) { const c = document.createElement("code"); c.textContent = v; td.append(c); } else td.textContent = v;
-        tr.append(td);
-      }
-      return tr;
-    }));
-    $("notes").replaceChildren(...(s.security_notes || []).map(n => { const li = document.createElement("li"); li.textContent = n; return li; }));
-    $("generated").textContent = "updated " + new Date(s.generated_at).toLocaleTimeString();
+    render(await r.json());
   } catch (e) {
-    $("state").className = "pill unreachable";
-    $("state-label").textContent = "Dashboard error";
-    $("detail").textContent = String(e);
+    $("hero").className = "hero-status s-unreachable";
+    $("state-word").textContent = "Unreachable";
+    $("state-sub").textContent = "Dashboard API error: " + String(e);
   }
 }
 refresh();
 setInterval(refresh, 10000);
-<\/script>
+</script>
 </body>
 </html>

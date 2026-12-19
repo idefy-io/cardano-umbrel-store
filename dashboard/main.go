@@ -1,8 +1,10 @@
-// IDEFY Cardano Data Node (Dolos) status dashboard.
-// Zero-dependency Go HTTP server: static status UI, /api/status JSON, /healthz.
+// IDEFY Cardano Data Node (Dolos) status dashboard v0.2.
+// Zero-dependency Go HTTP server: static status UI, embedded brand assets and
+// fonts, /api/status JSON, /healthz.
 package main
 
 import (
+	"bufio"
 	"context"
 	"embed"
 	"encoding/json"
@@ -11,8 +13,10 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -21,10 +25,22 @@ import (
 	"time"
 )
 
-//go:embed web/*
+//go:embed all:web
 var webFS embed.FS
 
+const (
+	dashboardVersion = "0.2.0"
+	historyCapacity  = 60
+	historyInterval  = 10 * time.Second
+	bootstrapMarker  = ".idefy-bootstrap-complete"
+)
+
 var startedAt = time.Now()
+
+func init() {
+	_ = mime.AddExtensionType(".woff2", "font/woff2")
+	_ = mime.AddExtensionType(".svg", "image/svg+xml")
+}
 
 type config struct {
 	port        string
@@ -99,23 +115,88 @@ type endpoint struct {
 	Exposure string `json:"exposure"`
 }
 
+// configured is read from the read-only dolos.toml in the data dir.
+type configured struct {
+	Available          bool   `json:"available"`
+	Source             string `json:"source"`
+	File               string `json:"file"`
+	UpstreamPeer       string `json:"upstream_peer_address,omitempty"`
+	MithrilAggregator  string `json:"mithril_aggregator,omitempty"`
+	MiniBFListen       string `json:"minibf_listen_address,omitempty"`
+	MiniKupoListen     string `json:"minikupo_listen_address,omitempty"`
+	GRPCListen         string `json:"grpc_listen_address,omitempty"`
+	OuroborosListen    string `json:"ouroboros_listen_path,omitempty"`
+	MaxHistorySeconds  *int64 `json:"max_history_seconds,omitempty"`
+	Error              string `json:"error,omitempty"`
+}
+
+type bootstrapInfo struct {
+	Complete         bool    `json:"complete"`
+	InProgress       bool    `json:"in_progress"`
+	SnapshotPresent  bool    `json:"snapshot_present"`
+	SnapshotBytes    *uint64 `json:"snapshot_bytes,omitempty"`
+	SnapshotHuman    string  `json:"snapshot_human,omitempty"`
+	SnapshotFiles    *int    `json:"snapshot_files,omitempty"`
+	ElapsedSeconds   *int64  `json:"elapsed_seconds,omitempty"`
+	Stage            string  `json:"stage"`
+	StageDetail      string  `json:"stage_detail"`
+	PercentComplete  *float64 `json:"percent_complete"` // always null: Dolos exposes no snapshot total to measure against
+	MeasurementNote  string  `json:"measurement_note"`
+}
+
+type connection struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`   // upstream | bootstrap | local_api
+	Target   string `json:"target"`
+	Status   string `json:"status"` // reachable | not_reachable | configured | present | not_observed | not_configured | unknown
+	Source   string `json:"source"` // probed | configured | inferred from tip age | observed on disk
+	Detail   string `json:"detail,omitempty"`
+}
+
+type connectionsInfo struct {
+	ConfigFile string       `json:"config_file"`
+	ConfigRead bool         `json:"config_read"`
+	Items      []connection `json:"items"`
+	Note       string       `json:"note"`
+}
+
+type historySample struct {
+	T          int64  `json:"t"`
+	State      string `json:"state"`
+	Slot       *int64 `json:"slot"`
+	Height     *int64 `json:"height"`
+	AgeSeconds *int64 `json:"age_seconds"`
+}
+
+type historyInfo struct {
+	IntervalSeconds int             `json:"interval_seconds"`
+	Capacity        int             `json:"capacity"`
+	Samples         []historySample `json:"samples"`
+}
+
 type status struct {
-	App             string     `json:"app"`
-	Engine          string     `json:"engine"`
-	Network         string     `json:"network"`
-	State           string     `json:"state"` // synced | syncing | bootstrapping | unreachable | no_data
-	StateDetail     string     `json:"state_detail"`
-	MinibfReachable bool       `json:"minibf_reachable"`
-	MinibfHealthy   *bool      `json:"minibf_is_healthy"`
-	BootstrapMarker bool       `json:"bootstrap_complete_marker"`
-	DataPresent     bool       `json:"data_present"`
-	Tip             *tipInfo   `json:"tip"`
-	Disk            diskInfo   `json:"disk"`
-	UptimeSeconds   int64      `json:"dashboard_uptime_seconds"`
-	GeneratedAt     string     `json:"generated_at"`
-	Endpoints       []endpoint `json:"endpoints"`
-	SecurityNotes   []string   `json:"security_notes"`
-	UpstreamErrors  []string   `json:"upstream_errors,omitempty"`
+	App             string          `json:"app"`
+	DashboardVer    string          `json:"dashboard_version"`
+	Engine          string          `json:"engine"`
+	Network         string          `json:"network"`
+	State           string          `json:"state"` // synced | syncing | bootstrapping | unreachable | no_data
+	StateDetail     string          `json:"state_detail"`
+	MinibfReachable bool            `json:"minibf_reachable"`
+	MinibfHealthy   *bool           `json:"minibf_is_healthy"`
+	BootstrapMarker bool            `json:"bootstrap_complete_marker"`
+	DataPresent     bool            `json:"data_present"`
+	Tip             *tipInfo        `json:"tip"`
+	Disk            diskInfo        `json:"disk"`
+	UptimeSeconds   int64           `json:"dashboard_uptime_seconds"`
+	GeneratedAt     string          `json:"generated_at"`
+	Endpoints       []endpoint      `json:"endpoints"`
+	SecurityNotes   []string        `json:"security_notes"`
+	UpstreamErrors  []string        `json:"upstream_errors,omitempty"`
+	Configured      configured      `json:"configured"`
+	Bootstrap       bootstrapInfo   `json:"bootstrap"`
+	Connections     connectionsInfo `json:"connections"`
+	TipHistory      historyInfo     `json:"tip_history"`
 }
 
 var endpoints = []endpoint{
@@ -126,7 +207,7 @@ var endpoints = []endpoint{
 }
 
 var securityNotes = []string{
-	"LAN exposure of the Dolos APIs is off by default; no host ports are published in v0.1.",
+	"LAN exposure of the Dolos APIs is off by default; no host ports are published.",
 	"This dashboard is served through the Umbrel app proxy on port 3201 and requires the Umbrel login.",
 	"No signing keys live on this node. Dolos only serves chain data and relays submitted transactions.",
 	"Dolos is a data node: it trusts its upstream relay and does not independently validate consensus.",
@@ -139,6 +220,12 @@ type server struct {
 	mu       sync.Mutex
 	diskAt   time.Time
 	diskUsed uint64
+
+	histMu  sync.Mutex
+	history []historySample
+
+	bootMu    sync.Mutex
+	bootSince time.Time // first time this dashboard process observed an unfinished bootstrap
 }
 
 func (s *server) get(ctx context.Context, path string) (int, []byte, error) {
@@ -238,10 +325,296 @@ func (s *server) disk() diskInfo {
 	return d
 }
 
+// ---- dolos.toml (minimal, read-only reader for the few keys the UI shows) ----
+
+func unquoteToml(v string) string {
+	v = strings.TrimSpace(v)
+	if len(v) >= 2 && (v[0] == '"' || v[0] == '\'') && v[len(v)-1] == v[0] {
+		inner := v[1 : len(v)-1]
+		if v[0] == '"' {
+			if u, err := strconv.Unquote(v); err == nil {
+				return u
+			}
+		}
+		return inner
+	}
+	// strip trailing comment on bare values
+	if i := strings.Index(v, " #"); i >= 0 {
+		v = strings.TrimSpace(v[:i])
+	}
+	return v
+}
+
+// stripComment removes a # comment that is outside quotes.
+func stripComment(line string) string {
+	inS, inD := false, false
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		switch {
+		case c == '\'' && !inD:
+			inS = !inS
+		case c == '"' && !inS:
+			inD = !inD
+		case c == '#' && !inS && !inD:
+			return line[:i]
+		}
+	}
+	return line
+}
+
+func (s *server) readDolosConfig() configured {
+	p := filepath.Join(s.cfg.dataDir, "dolos.toml")
+	c := configured{Source: "configured", File: "dolos.toml"}
+	f, err := os.Open(p)
+	if err != nil {
+		c.Error = "dolos.toml not found in the data dir (seeded on first start)"
+		return c
+	}
+	defer f.Close()
+	c.Available = true
+	section := ""
+	sc := bufio.NewScanner(io.LimitReader(f, 1<<20))
+	for sc.Scan() {
+		line := strings.TrimSpace(stripComment(sc.Text()))
+		if line == "" {
+			continue
+		}
+		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
+			section = strings.TrimSpace(strings.Trim(line, "[]"))
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key, val := strings.TrimSpace(k), unquoteToml(v)
+		switch section + "." + key {
+		case "upstream.peer_address":
+			c.UpstreamPeer = val
+		case "mithril.aggregator":
+			c.MithrilAggregator = val
+		case "serve.minibf.listen_address":
+			c.MiniBFListen = val
+		case "serve.minikupo.listen_address":
+			c.MiniKupoListen = val
+		case "serve.grpc.listen_address":
+			c.GRPCListen = val
+		case "serve.ouroboros.listen_path":
+			c.OuroborosListen = val
+		case "sync.max_history":
+			if n, err := strconv.ParseInt(val, 10, 64); err == nil {
+				c.MaxHistorySeconds = &n
+			}
+		}
+	}
+	return c
+}
+
+// ---- Mithril bootstrap progress from the snapshot/ directory ----
+
+func (s *server) bootstrap(now time.Time, marker, minibfReachable bool, hasTip bool) bootstrapInfo {
+	b := bootstrapInfo{
+		Complete:        marker,
+		PercentComplete: nil,
+		MeasurementNote: "Bytes are the size of the Mithril download directory (snapshot/). Dolos does not report the snapshot's total size, so no percentage is shown.",
+	}
+	snap := filepath.Join(s.cfg.dataDir, "snapshot")
+	var bytes uint64
+	files := 0
+	var oldest time.Time
+	present := false
+	if fi, err := os.Stat(snap); err == nil && fi.IsDir() {
+		present = true
+		oldest = fi.ModTime()
+		_ = filepath.WalkDir(snap, func(_ string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if info, err := d.Info(); err == nil && info.ModTime().Before(oldest) {
+				oldest = info.ModTime()
+			}
+			if d.Type().IsRegular() {
+				if info, err := d.Info(); err == nil {
+					bytes += uint64(info.Size())
+					files++
+				}
+			}
+			return nil
+		})
+	}
+	b.SnapshotPresent = present
+
+	s.bootMu.Lock()
+	if marker {
+		s.bootSince = time.Time{}
+	} else if s.bootSince.IsZero() {
+		s.bootSince = now
+	}
+	since := s.bootSince
+	s.bootMu.Unlock()
+
+	if marker {
+		b.Stage = "complete"
+		b.StageDetail = "Bootstrap completion marker present."
+		return b // bytes/elapsed omitted (0) once complete
+	}
+	b.InProgress = true
+	b.SnapshotBytes = &bytes
+	b.SnapshotHuman = humanBytes(bytes)
+	b.SnapshotFiles = &files
+
+	start := since
+	if present && !oldest.IsZero() && oldest.Before(start) {
+		start = oldest
+	}
+	el := int64(now.Sub(start).Seconds())
+	if el < 0 {
+		el = 0
+	}
+	b.ElapsedSeconds = &el
+
+	switch {
+	case minibfReachable || hasTip:
+		b.Stage = "finishing"
+		b.StageDetail = "Dolos API is up; waiting for the bootstrap completion marker."
+	case present && files > 0:
+		b.Stage = "snapshot"
+		b.StageDetail = "Mithril snapshot download / verification / ledger rebuild in progress."
+	default:
+		b.Stage = "starting"
+		b.StageDetail = "Bootstrap not finished; no snapshot files observed yet."
+	}
+	return b
+}
+
+// ---- connections (truthful: each item says where its status comes from) ----
+
+func portOf(listen string) string {
+	if i := strings.LastIndex(listen, ":"); i >= 0 && i < len(listen)-1 {
+		return listen[i+1:]
+	}
+	return ""
+}
+
+func (s *server) connections(st *status, c configured) connectionsInfo {
+	out := connectionsInfo{
+		ConfigFile: "dolos.toml (read-only, in the Dolos data dir)",
+		ConfigRead: c.Available,
+		Note:       "Dolos v1.6.6 exposes no peer list or connection count to this dashboard. The upstream relay and Mithril aggregator are the configured values; only the MiniBF API and the node-to-client socket are probed.",
+	}
+	up := connection{ID: "upstream", Name: "Upstream relay", Kind: "upstream", Target: c.UpstreamPeer, Source: "configured"}
+	switch {
+	case c.UpstreamPeer == "":
+		up.Status, up.Target = "not_configured", "not found in dolos.toml"
+	case st.State == "synced":
+		up.Status, up.Source = "configured", "configured · tip current (inferred from tip age)"
+	case st.State == "syncing":
+		up.Status, up.Source = "configured", "configured · catching up (inferred from tip age)"
+	default:
+		up.Status = "configured"
+	}
+	up.Detail = "Relay Dolos syncs blocks from. Connection liveness is not reported by Dolos."
+	out.Items = append(out.Items, up)
+
+	mi := connection{ID: "mithril", Name: "Mithril aggregator", Kind: "bootstrap", Target: c.MithrilAggregator, Source: "configured"}
+	if c.MithrilAggregator == "" {
+		mi.Status, mi.Target = "not_configured", "not found in dolos.toml"
+	} else if st.BootstrapMarker {
+		mi.Status = "configured"
+		mi.Detail = "Used only during bootstrap; bootstrap is complete."
+	} else {
+		mi.Status = "configured"
+		mi.Detail = "Snapshot source while bootstrapping."
+	}
+	out.Items = append(out.Items, mi)
+
+	mb := connection{ID: "minibf", Name: "MiniBF", Kind: "local_api", Target: "http://dolos:3000", Source: "probed"}
+	if st.MinibfReachable {
+		mb.Status = "reachable"
+	} else {
+		mb.Status = "not_reachable"
+	}
+	if p := portOf(c.MiniBFListen); p != "" {
+		mb.Target = "http://dolos:" + p
+	}
+	out.Items = append(out.Items, mb)
+
+	mk := connection{ID: "minikupo", Name: "MiniKupo", Kind: "local_api", Target: "http://dolos:1442", Source: "configured", Status: "configured"}
+	if p := portOf(c.MiniKupoListen); p != "" {
+		mk.Target = "http://dolos:" + p
+	} else if c.Available {
+		mk.Status = "not_configured"
+	}
+	mk.Detail = "Not probed by the dashboard."
+	out.Items = append(out.Items, mk)
+
+	gr := connection{ID: "utxorpc", Name: "UTxO RPC", Kind: "local_api", Target: "dolos:50051", Source: "configured", Status: "configured"}
+	if p := portOf(c.GRPCListen); p != "" {
+		gr.Target = "dolos:" + p
+	} else if c.Available {
+		gr.Status = "not_configured"
+	}
+	gr.Detail = "gRPC / gRPC-Web. Not probed by the dashboard."
+	out.Items = append(out.Items, gr)
+
+	sockName := "dolos.socket"
+	if c.OuroborosListen != "" {
+		sockName = filepath.Base(c.OuroborosListen)
+	}
+	so := connection{ID: "n2c", Name: "Ouroboros node-to-client", Kind: "local_api", Target: "/data/" + sockName, Source: "observed on disk"}
+	if fi, err := os.Stat(filepath.Join(s.cfg.dataDir, sockName)); err == nil && fi.Mode()&os.ModeSocket != 0 {
+		so.Status = "present"
+	} else {
+		so.Status = "not_observed"
+	}
+	so.Detail = "Unix socket inside the Dolos container; checked for existence only."
+	out.Items = append(out.Items, so)
+	return out
+}
+
+// ---- tip history ring buffer ----
+
+func (s *server) record(st status, now time.Time) {
+	h := historySample{T: now.Unix(), State: st.State}
+	if st.Tip != nil {
+		h.Slot, h.Height, h.AgeSeconds = st.Tip.Slot, st.Tip.Height, st.Tip.AgeSeconds
+	}
+	s.histMu.Lock()
+	defer s.histMu.Unlock()
+	if n := len(s.history); n > 0 && now.Unix()-s.history[n-1].T < 2 {
+		s.history[n-1] = h // collapse near-simultaneous samples
+		return
+	}
+	s.history = append(s.history, h)
+	if len(s.history) > historyCapacity {
+		s.history = append([]historySample(nil), s.history[len(s.history)-historyCapacity:]...)
+	}
+}
+
+func (s *server) historySnapshot() historyInfo {
+	s.histMu.Lock()
+	defer s.histMu.Unlock()
+	out := historyInfo{IntervalSeconds: int(historyInterval.Seconds()), Capacity: historyCapacity, Samples: make([]historySample, len(s.history))}
+	copy(out.Samples, s.history)
+	return out
+}
+
+func (s *server) sampleLoop() {
+	t := time.NewTicker(historyInterval)
+	defer t.Stop()
+	for range t.C {
+		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		st := s.collect(ctx)
+		cancel()
+		s.record(st, time.Now())
+	}
+}
+
 func (s *server) collect(ctx context.Context) status {
 	now := time.Now()
 	st := status{
 		App:           "IDEFY Cardano Data Node (Dolos)",
+		DashboardVer:  dashboardVersion,
 		Engine:        "TxPipe Dolos v1.6.6",
 		Network:       s.cfg.network,
 		Disk:          s.disk(),
@@ -250,7 +623,7 @@ func (s *server) collect(ctx context.Context) status {
 		Endpoints:     endpoints,
 		SecurityNotes: securityNotes,
 	}
-	st.BootstrapMarker = exists(filepath.Join(s.cfg.dataDir, ".idefy-bootstrap-complete"))
+	st.BootstrapMarker = exists(filepath.Join(s.cfg.dataDir, bootstrapMarker))
 	st.DataPresent = nonEmptyDir(filepath.Join(s.cfg.dataDir, "data")) || nonEmptyDir(filepath.Join(s.cfg.dataDir, "snapshot"))
 
 	ctx, cancel := context.WithTimeout(ctx, s.cfg.httpTimeout)
@@ -318,6 +691,10 @@ func (s *server) collect(ctx context.Context) status {
 		st.State = "no_data"
 		st.StateDetail = "Dolos API is not responding and no chain data was found."
 	}
+
+	st.Configured = s.readDolosConfig()
+	st.Bootstrap = s.bootstrap(now, st.BootstrapMarker, st.MinibfReachable, st.Tip != nil)
+	st.Connections = s.connections(&st, st.Configured)
 	return st
 }
 
@@ -331,21 +708,38 @@ func (s *server) routes() http.Handler {
 	})
 	mux.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) {
 		st := s.collect(r.Context())
+		s.record(st, time.Now())
+		st.TipHistory = s.historySnapshot()
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(st)
 	})
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		b, err := fs.ReadFile(sub, "index.html")
-		if err != nil {
-			http.Error(w, "not found", http.StatusNotFound)
+	serveFile := func(name, cache string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			b, err := fs.ReadFile(sub, name)
+			if err != nil {
+				http.Error(w, "not found", http.StatusNotFound)
+				return
+			}
+			if ct := mime.TypeByExtension(path.Ext(name)); ct != "" {
+				w.Header().Set("Content-Type", ct)
+			}
+			w.Header().Set("Cache-Control", cache)
+			_, _ = w.Write(b)
+		}
+	}
+	mux.HandleFunc("GET /{$}", serveFile("index.html", "no-store"))
+	mux.HandleFunc("GET /favicon.svg", serveFile("brand/idefy-favicon.svg", "public, max-age=86400"))
+	mux.HandleFunc("GET /favicon.ico", serveFile("brand/idefy-favicon.svg", "public, max-age=86400"))
+	mux.HandleFunc("GET /assets/", func(w http.ResponseWriter, r *http.Request) {
+		rel := strings.TrimPrefix(r.URL.Path, "/assets/")
+		if rel == "" || strings.Contains(rel, "..") || !(strings.HasPrefix(rel, "fonts/") || strings.HasPrefix(rel, "brand/")) {
+			http.NotFound(w, r)
 			return
 		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(b)
+		serveFile(rel, "public, max-age=86400")(w, r)
 	})
 	return securityHeaders(mux)
 }
@@ -354,6 +748,7 @@ func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'")
 		next.ServeHTTP(w, r)
 	})
 }
@@ -361,11 +756,12 @@ func securityHeaders(next http.Handler) http.Handler {
 func main() {
 	cfg := loadConfig()
 	s := &server{cfg: cfg, client: &http.Client{Timeout: cfg.httpTimeout}}
+	go s.sampleLoop()
 	srv := &http.Server{
 		Addr:              ":" + cfg.port,
 		Handler:           s.routes(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Printf("idefy dolos dashboard listening on :%s (minibf=%s data=%s)", cfg.port, cfg.minibf, cfg.dataDir)
+	log.Printf("idefy dolos dashboard %s listening on :%s (minibf=%s data=%s)", dashboardVersion, cfg.port, cfg.minibf, cfg.dataDir)
 	log.Fatal(srv.ListenAndServe())
 }
