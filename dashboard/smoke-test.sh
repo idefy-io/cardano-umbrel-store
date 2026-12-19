@@ -355,7 +355,7 @@ mkdir -p "$UPG_DIR/data/dolos"
 cp "$HERE/dolos.toml.fixture" "$UPG_DIR/dolos.toml"
 cp "$HERE/dolos.toml.fixture" "$UPG_DIR/data/dolos/dolos.toml"
 for g in byron.json shelley.json alonzo.json conway.json; do echo '{}' > "$UPG_DIR/$g"; done
-APP_DATA_DIR="$UPG_DIR" bash "$HERE/../idefy-cardano-dolos/hooks/pre-start"
+APP_DATA_DIR="$UPG_DIR" bash "$HERE/../archive/idefy-cardano-dolos/hooks/pre-start"
 check "pre-start creates data/dashboard" True "$([[ -d "$UPG_DIR/data/dashboard" ]] && echo True || echo False)"
 contains "pre-start upgrades seed dolos.toml to dashboard:30010" "$(cat "$UPG_DIR/config/dolos.toml")" 'peer_address = "dashboard:30010"'
 contains "pre-start upgrades existing data dolos.toml to dashboard:30010" "$(cat "$UPG_DIR/data/dolos/dolos.toml")" 'peer_address = "dashboard:30010"'
@@ -477,7 +477,7 @@ UPG2="$WORK/ep-app"
 mkdir -p "$UPG2/data/dolos"
 cp "$HERE/dolos.toml.fixture" "$UPG2/dolos.toml"
 for g in byron.json shelley.json alonzo.json conway.json; do echo '{}' > "$UPG2/$g"; done
-APP_DATA_DIR="$UPG2" bash "$HERE/../idefy-cardano-dolos/hooks/pre-start"
+APP_DATA_DIR="$UPG2" bash "$HERE/../archive/idefy-cardano-dolos/hooks/pre-start"
 contains "generated entrypoint defines run_bootstrap" "$(cat "$UPG2/config/dolos-entrypoint.sh")" "run_bootstrap()"
 contains "generated entrypoint records .idefy-bootstrap.log" "$(cat "$UPG2/config/dolos-entrypoint.sh")" ".idefy-bootstrap.log"
 check "generated entrypoint syntax ok" 0 "$(bash -n "$UPG2/config/dolos-entrypoint.sh"; echo $?)"

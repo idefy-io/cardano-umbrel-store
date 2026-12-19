@@ -1,10 +1,11 @@
 # IDEFY Community App Store
 
-Umbrel Community App Store for **Cardano Node**, powered by TxPipe Dolos v1.6.6 on Cardano Preprod.
+Umbrel Community App Store for **Cardano Relay Node**, the active Cardano app
+in this store (`idefy-cardano-relay`, Haskell cardano-node 11.2.4).
 
 - Store repo: <https://github.com/idefy-io/cardano-umbrel-store>
 - Issues: <https://github.com/idefy-io/cardano-umbrel-store/issues>
-- Dashboard image: `ghcr.io/idefy-io/cardano-dolos-dashboard`
+- Relay dashboard image: `ghcr.io/idefy-io/cardano-relay-dashboard`
 
 ## Add this store on umbrelOS
 
@@ -18,9 +19,11 @@ Only the Umbrel owner account can add community stores and install apps.
    https://github.com/idefy-io/cardano-umbrel-store
    ```
 
-4. Open the **IDEFY** store and install **Cardano Node**.
+4. Open the **IDEFY** store and install **Cardano Relay Node**.
 
-The dashboard is served at port **3201** behind Umbrel login. Dolos MiniBF, MiniKupo, UTxO RPC, and the node-to-client socket stay on the internal Umbrel network; nothing is published to your LAN by default.
+The relay dashboard is served at port **3202** behind Umbrel login. Cardano P2P
+on the node is outbound-only by default; host port **30001** maps to container
+TCP 3001. No API sidecars (Ogmios, Kupo, Submit API, Blockfrost) are included.
 
 Community App Stores are not reviewed by the Umbrel team. Only add stores you trust.
 
@@ -29,81 +32,66 @@ Community App Stores are not reviewed by the Umbrel team. Only add stores you tr
 ```
 cardano-umbrel-store/                  https://github.com/idefy-io/cardano-umbrel-store
   umbrel-app-store.yml                 id: idefy, name: IDEFY
-  idefy-cardano-dolos/
-    umbrel-app.yml                     manifest v1, port 3201, category crypto, submitter IDEFY
-    docker-compose.yml                 app_proxy -> idefy-cardano-dolos_dashboard_1:8080, dolos, dashboard
-    dolos.toml.template                Preprod config (from txpipe/dolos v1.6.6 examples/sync-preprod)
-    byron.json.template                Preprod genesis (byte-identical to the v1.6.6 image's
-    shelley.json.template                /etc/genesis/preprod/*.json)
-    alonzo.json.template
-    conway.json.template
-    hooks/pre-start                    refreshes config/ before every start; embeds dolos-entrypoint.sh
-    config/.gitkeep                    seed dir, mounted read-only at /seed in the dolos container
-    data/dolos/.gitkeep                Dolos working dir, mounted at /data
-  dashboard/                           status dashboard source (Go, zero dependencies; v0.2 UI,
-                                         self-hosted brand fonts + IDEFY marks under dashboard/web/)
+  idefy-cardano-relay/                 active app (Umbrel port 3202)
+    umbrel-app.yml                     manifest v1, category crypto, submitter IDEFY
+    docker-compose.yml                 app_proxy -> idefy-cardano-relay_dashboard_1:3202, node, dashboard
+    hooks/pre-start                    writes config/ and relay-entrypoint.sh
+    topology.preprod.json.template     P2P topology (Preprod default)
+    topology.mainnet.json.template
+    config.lsm.overlay.json.template   cardano-node 11.2.4 overlay (V2InMemory)
+  relay-dashboard/                     relay status dashboard source (Go)
+  .github/workflows/publish-relay-dashboard.yml
+  archive/
+    idefy-cardano-dolos/               archived 19 Dec 2026 (see ARCHIVED.md)
+  dashboard/                           archived Dolos dashboard source (kept for GHCR rebuilds)
   .github/workflows/publish-dashboard.yml
 ```
 
-## How a fresh install boots
+App details, hardware notes, and inbound P2P opt-in live in
+[`idefy-cardano-relay/README.md`](idefy-cardano-relay/README.md).
 
-1. umbrelOS copies the whole app folder into the app directory at install, then renders top-level `*.template` files (`envsubst`) on install and on every start.
-2. `hooks/pre-start` copies the rendered `dolos.toml` and the four genesis files into `config/`, and writes `config/dolos-entrypoint.sh` from the copy embedded in the hook.
-3. The dolos container runs `/bin/bash /seed/dolos-entrypoint.sh` (`config/` mounted read-only at `/seed`; `data/dolos` mounted at `/data`). The script:
-   - copies `dolos.toml` + genesis into `/data` (always refreshed, atomic rename);
-   - fresh install: `dolos bootstrap mithril --skip-if-data`, then writes the marker `.idefy-bootstrap-complete`;
-   - restart after a completed bootstrap: `--skip-if-data` (skips);
-   - restart after an interrupted bootstrap (no marker, but stores exist): `dolos bootstrap mithril --force`, which clears partial stores and re-bootstraps; the Mithril download resumes from files already in `./snapshot`;
-   - `exec dolos daemon`.
-4. The dashboard serves the UI on `:8080` behind the Umbrel proxy (port 3201, Umbrel login required by default).
+## Publish the relay dashboard image
 
-Why this design:
+The relay dashboard image is built and pushed to GHCR by
+[`.github/workflows/publish-relay-dashboard.yml`](.github/workflows/publish-relay-dashboard.yml).
 
-- umbrelOS 2.1.1 ships docker-compose-plugin 5.6.1, so `depends_on: condition: service_completed_successfully` would work. The single-container entrypoint is still preferred: one lifecycle, no one-shot service whose exit state Compose must track, and bootstrap failures restart the same container under `restart: on-failure`.
-- Only directories are bind-mounted. If a bind-mounted host file is missing, Docker creates a directory in its place, which crash-loops the app. A missing directory just appears empty, and the entrypoint exits with a clear `missing /seed/...` error.
-- Updates only re-copy `docker-compose.yml`, `*.template`, `exports.sh`, `torrc` and `hooks`. Config kept as top-level templates plus the pre-start hook means config and entrypoint changes reach installed apps on update.
-- The entrypoint script is embedded in the hook instead of shipped as a `.template` because `envsubst` blanks every `$VAR` in a shell script.
-
-## Publish the dashboard image
-
-The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml).
-
-- **Triggers:** `push` to `main` when `dashboard/**` or the workflow file changes, and `workflow_dispatch`.
+- **Triggers:** `push` to `main` when `relay-dashboard/**` or the workflow file changes, and `workflow_dispatch`.
 - **Platforms:** `linux/amd64` and `linux/arm64`.
 - **Tags:**
-  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2` (dashboard v0.3.2; was `0.3.1` / `0.1.0`)
-  - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
+  - `ghcr.io/idefy-io/cardano-relay-dashboard:0.1.1`
+  - `ghcr.io/idefy-io/cardano-relay-dashboard:latest`
 
-`idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the verified `0.3.2` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50539343050):
+`idefy-cardano-relay/docker-compose.yml` pins the dashboard to the verified
+`0.1.1` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50541927661):
 
 ```yaml
-image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2@sha256:0bcc9e0f5a01c2b74b1121069917c17cb727aae9c9deb0f08ad40d505eb48ab9
+image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.1@sha256:1c1a098c6fa862123f259315f95e6792c2b7512de28bb58ebcaa5fef1f216b55
 ```
 
-After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
+After a later dashboard rebuild, copy the new digest from the job summary
+(`steps.build.outputs.digest`) and update that pin.
 
-### Dashboard v0.3 multi-relay failover architecture
+In GitHub **Packages**, keep `cardano-relay-dashboard` **public** so Umbrel
+devices can pull it without a GHCR login.
 
-In v0.3, the `dashboard` container also runs a zero-dependency Go raw TCP failover proxy on internal port `:30010` (never exposed on the host). `dolos.toml` points `[upstream].peer_address` at `dashboard:30010`:
-
-- **Multi-operator relay pool:** Defaults to Cardano Foundation (`preprod-node.world.dev.cardano.org:30000`) and Demeter/TxPipe (`relay.cnode-m1.demeter.run:3001`), plus user-configured custom relays persisted in `/dashboard-data/relays.json`.
-- **Automatic failover with zero Dolos restart:** Background health probes measure real TCP RTT for standby relays. On active TCP drop/dial failure or chain-tip stall (MiniBF tip age > `STALL_THRESHOLD_SECONDS`), the proxy promotes the healthiest standby and closes the local tunnel so Dolos immediately reconnects and resumes syncing.
-- **Volume isolation:** Dolos ledger data remains mounted read-only (`/dolos:ro`), while relay config uses a separate dedicated writable mount (`${APP_DATA_DIR}/data/dashboard:/dashboard-data`). `hooks/pre-start` automatically creates `data/dashboard` and upgrades legacy v0.1/v0.2 `dolos.toml` files cleanly.
-
-### Dashboard v0.3 release flow
-
-1. Merge dashboard source changes to `main`. Because `dashboard/**` changed, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2` and `:latest` (multi-arch).
-2. `docker-compose.yml` pins the published `0.3.2` multi-arch index (`linux/amd64` + `linux/arm64`): `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2@sha256:0bcc9e0f5a01c2b74b1121069917c17cb727aae9c9deb0f08ad40d505eb48ab9`.
-3. After a later dashboard rebuild, copy the new multi-arch index digest from the job summary (`steps.build.outputs.digest`) and open a follow-up PR that updates the pin, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
-
-Dashboard v0.2 reads `dolos.toml` and the `snapshot/` directory from the already mounted read-only data dir (`/dolos`); no compose volume or environment changes are needed.
-
-In GitHub **Packages**, keep `cardano-dolos-dashboard` **public** so Umbrel devices can pull it without a GHCR login.
-
-## Local dashboard checks
+## Local relay dashboard checks
 
 ```sh
-cd dashboard
-go build -o /tmp/dash .
-./smoke-test.sh /tmp/dash
+cd relay-dashboard
+go build -o /tmp/relay-dash .
+./smoke-test.sh
 ```
+
+## Archived
+
+Umbrel only installs apps from top-level directories, so anything under
+`archive/` is kept for history and is not offered in the IDEFY store.
+
+| App | Path | Notes |
+| --- | --- | --- |
+| Cardano Node (Dolos) `1.6.6-4` | [`archive/idefy-cardano-dolos/`](archive/idefy-cardano-dolos/) | Lightweight TxPipe Dolos data node. Archived 19 Dec 2026; see [`ARCHIVED.md`](archive/idefy-cardano-dolos/ARCHIVED.md). |
+
+The Dolos dashboard image (`ghcr.io/idefy-io/cardano-dolos-dashboard`) is still
+published from `dashboard/` by [`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml)
+so historical pins in `archive/idefy-cardano-dolos/docker-compose.yml` remain
+rebuildable. That workflow does not watch `archive/idefy-cardano-dolos/**`.
