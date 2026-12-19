@@ -60,14 +60,10 @@ services:
 
   dashboard:
     # Relay dashboard scaffold v0.1.0.
-    # NOT YET PUBLISHED: ghcr.io/idefy-io/cardano-relay-dashboard does not exist
-    # on GHCR yet (anonymous manifest request returned 403 on 19 Dec 2026).
-    # Build it with .github/workflows/publish-relay-dashboard.yml, then pin the
-    # printed multi-arch index digest here as
-    #   image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:<digest>
-    # The Umbrel linter requires a tag plus digest, so this line intentionally
-    # fails lint until that pin exists. No digest has been invented.
-    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0
+    # Pins the verified 0.1.0 multi-arch GHCR index (linux/amd64 + linux/arm64)
+    # from .github/workflows/publish-relay-dashboard.yml
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50534143703)
+    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:d2cbe2fb4e0f21e6f25d4ad1d916b0dbe5be70a7007d4e0f45df388fb5ed3150
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
