@@ -71,7 +71,7 @@ The dashboard image is built and pushed to GHCR by [`.github/workflows/publish-d
 - **Triggers:** `push` to `main` when `dashboard/**` or the workflow file changes, and `workflow_dispatch`.
 - **Platforms:** `linux/amd64` and `linux/arm64`.
 - **Tags:**
-  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0` (dashboard v0.2; was `0.1.0` for the first release)
+  - `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0` (dashboard v0.2; was `0.1.0` for the first release)
   - `ghcr.io/idefy-io/cardano-dolos-dashboard:latest`
 
 `idefy-cardano-dolos/docker-compose.yml` pins the dashboard to the multi-arch index from [the first publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819):
@@ -82,11 +82,19 @@ image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd
 
 After a later dashboard rebuild, copy the new digest from the job summary (`steps.build.outputs.digest`) and update that pin.
 
-### Dashboard v0.2 release flow
+### Dashboard v0.3 multi-relay failover architecture
 
-1. Merge the dashboard v0.2 source PR. Because `dashboard/**` changed on `main`, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0` and `:latest` (multi-arch).
+In v0.3, the `dashboard` container also runs a zero-dependency Go raw TCP failover proxy on internal port `:30010` (never exposed on the host). `dolos.toml` points `[upstream].peer_address` at `dashboard:30010`:
+
+- **Multi-operator relay pool:** Defaults to Cardano Foundation (`preprod-node.world.dev.cardano.org:30000`) and Demeter/TxPipe (`relay.cnode-m1.demeter.run:3001`), plus user-configured custom relays persisted in `/dashboard-data/relays.json`.
+- **Automatic failover with zero Dolos restart:** Background health probes measure real TCP RTT for standby relays. On active TCP drop/dial failure or chain-tip stall (MiniBF tip age > `STALL_THRESHOLD_SECONDS`), the proxy promotes the healthiest standby and closes the local tunnel so Dolos immediately reconnects and resumes syncing.
+- **Volume isolation:** Dolos ledger data remains mounted read-only (`/dolos:ro`), while relay config uses a separate dedicated writable mount (`${APP_DATA_DIR}/data/dashboard:/dashboard-data`). `hooks/pre-start` automatically creates `data/dashboard` and upgrades legacy v0.1/v0.2 `dolos.toml` files cleanly.
+
+### Dashboard v0.3 release flow
+
+1. Merge the dashboard v0.2 source PR. Because `dashboard/**` changed on `main`, the publish workflow builds and pushes `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0` and `:latest` (multi-arch).
 2. Until the follow-up pin lands, `docker-compose.yml` stays pinned to the published `0.1.0` digest, so installed apps keep running v0.1.
-3. Copy the `0.2.0` multi-arch index digest from the job summary and open a second PR that changes the pin to `ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0@sha256:<index digest>`, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
+3. Copy the `0.3.0` multi-arch index digest from the job summary and open a second PR that changes the pin to `ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.0@sha256:<index digest>`, then run `npm run lint:apps -- idefy-cardano-dolos --check-images`.
 
 Dashboard v0.2 reads `dolos.toml` and the `snapshot/` directory from the already mounted read-only data dir (`/dolos`); no compose volume or environment changes are needed.
 

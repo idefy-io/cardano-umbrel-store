@@ -13,14 +13,26 @@ set -uo pipefail
 
 APP_DIR="${APP_DATA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 SEED="${APP_DIR}/config"
+DASH_DATA="${APP_DIR}/data/dashboard"
 
-mkdir -p "${SEED}"
+mkdir -p "${SEED}" "${DASH_DATA}"
+chown 1000:1000 "${DASH_DATA}" 2>/dev/null || true
+chmod 755 "${DASH_DATA}" 2>/dev/null || true
 for f in dolos.toml byron.json shelley.json alonzo.json conway.json; do
   if [[ ! -f "${APP_DIR}/${f}" ]]; then
     echo "[idefy pre-start] WARNING: ${APP_DIR}/${f} missing (template not rendered?)" >&2
     continue
   fi
   cp "${APP_DIR}/${f}" "${SEED}/.${f}.tmp" && mv -f "${SEED}/.${f}.tmp" "${SEED}/${f}"
+done
+
+# v0.3 clean upgrade: rewrite legacy v0.1/v0.2 single-relay peer_address to the
+# internal multi-relay failover proxy (dashboard:30010) in both seed and data.
+for cfg_file in "${SEED}/dolos.toml" "${APP_DIR}/data/dolos/dolos.toml"; do
+  if [[ -f "${cfg_file}" ]] && grep -q 'peer_address = "preprod-node.world.dev.cardano.org:30000"' "${cfg_file}"; then
+    sed 's|peer_address = "preprod-node.world.dev.cardano.org:30000"|peer_address = "dashboard:30010"|g' "${cfg_file}" > "${cfg_file}.tmp" \
+      && mv -f "${cfg_file}.tmp" "${cfg_file}"
+  fi
 done
 
 cat > "${SEED}/.dolos-entrypoint.sh.tmp" <<'IDEFY_ENTRYPOINT'
