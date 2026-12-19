@@ -1,6 +1,6 @@
 # IDEFY Community App Store
 
-Umbrel Community App Store for **Cardano Data Node (Dolos v1.6.6)** on Cardano Preprod.
+Umbrel Community App Store for **Cardano Node**, powered by TxPipe Dolos v1.6.6 on Cardano Preprod.
 
 - Store repo: <https://github.com/idefy-io/cardano-umbrel-store>
 - Issues: <https://github.com/idefy-io/cardano-umbrel-store/issues>
@@ -18,7 +18,7 @@ Only the Umbrel owner account can add community stores and install apps.
    https://github.com/idefy-io/cardano-umbrel-store
    ```
 
-4. Open the **IDEFY** store and install **Cardano Data Node (Dolos)**.
+4. Open the **IDEFY** store and install **Cardano Node**.
 
 The dashboard is served at port **3201** behind Umbrel login. Dolos MiniBF, MiniKupo, UTxO RPC, and the node-to-client socket stay on the internal Umbrel network; nothing is published to your LAN by default.
 
