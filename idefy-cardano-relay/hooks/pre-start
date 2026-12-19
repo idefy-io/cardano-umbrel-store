@@ -1,0 +1,138 @@
+#!/bin/bash
+# IDEFY Tier 2 Cardano Relay Node - prepare data dirs and seed config before start.
+#
+# umbrelOS renders top-level *.template files on every start and re-copies
+# *.template + hooks/ on every app update. Plain files such as config/ are only
+# copied at install. So this hook, on every start:
+#   1. creates data/db, data/ipc, data/config and data/dashboard;
+#   2. copies the freshly rendered topology.<network>.json and the LSM overlay
+#      into config/;
+#   3. writes relay-entrypoint.sh into config/ from the copy embedded below.
+# The entrypoint is embedded here rather than shipped as a *.template because
+# umbrelOS runs envsubst on templates, which would blank every $VAR in a script.
+# The node container mounts config/ read-only at /seed.
+set -uo pipefail
+
+APP_DIR="${APP_DATA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+SEED="${APP_DIR}/config"
+
+for d in data/db data/ipc data/config data/dashboard; do
+  mkdir -p "${APP_DIR}/${d}"
+  chown 1000:1000 "${APP_DIR}/${d}" 2>/dev/null || true
+done
+mkdir -p "${SEED}"
+
+for f in topology.preprod.json topology.mainnet.json config.lsm.overlay.json; do
+  if [[ ! -f "${APP_DIR}/${f}" ]]; then
+    echo "[idefy relay pre-start] WARNING: ${APP_DIR}/${f} missing (template not rendered?)" >&2
+    continue
+  fi
+  cp "${APP_DIR}/${f}" "${SEED}/.${f}.tmp" && mv -f "${SEED}/.${f}.tmp" "${SEED}/${f}"
+done
+
+# Mithril bootstrap (staged, not automated in this scaffold)
+# ---------------------------------------------------------
+# The official cardano-node 11.2.4 image does not ship mithril-client (checked
+# by listing the extracted image). A Mithril snapshot avoids replaying the
+# chain from genesis, which on Mainnet takes days.
+#
+# Planned flow, to be implemented and tested before release:
+#   1. Run mithril-client from a pinned Mithril release, with the database
+#      directory mounted, e.g.
+#        mithril-client cardano-db download latest --download-dir /data/db
+#      using the aggregator endpoint and genesis verification key published for
+#      the selected network.
+#   2. Write data/db/.idefy-mithril-complete only after the download and
+#      verification succeed, and re-run with a clean directory if a previous
+#      download was interrupted.
+#   3. Start cardano-node, which then syncs only the remaining blocks.
+# Until then the node starts from whatever is in data/db (empty on a fresh
+# install) and syncs from genesis. Do not treat this scaffold as installable
+# for Mainnet.
+
+cat > "${SEED}/.relay-entrypoint.sh.tmp" <<'IDEFY_RELAY_ENTRYPOINT'
+#!/bin/bash
+# IDEFY Tier 2 - cardano-node 11.2.4 entrypoint wrapper.
+# Runs inside ghcr.io/intersectmbo/cardano-node:11.2.4 (has bash and jq).
+#
+# /seed   read-only: this script, topology.preprod.json, topology.mainnet.json,
+#         config.lsm.overlay.json
+# /config read-write: rendered config.json, topology.json, peer-snapshot.json
+# /data/db, /ipc: node database and IPC socket
+set -euo pipefail
+
+SEED_DIR="${SEED_DIR:-/seed}"
+CFG_DIR="${CFG_DIR:-/config}"
+NETWORK="${NETWORK:-preprod}"
+DIFFUSION_MODE="${DIFFUSION_MODE:-InitiatorOnly}"
+PEER_SHARING="${PEER_SHARING:-false}"
+
+log() { echo "[idefy-relay-entrypoint] $*"; }
+
+case "${NETWORK}" in
+  preprod|mainnet|preview) ;;
+  *) log "ERROR: unsupported NETWORK '${NETWORK}'"; exit 1 ;;
+esac
+case "${DIFFUSION_MODE}" in
+  InitiatorOnly|InitiatorAndResponder) ;;
+  *) log "ERROR: DIFFUSION_MODE must be InitiatorOnly or InitiatorAndResponder"; exit 1 ;;
+esac
+case "${PEER_SHARING}" in
+  true|false) ;;
+  *) log "ERROR: PEER_SHARING must be true or false"; exit 1 ;;
+esac
+
+BASE="/opt/cardano/config/${NETWORK}"
+for f in config.json topology.json peer-snapshot.json; do
+  [[ -r "${BASE}/${f}" ]] || { log "ERROR: missing ${BASE}/${f} in image"; exit 1; }
+done
+[[ -r "${SEED_DIR}/config.lsm.overlay.json" ]] || { log "ERROR: missing ${SEED_DIR}/config.lsm.overlay.json"; exit 1; }
+
+mkdir -p "${CFG_DIR}"
+
+# Merge the LSM / metrics / P2P overlay into the image's enveloped network
+# config. Genesis file references stay relative, so copy the genesis (and
+# checkpoints) files next to the rendered config.
+jq -S \
+  --argjson overlay "$(cat "${SEED_DIR}/config.lsm.overlay.json")" \
+  --arg mode "${DIFFUSION_MODE}" \
+  --argjson share "${PEER_SHARING}" \
+  '. * $overlay
+   | .Configuration.Network.DiffusionMode = $mode
+   | .Configuration.Network.PeerSharing = $share' \
+  "${BASE}/config.json" > "${CFG_DIR}/.config.json.tmp"
+mv -f "${CFG_DIR}/.config.json.tmp" "${CFG_DIR}/config.json"
+
+for f in byron-genesis.json shelley-genesis.json alonzo-genesis.json conway-genesis.json checkpoints.json; do
+  if [[ -r "${BASE}/${f}" ]]; then
+    cp "${BASE}/${f}" "${CFG_DIR}/${f}"
+  fi
+done
+
+# Topology: prefer the packaged template for this network, otherwise the
+# image topology. peer-snapshot.json must sit beside the topology file because
+# peerSnapshotFile is a relative reference.
+if [[ -r "${SEED_DIR}/topology.${NETWORK}.json" ]]; then
+  cp "${SEED_DIR}/topology.${NETWORK}.json" "${CFG_DIR}/topology.json"
+else
+  log "packaged topology for ${NETWORK} not found; using image topology"
+  cp "${BASE}/topology.json" "${CFG_DIR}/topology.json"
+fi
+cp "${BASE}/peer-snapshot.json" "${CFG_DIR}/peer-snapshot.json"
+
+export CARDANO_CONFIG="${CFG_DIR}/config.json"
+export CARDANO_TOPOLOGY="${CFG_DIR}/topology.json"
+export CARDANO_DATABASE_PATH="${CARDANO_DATABASE_PATH:-/data/db}"
+export CARDANO_SOCKET_PATH="${CARDANO_SOCKET_PATH:-/ipc/node.socket}"
+
+log "network=${NETWORK} diffusion=${DIFFUSION_MODE} peerSharing=${PEER_SHARING} backend=LSM"
+log "starting cardano-node 11.2.4"
+# NETWORK must be unset so the image entrypoint uses custom mode with the
+# rendered config instead of its built-in network config.
+unset NETWORK
+exec /usr/local/bin/entrypoint run "$@"
+IDEFY_RELAY_ENTRYPOINT
+mv -f "${SEED}/.relay-entrypoint.sh.tmp" "${SEED}/relay-entrypoint.sh"
+chmod 644 "${SEED}"/*.json 2>/dev/null || true
+chmod 755 "${SEED}/relay-entrypoint.sh" 2>/dev/null || true
+exit 0

@@ -1,0 +1,91 @@
+services:
+  app_proxy:
+    environment:
+      # Umbrel login protection is on by default (no PROXY_AUTH_ADD override).
+      APP_HOST: idefy-cardano-relay_dashboard_1
+      APP_PORT: 3202
+
+  # Full Haskell cardano-node 11.2.4 (official IntersectMBO multi-arch image,
+  # linux/amd64 + linux/arm64). Verified anonymously on GHCR 19 Dec 2026:
+  # index sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1
+  #   linux/amd64 sha256:08d8111fe5202ae3a6e655940886a8a9796ca44e5d2d180e79925c236a0f2afb
+  #   linux/arm64 sha256:9474b3dde40e559cd16214ffe35a27b7a9aabf6478e9548e136a25cc18662dec
+  # The image entrypoint is "entrypoint"; hooks/pre-start writes the wrapper
+  # script relay-entrypoint.sh into config/, which merges the LSM overlay into
+  # the image's network config and then execs the image entrypoint.
+  node:
+    image: ghcr.io/intersectmbo/cardano-node:11.2.4@sha256:66b992215ca8d7249b6e5ec7e14a6cc038ce609521e80784d3e27eeb8cdae3f1
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 2m
+    # 10 GiB cap leaves headroom on a 16 GB Mainnet host. Preprod's ledger is
+    # much smaller, so the cap is not a Preprod requirement; it is kept so the
+    # same compose works for both networks.
+    mem_limit: 10g
+    cpus: 2.0
+    working_dir: /data
+    entrypoint: ["/bin/bash", "/seed/relay-entrypoint.sh"]
+    environment:
+      # Scaffold default network. Switching to mainnet is documented in README
+      # and is not exposed in the UI yet.
+      NETWORK: preprod
+      CARDANO_DATABASE_PATH: /data/db
+      CARDANO_SOCKET_PATH: /ipc/node.socket
+      CARDANO_PORT: "3001"
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/data/db
+      - ${APP_DATA_DIR}/data/ipc:/ipc
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/config:/seed:ro
+    # Outbound-only P2P by default: the overlay sets DiffusionMode InitiatorOnly
+    # and no host port is published, so the node stays on the internal
+    # umbrel_main_network.
+    #
+    # OPT-IN inbound TCP 3001 (only after forwarding TCP 3001 on your router to
+    # this Umbrel). Add the block below to this service and restart the app:
+    #
+    #   ports:
+    #     - "3001:3001"
+    #
+    # and change the node environment to accept inbound peers and share peers:
+    #
+    #   environment:
+    #     DIFFUSION_MODE: InitiatorAndResponder
+    #     PEER_SHARING: "true"
+    #
+    # In cardano-node 11.2.4, PeerSharing is a boolean (default true). The
+    # legacy strings PeerSharingEnabled / PeerSharingDisabled are not used.
+    # The entrypoint reads DIFFUSION_MODE and PEER_SHARING.
+
+  dashboard:
+    # Relay dashboard scaffold v0.1.0.
+    # NOT YET PUBLISHED: ghcr.io/idefy-io/cardano-relay-dashboard does not exist
+    # on GHCR yet (anonymous manifest request returned 403 on 19 Dec 2026).
+    # Build it with .github/workflows/publish-relay-dashboard.yml, then pin the
+    # printed multi-arch index digest here as
+    #   image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:<digest>
+    # The Umbrel linter requires a tag plus digest, so this line intentionally
+    # fails lint until that pin exists. No digest has been invented.
+    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      PORT: "3202"
+      NODE_METRICS_URL: http://node:12798/metrics
+      NODE_EKG_ADDR: node:12788
+      CARDANO_NETWORK: Preprod
+      CARDANO_NODE_VERSION: "11.2.4"
+      LEDGER_DB_BACKEND: UTxO-HD LSM
+      INBOUND_P2P: disabled
+    volumes:
+      # Node IPC socket and rendered config, read-only.
+      - ${APP_DATA_DIR}/data/ipc:/node-ipc:ro
+      - ${APP_DATA_DIR}/data/config:/node-config:ro
+      # Dedicated writable mount for dashboard settings.
+      - ${APP_DATA_DIR}/data/dashboard:/dashboard-data
+
+  # No API sidecars in this scaffold: no Ogmios, no Kupo, no cardano-submit-api,
+  # no Blockfrost RYO.
