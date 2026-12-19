@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-1"
+version: "11.2.4-2"
 tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
 description: >-
   Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
@@ -23,9 +23,9 @@ description: >-
   included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
   API. This is a relay, not a stake pool, and it holds no signing keys.
 releaseNotes: >-
-  Dashboard v0.1.1: Sovereign Earth globe, P2P Orbit radar toggle, live 11.2.4
-  Prometheus metrics, offline IPv4 GeoIP, and in-app Inbound P2P Settings
-  toggle on host port 30001. Engine remains cardano-node 11.2.4.
+  Fix Permission denied crash-loop when overwriting read-only Nix-store
+  genesis/config files (mode 0444) on restart, update, or Inbound P2P
+  Settings reload. Engine remains cardano-node 11.2.4.
 developer: IDEFY
 website: https://github.com/IntersectMBO/cardano-node
 dependencies: []
