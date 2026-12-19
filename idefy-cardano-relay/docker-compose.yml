@@ -48,9 +48,11 @@ services:
       - ${APP_DATA_DIR}/config:/seed:ro
 
   dashboard:
-    # Relay dashboard. Kept pinned at verified 0.1.0 digest until 0.1.1
-    # publishes via .github/workflows/publish-relay-dashboard.yml.
-    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.0@sha256:d2cbe2fb4e0f21e6f25d4ad1d916b0dbe5be70a7007d4e0f45df388fb5ed3150
+    # Relay dashboard v0.1.1 (Sovereign Earth + P2P Orbit + Inbound P2P Settings).
+    # Pins the verified 0.1.1 multi-arch GHCR index (linux/amd64 + linux/arm64)
+    # from .github/workflows/publish-relay-dashboard.yml
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50541927661)
+    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.1@sha256:1c1a098c6fa862123f259315f95e6792c2b7512de28bb58ebcaa5fef1f216b55
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
