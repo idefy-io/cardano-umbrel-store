@@ -688,6 +688,222 @@
   }
   .copy-btn:hover { border-color:var(--color-accent); color:var(--color-accent); }
 
+
+  /* v0.3.1: Mithril bootstrap progress (fixed-height, zero layout shift) */
+  .hero-status-block { min-width:0; flex:1 1 auto; }
+  .hero-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .hero-globe-card.is-boot .hero-sub { display:none; }
+  .hero-globe-card.is-boot .globe-legend { display:none; }
+  .hero-globe-card.is-boot .boot-panel { width:100%; }
+  .boot-panel {
+    display:none;
+    margin-top:10px;
+    width:min(100%, 560px);
+    position:relative;
+  }
+  .hero-globe-card.is-boot .boot-panel { display:block; }
+  .boot-track {
+    position:relative;
+    height:10px;
+    border-radius:9999px;
+    background:#0B0B0D;
+    border:1px solid var(--color-border-strong);
+    overflow:hidden;
+  }
+  .boot-fill {
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:0%;
+    border-radius:9999px;
+    background:linear-gradient(90deg, #E63F22 0%, #FF4D2E 60%, #FF7A5C 100%);
+    box-shadow:0 0 12px rgba(255,77,46,.55);
+    transition:width .6s ease;
+    overflow:hidden;
+  }
+  .boot-fill::after {
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,.35) 50%, transparent 80%);
+    transform:translateX(-100%);
+    animation:bootShimmer 2.2s linear infinite;
+  }
+  .boot-fill.indeterminate { width:35% !important; animation:bootIndet 1.8s ease-in-out infinite; }
+  @keyframes bootShimmer { to { transform:translateX(100%); } }
+  @keyframes bootIndet { 0% { margin-left:0; } 50% { margin-left:65%; } 100% { margin-left:0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .boot-fill::after, .boot-fill.indeterminate { animation:none; }
+  }
+  .boot-nums {
+    margin-top:8px;
+    height:20px;
+    line-height:20px;
+    display:flex;
+    gap:0;
+    align-items:center;
+    white-space:nowrap;
+    overflow:hidden;
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum" 1;
+    font-size:13px;
+    color:var(--color-text);
+  }
+  .boot-nums .bp-pct { color:var(--color-accent); font-weight:600; min-width:5.2ch; display:inline-block; }
+  .boot-nums .bp-sep { color:var(--color-border-strong); padding:0 8px; }
+  .boot-nums .bp-muted { color:var(--color-text-muted); }
+  .boot-stage-row {
+    margin-top:4px;
+    height:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-width:0;
+  }
+  .boot-stage {
+    flex:1 1 auto;
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:13px;
+    line-height:22px;
+    color:var(--color-text-muted);
+  }
+  .boot-stage .bs-dot {
+    display:inline-block;
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--color-accent);
+    box-shadow:0 0 8px var(--color-accent);
+    margin-right:7px;
+    vertical-align:1px;
+  }
+  .boot-log-toggle {
+    flex:none;
+    background:none;
+    border:none;
+    padding:0;
+    height:22px;
+    line-height:22px;
+    cursor:pointer;
+    font-family:var(--font-sans);
+    font-size:12px;
+    color:var(--color-text-muted);
+    text-decoration:underline dotted;
+    text-underline-offset:3px;
+  }
+  .boot-log-toggle:hover { color:var(--color-text); }
+  .boot-log {
+    display:none;
+    position:absolute;
+    left:0; right:0;
+    top:100%;
+    margin-top:6px;
+    height:140px;
+    overflow-y:auto;
+    z-index:5;
+    padding:8px 10px;
+    border-radius:var(--radius-sm);
+    background:rgba(11,11,13,.96);
+    border:1px solid var(--color-border-strong);
+    box-shadow:0 12px 30px rgba(0,0,0,.45);
+    font-family:var(--font-mono);
+    font-size:11px;
+    line-height:1.5;
+    color:var(--color-text-muted);
+    white-space:pre;
+  }
+  .boot-log.open { display:block; }
+  .hero-globe-card.is-boot { overflow:visible; }
+  @media (max-width: 560px) {
+    .boot-nums { font-size:11.5px; }
+    .boot-nums .bp-sep { padding:0 5px; }
+  }
+
+
+  /* v0.3.1 Insights widgets */
+  .kpi-grid {
+    display:grid;
+    grid-template-columns:repeat(6, minmax(0, 1fr));
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .kpi {
+    background:var(--color-surface);
+    border:1px solid var(--color-border);
+    border-radius:var(--radius-lg);
+    padding:14px 16px;
+    min-width:0;
+  }
+  .kpi-k { font-family:var(--font-sans); font-size:12px; font-weight:500; color:var(--color-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi-v {
+    font-family:var(--font-display);
+    font-variant-numeric:tabular-nums;
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    margin-top:6px;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .kpi-v.num { font-family:var(--font-mono); font-weight:500; font-size:21px; letter-spacing:0; }
+  .kpi-v.ok { color:var(--color-success); }
+  .kpi-v.warn { color:var(--color-warning); }
+  .kpi-v.err { color:var(--color-danger); }
+  .kpi-s { font-family:var(--font-sans); font-size:12px; color:var(--color-text-muted); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pill.success { color:var(--color-success); border-color:rgba(94,234,212,.35); }
+  .chart-wrap { position:relative; margin-top:14px; }
+  .chart-wrap svg { width:100%; height:190px; display:block; }
+  .cadence-wrap svg { height:150px; }
+  .chart-tip {
+    position:absolute;
+    pointer-events:none;
+    transform:translate(-50%, -110%);
+    background:#0B0B0D;
+    border:1px solid var(--color-border-strong);
+    border-radius:8px;
+    padding:4px 8px;
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    font-size:11px;
+    white-space:nowrap;
+    color:var(--color-text);
+  }
+  .chart-summary {
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:10px;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--color-border);
+  }
+  .chart-summary .k { display:block; font-family:var(--font-sans); font-size:11.5px; color:var(--color-text-muted); }
+  .chart-summary .v { display:block; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:13.5px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rtt-bars { display:flex; flex-direction:column; gap:12px; margin-top:16px; min-height:120px; }
+  .rtt-row { display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr) 64px; gap:10px; align-items:center; }
+  .rtt-name { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rtt-name .tag { font-family:var(--font-mono); font-size:10px; color:var(--color-accent); margin-left:6px; }
+  .rtt-track { height:10px; border-radius:9999px; background:#0B0B0D; border:1px solid var(--color-border); overflow:hidden; }
+  .rtt-fill { height:100%; border-radius:9999px; background:#5EEAD4; transition:width .4s ease; }
+  .rtt-fill.active { background:linear-gradient(90deg, #E63F22, #FF4D2E); box-shadow:0 0 10px rgba(255,77,46,.45); }
+  .rtt-fill.off { background:#52525B; }
+  .rtt-val { font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12.5px; text-align:right; color:var(--color-text); }
+  .insights-span { grid-column:1 / -1; }
+  .ep-sec-grid { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:18px; margin-top:12px; }
+  .ep-rows li { align-items:center; }
+  .ep-pill { font-family:var(--font-mono); font-size:10.5px; padding:2px 8px; border-radius:9999px; border:1px solid rgba(94,234,212,.3); color:var(--color-success); white-space:nowrap; }
+  .sec-rows li { font-family:var(--font-sans) !important; font-size:13px; }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .chart-summary { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .ep-sec-grid { grid-template-columns:1fr; }
+    .rtt-row { grid-template-columns:minmax(0, 110px) minmax(0, 1fr) 56px; }
+  }
+
   /* Responsive */
   @media (max-width: 980px) {
     .home-bento, .insights-grid, .settings-grid { grid-template-columns:1fr; }
@@ -757,6 +973,17 @@
               <span class="hero-pct" id="hero-pct"></span>
             </div>
             <div class="hero-sub" id="hero-sub">Querying local MiniBF &amp; failover proxy…</div>
+            <div class="boot-panel" id="boot-panel" aria-live="polite">
+              <div class="boot-track" role="progressbar" aria-label="Mithril bootstrap progress" aria-valuemin="0" aria-valuemax="100" id="boot-track">
+                <div class="boot-fill indeterminate" id="boot-fill"></div>
+              </div>
+              <div class="boot-nums" id="boot-nums"><span class="bp-pct" id="boot-pct">—</span><span class="bp-sep">·</span><span id="boot-amount">Preparing download</span><span class="bp-sep">·</span><span class="bp-muted" id="boot-elapsed">Elapsed 0s</span></div>
+              <div class="boot-stage-row">
+                <div class="boot-stage" id="boot-stage"><span class="bs-dot"></span><span id="boot-stage-text">Preparing bootstrap</span></div>
+                <button class="boot-log-toggle" id="boot-log-toggle" type="button" aria-expanded="false" aria-controls="boot-log">Show bootstrap log</button>
+              </div>
+              <pre class="boot-log" id="boot-log" aria-label="Recent Mithril bootstrap log lines"></pre>
+            </div>
           </div>
           <div class="globe-legend">
             <div><span class="lg-act">━━</span> Active relay (schematic)</div>
@@ -822,33 +1049,71 @@
     </article>
   </section>
 
-  <!-- INSIGHTS TAB -->
+  <!-- INSIGHTS TAB (v0.3.1: KPI cards + charts) -->
   <section id="view-insights" class="view" aria-label="Insights">
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi"><div class="kpi-k">Sync Health</div><div class="kpi-v" id="kpi-sync">—</div><div class="kpi-s" id="kpi-sync-sub">—</div></div>
+      <div class="kpi"><div class="kpi-k">Tip Age</div><div class="kpi-v" id="kpi-tipage">—</div><div class="kpi-s" id="kpi-tipage-sub">—</div></div>
+      <div class="kpi"><div class="kpi-k">Block Height</div><div class="kpi-v" id="kpi-height">—</div><div class="kpi-s" id="kpi-height-sub">—</div></div>
+      <div class="kpi"><div class="kpi-k">Epoch &amp; Slot</div><div class="kpi-v" id="kpi-epoch">—</div><div class="kpi-s" id="kpi-slot">—</div></div>
+      <div class="kpi"><div class="kpi-k">Active Relay RTT</div><div class="kpi-v" id="kpi-rtt">—</div><div class="kpi-s" id="kpi-rtt-sub">—</div></div>
+      <div class="kpi"><div class="kpi-k">Uptime</div><div class="kpi-v" id="kpi-uptime">—</div><div class="kpi-s">Dashboard process</div></div>
+    </div>
+
     <div class="insights-grid">
       <article class="card">
         <div class="card-head">
-          <h2>Tip History</h2>
-          <span class="eyebrow" id="spark-meta">10s samples</span>
+          <div>
+            <h2>Tip Latency</h2>
+            <div class="eyebrow" style="margin-top:3px">Age of the latest block · <span id="spark-meta">10s samples</span></div>
+          </div>
+          <span class="pill" id="tip-chart-pill">—</span>
         </div>
-        <div class="spark-wrap">
-          <svg id="sparkline" viewBox="0 0 480 110" preserveAspectRatio="none"></svg>
+        <div class="chart-wrap">
+          <svg id="sparkline" viewBox="0 0 520 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tip latency over time"></svg>
+          <div class="chart-tip" id="chart-tip" hidden></div>
         </div>
-        <div class="kv-grid">
-          <div class="kv"><div class="k">Current Slot</div><div class="v" id="ins-slot">—</div></div>
-          <div class="kv"><div class="k">Epoch / Height</div><div class="v" id="ins-epoch">—</div></div>
+        <div class="chart-summary">
+          <div><span class="k">Now</span><span class="v" id="tip-now">—</span></div>
+          <div><span class="k">Average</span><span class="v" id="tip-avg">—</span></div>
+          <div><span class="k">Max</span><span class="v" id="tip-max">—</span></div>
+          <div><span class="k">Window</span><span class="v" id="tip-window">—</span></div>
         </div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>Failover Proxy Telemetry</h2>
+          <div>
+            <h2>Block Cadence</h2>
+            <div class="eyebrow" style="margin-top:3px">Seconds between the latest blocks</div>
+          </div>
+          <span class="pill" id="cadence-pill">—</span>
+        </div>
+        <div class="chart-wrap cadence-wrap">
+          <svg id="cadence-chart" viewBox="0 0 520 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Block cadence"></svg>
+        </div>
+        <div class="chart-summary">
+          <div><span class="k">Avg interval</span><span class="v" id="cad-avg">—</span></div>
+          <div><span class="k">Latest tx</span><span class="v" id="cad-tx">—</span></div>
+          <div><span class="k">Current slot</span><span class="v" id="ins-slot">—</span></div>
+          <div><span class="k">Epoch / Height</span><span class="v" id="ins-epoch">—</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Relay Pool Latency</h2>
+            <div class="eyebrow" style="margin-top:3px">TCP connect RTT per upstream relay</div>
+          </div>
           <span class="pill accent" id="ins-tunnels">0 tunnels</span>
         </div>
-        <div class="kv-grid">
-          <div class="kv"><div class="k">Active Relay</div><div class="v" id="ins-active-relay">—</div></div>
-          <div class="kv"><div class="k">Tunnel Uptime / RTT</div><div class="v" id="ins-rtt">—</div></div>
-          <div class="kv"><div class="k">Bytes In / Out</div><div class="v" id="ins-bytes">—</div></div>
-          <div class="kv"><div class="k">Failovers / Stall Limit</div><div class="v" id="ins-failovers">—</div></div>
+        <div class="rtt-bars" id="rtt-bars"></div>
+        <div class="chart-summary">
+          <div><span class="k">Active relay</span><span class="v" id="ins-active-relay">—</span></div>
+          <div><span class="k">Tunnel uptime</span><span class="v" id="ins-rtt">—</span></div>
+          <div><span class="k">Bytes in / out</span><span class="v" id="ins-bytes">—</span></div>
+          <div><span class="k">Failovers</span><span class="v" id="ins-failovers">—</span></div>
         </div>
       </article>
 
@@ -864,14 +1129,18 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card insights-span">
         <div class="card-head">
-          <h2>Local Endpoints &amp; Security</h2>
-          <span class="pill">Internal only</span>
+          <div>
+            <h2>Local Endpoints &amp; Security</h2>
+            <div class="eyebrow" id="about-engine" style="margin-top:3px">Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.1</div>
+          </div>
+          <span class="pill success">Internal network only</span>
         </div>
-        <div class="eyebrow" id="about-engine" style="margin:-4px 0 10px">Engine: TxPipe Dolos v1.6.6 · Dashboard v0.3.0</div>
-        <ul class="ep-list" id="ins-endpoints"></ul>
-        <ul class="sec-list" id="ins-security"></ul>
+        <div class="ep-sec-grid">
+          <ul class="ep-list ep-rows" id="ins-endpoints"></ul>
+          <ul class="sec-list sec-rows" id="ins-security"></ul>
+        </div>
       </article>
     </div>
   </section>
@@ -1168,9 +1437,9 @@
       else gCtx.lineTo(pts[i].sx, pts[i].sy);
     }
     if (opts.dashed) {
-      gCtx.setLineDash([4, 6]);
-      gCtx.strokeStyle = "rgba(161,161,170,0.42)";
-      gCtx.lineWidth = 1.3;
+      gCtx.setLineDash([5, 5]);
+      gCtx.strokeStyle = "rgba(94,234,212,0.62)";
+      gCtx.lineWidth = 1.5;
       gCtx.stroke();
     } else {
       gCtx.strokeStyle = "rgba(255,77,46,0.28)";
@@ -1196,7 +1465,9 @@
     gCtx.setLineDash([]);
     gCtx.beginPath();
     gCtx.arc(endP.sx, endP.sy, opts.dashed ? 3 : 4.2, 0, Math.PI * 2);
-    gCtx.fillStyle = opts.dashed ? "#A1A1AA" : "#FF4D2E";
+    gCtx.fillStyle = opts.dashed ? "#5EEAD4" : "#FF4D2E";
+    if (opts.dashed) { gCtx.globalAlpha = 0.85; }
+    else { gCtx.shadowColor = "#FF4D2E"; gCtx.shadowBlur = 10; }
     gCtx.fill();
     gCtx.restore();
   }
@@ -1252,6 +1523,124 @@
     gCtx.restore();
   }
 
+  // v0.3.1: solid, 3D-shaded sphere. Land rings are projected orthographically;
+  // the parts behind the horizon are replaced by arcs along the limb, so filled
+  // continents stay correct even when they extend onto the back hemisphere.
+  function viewXYZ(pt, angleY, tilt) {
+    const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+    const x1 = pt.x * cosY - pt.z * sinY;
+    const z1 = pt.x * sinY + pt.z * cosY;
+    const cosX = Math.cos(tilt), sinX = Math.sin(tilt);
+    const y2 = pt.y * cosX - z1 * sinX;
+    const z2 = pt.y * sinX + z1 * cosX;
+    return { x: -x1, y: -y2, z: z2 }; // same orientation as project()
+  }
+
+  const LAND_VIEW = LAND_POLYS.map(ring => ring); // lon/lat rings; converted per frame
+  const LAND_XYZ = LAND_POLYS.map(ring => ring.map(pt => latLonToXYZ(pt[1], pt[0])));
+  void LAND_VIEW;
+
+  // Append a limb arc from angle a0 to angle a1, following direction dir (+1/-1).
+  function limbArc(path, cx, cy, R, a0, a1, dir) {
+    let delta = a1 - a0;
+    if (dir > 0) { while (delta < 0) delta += Math.PI * 2; }
+    else { while (delta > 0) delta -= Math.PI * 2; }
+    const steps = Math.max(2, Math.ceil(Math.abs(delta) / 0.06));
+    for (let i = 1; i <= steps; i++) {
+      const a = a0 + delta * (i / steps);
+      path.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    }
+  }
+
+  function buildLandPath(angleY, tilt, cx, cy, R) {
+    const path = new Path2D();
+    for (let k = 0; k < LAND_XYZ.length; k++) {
+      const ring = LAND_XYZ[k];
+      const v = ring.map(pt => viewXYZ(pt, angleY, tilt));
+      const n = v.length;
+      let front = 0;
+      for (let i = 0; i < n; i++) if (v[i].z >= 0) front++;
+      if (front === 0) continue; // fully on the back
+      if (front === n) {
+        path.moveTo(cx + v[0].x * R, cy + v[0].y * R);
+        for (let i = 1; i < n; i++) path.lineTo(cx + v[i].x * R, cy + v[i].y * R);
+        path.closePath();
+        continue;
+      }
+      // Walk the ring, emitting front vertices and limb points at crossings.
+      const pts = []; // {x, y, limb:boolean, ang}
+      const limbOf = (p) => {
+        const d = Math.hypot(p.x, p.y) || 1;
+        const x = p.x / d, y = p.y / d;
+        return { x, y, limb: true, ang: Math.atan2(y, x) };
+      };
+      for (let i = 0; i < n; i++) {
+        const a = v[i], b = v[(i + 1) % n];
+        if (a.z >= 0) pts.push({ x: a.x, y: a.y, limb: false });
+        if ((a.z >= 0) !== (b.z >= 0)) {
+          const t = a.z / (a.z - b.z);
+          pts.push(limbOf({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }));
+        }
+      }
+      if (pts.length < 3) continue;
+      // Determine limb winding from the average screen-space orientation of the ring
+      // (front vertices). Use signed area of the emitted polyline including chords.
+      let area = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], q = pts[(i + 1) % pts.length];
+        area += p.x * q.y - q.x * p.y;
+      }
+      const dir = area >= 0 ? 1 : -1;
+      path.moveTo(cx + pts[0].x * R, cy + pts[0].y * R);
+      for (let i = 1; i <= pts.length; i++) {
+        const prev = pts[i - 1], cur = pts[i % pts.length];
+        if (prev.limb && cur.limb) {
+          limbArc(path, cx, cy, R, prev.ang, cur.ang, dir);
+        } else {
+          path.lineTo(cx + cur.x * R, cy + cur.y * R);
+        }
+      }
+      path.closePath();
+    }
+    return path;
+  }
+
+  // Graticule: meridians every 30 deg, parallels every 30 deg.
+  const GRATICULE_XYZ = (() => {
+    const lines = [];
+    for (let lon = -180; lon < 180; lon += 30) {
+      const ln = [];
+      for (let lat = -90; lat <= 90; lat += 3) ln.push(latLonToXYZ(lat, lon));
+      lines.push(ln);
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const ln = [];
+      for (let lon = -180; lon <= 180; lon += 3) ln.push(latLonToXYZ(lat, lon));
+      lines.push(ln);
+    }
+    return lines;
+  })();
+
+  function drawGraticule(angleY, tilt, cx, cy, R) {
+    gCtx.save();
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    gCtx.clip();
+    gCtx.lineWidth = 0.7;
+    gCtx.strokeStyle = "rgba(247,247,245,0.055)";
+    gCtx.beginPath();
+    for (const ln of GRATICULE_XYZ) {
+      let prev = project(ln[0], angleY, tilt, cx, cy, R);
+      for (let i = 1; i < ln.length; i++) {
+        const cur = project(ln[i], angleY, tilt, cx, cy, R);
+        if (prev.z > 0 && cur.z > 0) { gCtx.moveTo(prev.sx, prev.sy); gCtx.lineTo(cur.sx, cur.sy); }
+        prev = cur;
+      }
+    }
+    gCtx.stroke();
+    gCtx.restore();
+  }
+
   function renderGlobe() {
     const w = globeCanvas.width, h = globeCanvas.height;
     const cx = w * 0.5, cy = h * 0.5;
@@ -1259,58 +1648,106 @@
 
     gCtx.clearRect(0, 0, w, h);
 
-    // Subtle atmosphere sphere glow
-    const grad = gCtx.createRadialGradient(cx - R * 0.22, cy - R * 0.22, R * 0.1, cx, cy, R * 1.08);
-    grad.addColorStop(0, "rgba(255,255,255,0.035)");
-    grad.addColorStop(0.75, "rgba(24,24,27,0.18)");
-    grad.addColorStop(1, "rgba(11,11,13,0)");
+    // Atmospheric outer rim glow
+    const halo = gCtx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.2);
+    halo.addColorStop(0, "rgba(255,77,46,0.16)");
+    halo.addColorStop(0.25, "rgba(255,120,90,0.07)");
+    halo.addColorStop(1, "rgba(255,77,46,0)");
     gCtx.beginPath();
-    gCtx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-    gCtx.fillStyle = grad;
+    gCtx.arc(cx, cy, R * 1.2, 0, Math.PI * 2);
+    gCtx.fillStyle = halo;
     gCtx.fill();
 
-    // Subtle sphere rim
+    // Solid ocean sphere: lit upper-left -> deep Obsidian on the far limb
+    const ocean = gCtx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, R * 0.05, cx - R * 0.1, cy - R * 0.1, R * 1.35);
+    ocean.addColorStop(0, "#34343C");
+    ocean.addColorStop(0.35, "#222228");
+    ocean.addColorStop(0.7, "#151518");
+    ocean.addColorStop(1, "#070709");
     gCtx.beginPath();
     gCtx.arc(cx, cy, R, 0, Math.PI * 2);
-    gCtx.strokeStyle = "rgba(247,247,245,0.08)";
-    gCtx.lineWidth = 1;
-    gCtx.stroke();
+    gCtx.fillStyle = ocean;
+    gCtx.fill();
 
-    // Render dot-matrix sphere
+    drawGraticule(rotY, tiltX, cx, cy, R);
+
+    // Filled land polygons (elevated Charcoal/slate), clipped to the sphere
+    const land = buildLandPath(rotY, tiltX, cx, cy, R);
+    gCtx.save();
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    gCtx.clip();
+    const landGrad = gCtx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    landGrad.addColorStop(0, "#6B6B76");
+    landGrad.addColorStop(0.45, "#52525B");
+    landGrad.addColorStop(1, "#33333A");
+    gCtx.fillStyle = landGrad;
+    gCtx.fill(land, "evenodd");
+    // subtle top highlight on land
+    gCtx.save();
+    gCtx.clip(land, "evenodd");
+    const landHi = gCtx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.05, cx - R * 0.4, cy - R * 0.45, R * 1.3);
+    landHi.addColorStop(0, "rgba(247,247,245,0.14)");
+    landHi.addColorStop(1, "rgba(247,247,245,0)");
+    gCtx.fillStyle = landHi;
+    gCtx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    gCtx.restore();
+    gCtx.restore();
+
+    // Refined subtle dot texture on land (front hemisphere)
     for (let i = 0; i < GLOBE_DOTS.length; i++) {
       const d = GLOBE_DOTS[i];
+      if (!d.land) continue;
       const p = project(d, rotY, tiltX, cx, cy, R);
-      if (p.z < -0.15) continue; // cull deep back dots for crispness
-      const depth = (p.z + 0.15) / 1.15;
-      if (d.land) {
-        const r = 1.2 + depth * 1.35;
-        const alpha = 0.16 + depth * 0.72;
-        gCtx.fillStyle = "rgba(247,247,245," + alpha.toFixed(2) + ")";
-        gCtx.beginPath();
-        gCtx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-        gCtx.fill();
-      } else if (p.z > 0.05) {
-        // Subtle ocean grid dots
-        const alpha = 0.03 + depth * 0.07;
-        gCtx.fillStyle = "rgba(161,161,170," + alpha.toFixed(2) + ")";
-        gCtx.beginPath();
-        gCtx.arc(p.sx, p.sy, 0.9, 0, Math.PI * 2);
-        gCtx.fill();
-      }
+      if (p.z <= 0.02) continue;
+      const depth = p.z;
+      gCtx.fillStyle = "rgba(247,247,245," + (0.05 + depth * 0.13).toFixed(3) + ")";
+      gCtx.beginPath();
+      gCtx.arc(p.sx, p.sy, 0.9, 0, Math.PI * 2);
+      gCtx.fill();
     }
 
     // Coastline + country outlines (front hemisphere only), beneath the relay arcs
-    drawGeoLines(BORDER_XYZ, rotY, tiltX, cx, cy, R, 0.20, 0.8);
-    drawGeoLines(COAST_XYZ, rotY, tiltX, cx, cy, R, 0.52, 1.15);
+    drawGeoLines(BORDER_XYZ, rotY, tiltX, cx, cy, R, 0.26, 0.8);
+    drawGeoLines(COAST_XYZ, rotY, tiltX, cx, cy, R, 0.62, 1.1);
+
+    // Limb shading: darken the far edge for a spherical falloff
+    const limbShade = gCtx.createRadialGradient(cx - R * 0.3, cy - R * 0.32, R * 0.55, cx, cy, R);
+    limbShade.addColorStop(0, "rgba(7,7,9,0)");
+    limbShade.addColorStop(0.75, "rgba(7,7,9,0.18)");
+    limbShade.addColorStop(1, "rgba(7,7,9,0.62)");
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    gCtx.fillStyle = limbShade;
+    gCtx.fill();
+
+    // Crisp rim line + inner rim light
+    gCtx.beginPath();
+    gCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    gCtx.strokeStyle = "rgba(247,247,245,0.16)";
+    gCtx.lineWidth = 1.2;
+    gCtx.stroke();
 
     // Draw local node marker
     const lp = project(LOCAL_ANCHOR, rotY, tiltX, cx, cy, R);
-    gCtx.beginPath();
-    gCtx.arc(lp.sx, lp.sy, 4.5, 0, Math.PI * 2);
-    gCtx.fillStyle = "#5EEAD4";
-    gCtx.fill();
+    if (lp.z > -0.05) {
+      gCtx.save();
+      gCtx.beginPath();
+      gCtx.arc(lp.sx, lp.sy, 8, 0, Math.PI * 2);
+      gCtx.fillStyle = "rgba(94,234,212,0.18)";
+      gCtx.fill();
+      gCtx.beginPath();
+      gCtx.arc(lp.sx, lp.sy, 4.5, 0, Math.PI * 2);
+      gCtx.fillStyle = "#5EEAD4";
+      gCtx.shadowColor = "#5EEAD4";
+      gCtx.shadowBlur = 10;
+      gCtx.fill();
+      gCtx.restore();
+    }
 
-    // Draw active + standby relay arcs (or Mithril arc while bootstrapping)
+    // Draw active + standby relay arcs (or Mithril arc while bootstrapping).
+    // Arcs follow lastStatus on every frame, so manual/automatic failover
+    // re-targets the Vermilion arc as soon as the next status poll arrives.
     const isBoot = lastStatus && lastStatus.state === "bootstrapping";
     if (isBoot) {
       drawArc(LOCAL_ANCHOR, MITHRIL_ANCHOR, rotY, tiltX, cx, cy, R, { dashed: false, lift: 0.32 });
@@ -1329,7 +1766,6 @@
         }
       });
     }
-
   }
 
   // Animation loop: slow auto-rotation, paused while dragging, gently resumed after release.
@@ -1395,6 +1831,64 @@
   renderGlobe();
   if (!reducedMotion) requestAnimationFrame(globeFrame);
 
+
+  // v0.3.1: structured Mithril bootstrap progress rendering (fixed-height rows).
+  let bootLogOpen = false;
+  function fmtGiBPair(b) {
+    if (b.files_done != null && b.files_total) {
+      const bytes = b.downloaded_human ? (" · " + b.downloaded_human) : "";
+      return fmtNum(b.files_done) + " / " + fmtNum(b.files_total) + " files" + bytes;
+    }
+    if (b.downloaded_bytes != null && b.total_bytes) {
+      const unit = b.total_bytes >= (1 << 30) ? (1 << 30) : (1 << 20);
+      const u = unit === (1 << 30) ? "GiB" : "MiB";
+      return (b.downloaded_bytes / unit).toFixed(2) + " / " + (b.total_bytes / unit).toFixed(2) + " " + u;
+    }
+    if (b.downloaded_human) return b.downloaded_human + " downloaded";
+    return "Preparing download";
+  }
+  function renderBootstrap(st) {
+    const card = document.querySelector(".hero-globe-card");
+    const isBoot = st.state === "bootstrapping";
+    card.classList.toggle("is-boot", isBoot);
+    if (!isBoot) {
+      if (bootLogOpen) { bootLogOpen = false; $("boot-log").classList.remove("open"); }
+      return;
+    }
+    const b = st.bootstrap || {};
+    const fill = $("boot-fill");
+    const pct = b.percent != null ? Math.max(0, Math.min(100, b.percent)) : null;
+    if (pct == null) {
+      fill.classList.add("indeterminate");
+      $("boot-pct").textContent = "—";
+      $("boot-track").removeAttribute("aria-valuenow");
+    } else {
+      fill.classList.remove("indeterminate");
+      fill.style.width = pct.toFixed(1) + "%";
+      $("boot-pct").textContent = pct.toFixed(1) + "%";
+      $("boot-track").setAttribute("aria-valuenow", pct.toFixed(1));
+    }
+    let amount = fmtGiBPair(b);
+    if (b.eta_human) amount += " · ETA " + b.eta_human;
+    $("boot-amount").textContent = amount;
+    $("boot-elapsed").textContent = "Elapsed " + (b.elapsed_human || "0s");
+    let stage = b.phase || "Preparing bootstrap";
+    if (b.rate_human && b.phase_key === "downloading") stage += " · " + b.rate_human;
+    $("boot-stage-text").textContent = stage;
+    const logs = b.raw_logs || [];
+    const logEl = $("boot-log");
+    const atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 4;
+    logEl.textContent = logs.length ? logs.join("\n") : (b.log_available ? "Waiting for bootstrap output…" : "Bootstrap log not captured yet (available after the next restart on v0.3.1).");
+    if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+  }
+  $("boot-log-toggle").addEventListener("click", () => {
+    bootLogOpen = !bootLogOpen;
+    $("boot-log").classList.toggle("open", bootLogOpen);
+    $("boot-log-toggle").textContent = bootLogOpen ? "Hide bootstrap log" : "Show bootstrap log";
+    $("boot-log-toggle").setAttribute("aria-expanded", bootLogOpen ? "true" : "false");
+    if (bootLogOpen) $("boot-log").scrollTop = $("boot-log").scrollHeight;
+  });
+
   // ==================== RENDERING ====================
   function renderDonut(activeCnt, standbyCnt, offlineCnt) {
     const total = Math.max(1, activeCnt + standbyCnt + offlineCnt);
@@ -1423,33 +1917,166 @@
     $("leg-offline").textContent = String(offlineCnt);
   }
 
+  // v0.3.1: Tip latency area chart with axes + hover readout.
+  let tipChartPts = [];
+  function fmtAgeShort(s) {
+    if (s == null) return "—";
+    if (s < 120) return Math.round(s) + "s";
+    if (s < 7200) return Math.round(s / 60) + "m";
+    if (s < 172800) return (s / 3600).toFixed(1) + "h";
+    return (s / 86400).toFixed(1) + "d";
+  }
   function renderSparkline(hist) {
     const svg = $("sparkline");
     const samples = (hist && hist.samples) || [];
-    $("spark-meta").textContent = samples.length + " samples · " + ((hist && hist.interval_seconds) || 10) + "s interval";
+    const interval = (hist && hist.interval_seconds) || 10;
+    $("spark-meta").textContent = samples.length + " samples · " + interval + "s interval";
+    const W = 520, H = 190, L = 44, Rp = 12, T = 12, B = 26;
+    const axis = (maxV) => {
+      let out = "";
+      for (let i = 0; i <= 3; i++) {
+        const y = T + (i / 3) * (H - T - B);
+        const v = maxV * (1 - i / 3);
+        out += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - Rp) + '" y2="' + y.toFixed(1) + '" stroke="#27272A" stroke-width="1"/>';
+        out += '<text x="' + (L - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#A1A1AA" font-size="10" font-family="Geist Mono, monospace">' + fmtAgeShort(v) + '</text>';
+      }
+      return out;
+    };
     if (samples.length < 2) {
-      svg.innerHTML = '<text x="12" y="58" fill="#A1A1AA" font-size="12" font-family="Geist Mono, monospace">Collecting tip-history samples…</text>';
+      tipChartPts = [];
+      svg.innerHTML = axis(60) + '<text x="' + ((L + W) / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="#A1A1AA" font-size="12" font-family="Inter, sans-serif">Collecting tip-history samples…</text>';
+      $("tip-now").textContent = $("tip-avg").textContent = $("tip-max").textContent = "—";
+      $("tip-window").textContent = "—";
       return;
     }
-    const vals = samples.map(s => (s.age_seconds != null ? s.age_seconds : 0));
-    const maxV = Math.max(60, ...vals);
-    const W = 480, H = 110, pad = 10;
-    const pts = vals.map((v, i) => {
-      const x = pad + (i / (vals.length - 1)) * (W - pad * 2);
-      const y = H - pad - (Math.min(v, maxV) / maxV) * (H - pad * 2);
-      return x.toFixed(1) + "," + y.toFixed(1);
-    });
-    const area = pad + "," + (H - pad) + " " + pts.join(" ") + " " + (W - pad) + "," + (H - pad);
+    const vals = samples.map(s => (s.age_seconds != null ? Math.max(0, s.age_seconds) : 0));
+    const rawMax = Math.max(...vals);
+    const maxV = Math.max(60, Math.ceil(rawMax / 30) * 30);
+    const X = (i) => L + (i / (vals.length - 1)) * (W - L - Rp);
+    const Y = (v) => T + (1 - Math.min(v, maxV) / maxV) * (H - T - B);
+    tipChartPts = vals.map((v, i) => ({ x: X(i), y: Y(v), v, t: samples[i].t, state: samples[i].state }));
+    const pts = tipChartPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1));
+    const base = (H - B).toFixed(1);
+    const area = X(0).toFixed(1) + "," + base + " " + pts.join(" ") + " " + X(vals.length - 1).toFixed(1) + "," + base;
+    const spanSec = samples.length > 1 && samples[samples.length - 1].t && samples[0].t ? (samples[samples.length - 1].t - samples[0].t) : (samples.length - 1) * interval;
+    const xlab = (x, txt, anchor) => '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" fill="#A1A1AA" font-size="10" font-family="Geist Mono, monospace">' + txt + '</text>';
+    const last = tipChartPts[tipChartPts.length - 1];
     svg.innerHTML =
-      '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF4D2E" stop-opacity="0.32"/><stop offset="100%" stop-color="#FF4D2E" stop-opacity="0"/></linearGradient></defs>' +
+      '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF4D2E" stop-opacity="0.38"/><stop offset="100%" stop-color="#FF4D2E" stop-opacity="0.02"/></linearGradient></defs>' +
+      axis(maxV) +
       '<polygon points="' + area + '" fill="url(#sg)"/>' +
-      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#FF4D2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#FF4D2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+      '<circle cx="' + last.x.toFixed(1) + '" cy="' + last.y.toFixed(1) + '" r="3.5" fill="#F7F7F5" stroke="#FF4D2E" stroke-width="2"/>' +
+      xlab(L, "−" + fmtDuration(spanSec), "start") + xlab(W - Rp, "now", "end") +
+      '<line id="tip-hover-line" x1="0" y1="' + T + '" x2="0" y2="' + (H - B) + '" stroke="#A1A1AA" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>';
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    $("tip-now").textContent = fmtAgeShort(vals[vals.length - 1]);
+    $("tip-avg").textContent = fmtAgeShort(avg);
+    $("tip-max").textContent = fmtAgeShort(rawMax);
+    $("tip-window").textContent = fmtDuration(spanSec);
+    const pill = $("tip-chart-pill");
+    const healthy = rawMax <= 120;
+    pill.textContent = healthy ? "Stable" : "Catching up";
+  }
+  (() => {
+    const svg = $("sparkline");
+    const tip = $("chart-tip");
+    svg.addEventListener("mousemove", (e) => {
+      if (tipChartPts.length < 2) return;
+      const r = svg.getBoundingClientRect();
+      const vx = (e.clientX - r.left) / r.width * 520;
+      let best = tipChartPts[0];
+      for (const p of tipChartPts) if (Math.abs(p.x - vx) < Math.abs(best.x - vx)) best = p;
+      const line = $("tip-hover-line");
+      if (line) { line.setAttribute("x1", best.x); line.setAttribute("x2", best.x); line.setAttribute("visibility", "visible"); }
+      tip.hidden = false;
+      tip.textContent = fmtAgeShort(best.v) + " old" + (best.t ? " · " + new Date(best.t * 1000).toLocaleTimeString("en-US", { hour12: false }) : "");
+      tip.style.left = (best.x / 520 * r.width) + "px";
+      tip.style.top = (best.y / 190 * r.height) + "px";
+    });
+    svg.addEventListener("mouseleave", () => {
+      tip.hidden = true;
+      const line = $("tip-hover-line");
+      if (line) line.setAttribute("visibility", "hidden");
+    });
+  })();
+
+  // v0.3.1: block cadence bars (seconds between consecutive recent blocks).
+  function renderCadence(blocks) {
+    const svg = $("cadence-chart");
+    const bs = (blocks || []).filter(b => b.time_unix != null).slice().sort((a, b) => (a.height || 0) - (b.height || 0));
+    const gaps = [];
+    for (let i = 1; i < bs.length; i++) gaps.push({ h: bs[i].height, g: Math.max(0, bs[i].time_unix - bs[i - 1].time_unix) });
+    const W = 520, H = 150, L = 40, Rp = 10, T = 10, B = 24;
+    if (!gaps.length) {
+      svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="#A1A1AA" font-size="12" font-family="Inter, sans-serif">Waiting for recent blocks…</text>';
+      $("cad-avg").textContent = "—";
+      $("cadence-pill").textContent = "—";
+      return;
+    }
+    const maxG = Math.max(40, Math.ceil(Math.max(...gaps.map(g => g.g)) / 10) * 10);
+    let out = "";
+    for (let i = 0; i <= 2; i++) {
+      const y = T + (i / 2) * (H - T - B);
+      out += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - Rp) + '" y2="' + y.toFixed(1) + '" stroke="#27272A" stroke-width="1"/>';
+      out += '<text x="' + (L - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#A1A1AA" font-size="10" font-family="Geist Mono, monospace">' + Math.round(maxG * (1 - i / 2)) + 's</text>';
+    }
+    const slot = (W - L - Rp) / gaps.length;
+    const bw = Math.min(56, slot * 0.55);
+    gaps.forEach((g, i) => {
+      const bh = (Math.min(g.g, maxG) / maxG) * (H - T - B);
+      const x = L + slot * i + (slot - bw) / 2;
+      const y = H - B - bh;
+      const latest = i === gaps.length - 1;
+      out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, bh).toFixed(1) + '" rx="4" fill="' + (latest ? "#FF4D2E" : "#5EEAD4") + '" fill-opacity="' + (latest ? "0.95" : "0.7") + '"><title>#' + g.h + ": " + g.g + 's since previous block</title></rect>';
+      out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="#F7F7F5" font-size="10" font-family="Geist Mono, monospace">' + g.g + 's</text>';
+      out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" fill="#A1A1AA" font-size="10" font-family="Geist Mono, monospace">#' + String(g.h).slice(-4) + '</text>';
+    });
+    svg.innerHTML = out;
+    const avg = gaps.reduce((a, b) => a + b.g, 0) / gaps.length;
+    $("cad-avg").textContent = avg.toFixed(1) + "s";
+    $("cadence-pill").textContent = gaps.length + " intervals";
+  }
+
+  // v0.3.1: relay pool RTT comparison bars.
+  function renderRttBars(relays) {
+    const el = $("rtt-bars");
+    if (!relays.length) { el.innerHTML = '<div class="eyebrow">No relays configured</div>'; return; }
+    const maxR = Math.max(50, ...relays.map(r => r.rtt_ms || 0));
+    el.innerHTML = relays.map(r => {
+      const active = r.role === "active";
+      const off = r.status === "unreachable" || r.rtt_ms == null;
+      const w = off ? 100 : Math.max(3, (r.rtt_ms / maxR) * 100);
+      return '<div class="rtt-row">' +
+        '<div class="rtt-name" title="' + esc(r.address) + '">' + esc(r.name) + (active ? '<span class="tag">ACTIVE</span>' : '') + '</div>' +
+        '<div class="rtt-track"><div class="rtt-fill ' + (off ? "off" : (active ? "active" : "")) + '" style="width:' + w.toFixed(1) + '%"></div></div>' +
+        '<div class="rtt-val">' + (off ? "offline" : r.rtt_ms + " ms") + '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  function renderKpis(st, activeRelay) {
+    const syncEl = $("kpi-sync");
+    const labels = { synced: "Synced", syncing: "Syncing", bootstrapping: "Bootstrapping", unreachable: "Offline", no_data: "No data" };
+    syncEl.textContent = labels[st.state] || st.state;
+    syncEl.className = "kpi-v " + (st.state === "synced" ? "ok" : (st.state === "unreachable" ? "err" : "warn"));
+    $("kpi-sync-sub").textContent = st.minibf_reachable ? "MiniBF API responding" : "MiniBF API not responding";
+    const age = st.tip && st.tip.age_seconds != null ? st.tip.age_seconds : null;
+    $("kpi-tipage").textContent = age != null ? fmtAgeShort(age) : "—";
+    $("kpi-tipage-sub").textContent = st.tip && st.tip.time_iso ? "Latest block " + new Date(st.tip.time_iso).toLocaleTimeString("en-US", { hour12: false }) : "No tip yet";
+    $("kpi-height").textContent = st.tip ? "#" + fmtNum(st.tip.height) : "—";
+    $("kpi-height-sub").textContent = st.network + " network";
+    $("kpi-epoch").textContent = st.tip ? "Epoch " + fmtNum(st.tip.epoch) : "—";
+    $("kpi-slot").textContent = st.tip ? "Slot " + fmtNum(st.tip.slot) : "—";
+    $("kpi-rtt").textContent = activeRelay && activeRelay.rtt_ms != null ? activeRelay.rtt_ms + " ms" : "—";
+    $("kpi-rtt-sub").textContent = activeRelay ? activeRelay.name : "No active relay";
+    $("kpi-uptime").textContent = fmtDuration(st.dashboard_uptime_seconds || 0);
   }
 
   function renderEndpoints(listEl, eps, withCopy) {
     listEl.innerHTML = (eps || []).map(ep => {
       const copyHtml = withCopy ? '<button class="copy-btn" type="button" data-copy="' + esc(ep.internal) + '">Copy</button>' : '';
-      return '<li><div><div style="font-weight:500;font-size:13.5px">' + esc(ep.name) + '</div><div class="mono" style="color:var(--color-text-muted)">' + esc(ep.internal) + '</div></div>' + copyHtml + '</li>';
+      return '<li><div style="min-width:0"><div style="font-weight:500;font-size:13.5px">' + esc(ep.name) + '</div><div class="mono" style="color:var(--color-text-muted)">' + esc(ep.internal) + '</div></div>' + (withCopy ? copyHtml : '<span class="ep-pill">' + esc(ep.exposure && ep.exposure.indexOf("container") >= 0 ? "Container only" : "Internal") + '</span>') + '</li>';
     }).join("");
     if (withCopy) {
       listEl.querySelectorAll(".copy-btn").forEach(btn => {
@@ -1524,6 +2151,7 @@
 
   function renderStatus(st) {
     lastStatus = st;
+    redrawGlobeOnce(); // reduced-motion: repaint so failover re-targets the active arc
     $("net-chip").textContent = st.network || "Preprod";
     $("blocks-sub").textContent = "Cardano " + (st.network || "Preprod") + " · MiniBF";
 
@@ -1636,7 +2264,8 @@
     // Insights tab
     renderSparkline(st.tip_history);
     $("ins-slot").textContent = st.tip ? fmtNum(st.tip.slot) : "—";
-    $("ins-epoch").textContent = st.tip ? ("E" + fmtNum(st.tip.epoch) + " · #" + fmtNum(st.tip.height)) : "—";
+    $("ins-epoch").textContent = st.tip ? ("E" + fmtNum(st.tip.epoch) + " / #" + fmtNum(st.tip.height)) : "—";
+    if (st.tip) $("ins-epoch").style.fontSize = "12px";
     $("ins-tunnels").textContent = (pool.active_tunnels || 0) + ((pool.active_tunnels || 0) === 1 ? " active tunnel" : " active tunnels");
     $("ins-active-relay").textContent = activeRelay ? activeRelay.name : "—";
     $("ins-rtt").textContent = activeRelay
@@ -1659,6 +2288,10 @@
     renderEndpoints($("ins-endpoints"), st.endpoints, false);
     renderEndpoints($("modal-endpoints"), st.endpoints, true);
     $("ins-security").innerHTML = (st.security_notes || []).map(n => "<li>" + esc(n) + "</li>").join("");
+    renderKpis(st, activeRelay);
+    renderCadence(blocks);
+    renderRttBars(relays);
+    $("cad-tx").textContent = blocks.length && blocks[0].tx_count != null ? (blocks[0].tx_count + " tx") : "—";
 
     // Settings tab
     renderSettingsRelays(pool);
@@ -1715,10 +2348,19 @@
       if (!res.ok) return;
       const st = await res.json();
       renderStatus(st);
-    } catch (_) {}
+      renderBootstrap(st);
+      scheduleNext(st);
+    } catch (_) { scheduleNext(null); }
+  }
+  // v0.3.1: poll every 2 s while bootstrapping (smooth progress), every 4 s otherwise
+  // so relay failover re-targets the globe promptly.
+  let refreshTimer = null;
+  function scheduleNext(st) {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    const ms = st && st.state === "bootstrapping" ? 2000 : 4000;
+    refreshTimer = setTimeout(refresh, ms);
   }
   refresh();
-  setInterval(refresh, 10000);
 })();
 </script>
 </body>
