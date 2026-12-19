@@ -28,6 +28,9 @@ services:
     # N2C socket stay on the internal umbrel_main_network in v0.1.
 
   dashboard:
+    # Dashboard v0.2 is staged in dashboard/ but not yet published. Keep this 0.1.0 pin
+    # until the 0.2.0 multi-arch image is built, then replace with:
+    #   image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.2.0@sha256:<0.2.0 index digest>
     # Multi-arch index from .github/workflows/publish-dashboard.yml
     # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50494305819)
     image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.1.0@sha256:7ef330c70a4d21056bd1bb8ff8dbf213f66294dab3c748d649db14caf2cd1550

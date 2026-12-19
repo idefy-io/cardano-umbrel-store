@@ -21,7 +21,7 @@ description: >-
   Dolos is a data node: it trusts its upstream relay and does not
   independently validate consensus. It holds no signing keys and never
   produces blocks.
-releaseNotes: ""
+releaseNotes: "" # Dashboard v0.2 (UI redesign) pending image publish + digest pin; app version tracks Dolos v1.6.6.
 developer: IDEFY
 website: https://docs.txpipe.io/dolos
 dependencies: []
