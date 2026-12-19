@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDEFY · Cardano Data Node (Dolos)</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --fg:#e8eaf0; --muted:#9aa3b2; --ok:#3ecf8e; --warn:#f5b942; --bad:#f26d6d; --accent:#7aa2ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { font-size:22px; margin:0; }
+  h1 small { color:var(--muted); font-weight:400; font-size:14px; margin-left:8px; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-weight:600; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }
+  .synced .dot { background:var(--ok); } .syncing .dot, .bootstrapping .dot { background:var(--warn); } .unreachable .dot, .no_data .dot { background:var(--bad); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; }
+  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
+  .bar { height:10px; background:#0b0d11; border-radius:999px; overflow:hidden; border:1px solid var(--line); margin-top:8px; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .bar > div.warn { background:var(--warn); } .bar > div.bad { background:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  ul { margin:0; padding-left:18px; } li { margin:4px 0; }
+  footer { color:var(--muted); font-size:13px; margin-top:8px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cardano Data Node <small>TxPipe Dolos v1.6.6 · IDEFY</small></h1>
+    <div id="state" class="pill"><span class="dot"></span><span id="state-label">Loading…</span></div>
+  </header>
+
+  <section>
+    <h2>Status</h2>
+    <dl>
+      <dt>Network</dt><dd id="network">—</dd>
+      <dt>State</dt><dd id="detail">—</dd>
+      <dt>MiniBF API</dt><dd id="minibf">—</dd>
+      <dt>Bootstrap marker</dt><dd id="marker">—</dd>
+    </dl>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Chain tip</h2>
+      <dl>
+        <dt>Slot</dt><dd id="slot">—</dd>
+        <dt>Epoch</dt><dd id="epoch">—</dd>
+        <dt>Block height</dt><dd id="height">—</dd>
+        <dt>Block hash</dt><dd><code id="hash">—</code></dd>
+        <dt>Block time</dt><dd id="time">—</dd>
+        <dt>Tip age</dt><dd id="age">—</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Storage &amp; runtime</h2>
+      <dl>
+        <dt>Data used</dt><dd id="disk-used">—</dd>
+        <dt>Budget</dt><dd id="disk-budget">—</dd>
+        <dt>Filesystem free</dt><dd id="disk-free">—</dd>
+        <dt>Dashboard uptime</dt><dd id="uptime">—</dd>
+      </dl>
+      <div class="bar"><div id="disk-bar"></div></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Internal API endpoints</h2>
+    <table>
+      <thead><tr><th>API</th><th>Address</th><th>Exposure</th></tr></thead>
+      <tbody id="endpoints"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Security notes</h2>
+    <ul id="notes"></ul>
+  </section>
+
+  <footer>Auto-refreshes every 10 s · <span id="generated"></span> · <a href="api/status">JSON</a></footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n === null || n === undefined) ? "—" : Number(n).toLocaleString("en-US");
+const gib = (b) => (b === null || b === undefined) ? "—" : (b / 1073741824).toFixed(2) + " GiB";
+function dur(s) {
+  if (s === null || s === undefined) return "—";
+  s = Math.max(0, Math.floor(s));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d) return d + "d " + h + "h " + m + "m";
+  if (h) return h + "h " + m + "m";
+  if (m) return m + "m " + (s % 60) + "s";
+  return s + "s";
+}
+const labels = { synced: "Synced", syncing: "Syncing", bootstrapping: "Bootstrapping (Mithril)", unreachable: "Dolos unreachable", no_data: "No data" };
+
+async function refresh() {
+  try {
+    const r = await fetch("api/status", { cache: "no-store" });
+    const s = await r.json();
+    $("state").className = "pill " + s.state;
+    $("state-label").textContent = labels[s.state] || s.state;
+    $("network").textContent = s.network;
+    $("detail").textContent = s.state_detail;
+    $("minibf").textContent = s.minibf_reachable ? "Reachable" : "Not reachable";
+    $("marker").textContent = s.bootstrap_complete_marker ? "Bootstrap complete" : "Not complete yet";
+    const t = s.tip || {};
+    $("slot").textContent = fmt(t.slot);
+    $("epoch").textContent = fmt(t.epoch);
+    $("height").textContent = fmt(t.height);
+    $("hash").textContent = t.hash || "—";
+    $("time").textContent = t.time_iso ? new Date(t.time_iso).toLocaleString() : "—";
+    $("age").textContent = dur(t.age_seconds);
+    const d = s.disk || {};
+    $("disk-used").textContent = d.available ? d.used_human + " (" + (d.percent_of_budget ?? 0).toFixed(1) + "% of budget)" : (d.error || "unavailable");
+    $("disk-budget").textContent = d.budget_gb + " GB soft budget";
+    $("disk-free").textContent = gib(d.filesystem_free_bytes);
+    $("uptime").textContent = dur(s.dashboard_uptime_seconds);
+    const bar = $("disk-bar");
+    const pct = Math.min(100, d.percent_of_budget ?? 0);
+    bar.style.width = pct + "%";
+    bar.className = pct >= 100 ? "bad" : pct >= 80 ? "warn" : "";
+    $("endpoints").replaceChildren(...(s.endpoints || []).map(e => {
+      const tr = document.createElement("tr");
+      for (const v of [e.name, e.internal, e.exposure]) {
+        const td = document.createElement("td");
+        if (v === e.internal) { const c = document.createElement("code"); c.textContent = v; td.append(c); } else td.textContent = v;
+        tr.append(td);
+      }
+      return tr;
+    }));
+    $("notes").replaceChildren(...(s.security_notes || []).map(n => { const li = document.createElement("li"); li.textContent = n; return li; }));
+    $("generated").textContent = "updated " + new Date(s.generated_at).toLocaleTimeString();
+  } catch (e) {
+    $("state").className = "pill unreachable";
+    $("state-label").textContent = "Dashboard error";
+    $("detail").textContent = String(e);
+  }
+}
+refresh();
+setInterval(refresh, 10000);
+<\/script>
+</body>
+</html>
