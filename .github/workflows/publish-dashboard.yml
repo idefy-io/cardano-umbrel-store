@@ -1,3 +1,8 @@
+# Publishes ghcr.io/idefy-io/cardano-dolos-dashboard for the archived Cardano
+# Node (Dolos) app at archive/idefy-cardano-dolos/. Source stays at dashboard/**
+# (repo root) so this workflow is unchanged and still safe to run; pin updates
+# belong in archive/idefy-cardano-dolos/docker-compose.yml. It does not watch
+# archive/idefy-cardano-dolos/**.
 name: Publish dashboard
 
 on:
@@ -68,7 +73,7 @@ jobs:
             echo "${DIGEST}"
             echo "\`\`\`"
             echo
-            echo "Pin in \`idefy-cardano-dolos/docker-compose.yml\`:"
+            echo "Pin in \`archive/idefy-cardano-dolos/docker-compose.yml\`:"
             echo
             echo "\`\`\`yaml"
             echo "image: ghcr.io/idefy-io/cardano-dolos-dashboard:0.3.2@${DIGEST}"
