@@ -1,0 +1,42 @@
+manifestVersion: 1
+id: idefy-midnight-watch
+storage:
+  dataRoot: data
+category: crypto
+name: Midnight Network Watch
+version: "0.1.0"
+tagline: Midnight Network monitor fed by public RPC (no local node)
+description: >-
+  Lightweight Midnight Network monitor packaged by IDEFY for umbrelOS. This is
+  a network monitor fed by remote Substrate RPC — NOT a local Midnight relay,
+  full node, or validator, and it runs with zero local node infrastructure or
+  chain storage (128 MiB RAM cap).
+
+  It streams live Midnight blocks, GRANDPA finality frontier lag, on-chain
+  SCALE timestamps, extrinsic summaries, and live Ariadne producer seats
+  (federated vs. registered SPO seats) directly from RPC.
+
+  Works out of the box with zero API keys on Midnight Preview
+  (wss://rpc.preview.midnight.network). Because Midnight retired unauthenticated
+  Mainnet and Preprod RPC endpoints in November 2026, you can switch to Mainnet
+  or Preprod in Network & RPC Settings by supplying a Blockfrost Midnight
+  project token, or point directly at your own self-hosted Tier 2 Midnight node
+  RPC endpoint.
+releaseNotes: >-
+  Initial v0.1.0 release: live WebSocket + HTTP-fallback Midnight block and
+  GRANDPA finality frontier rail, clickable Block Inspector with SCALE
+  timestamp decoding, Ariadne federated vs. registered producer seats view, and
+  Network & RPC Settings (Preview default, Mainnet/Preprod via Blockfrost
+  token, or Custom Local Node RPC).
+developer: IDEFY
+website: https://docs.midnight.network/relnotes/network
+dependencies: []
+repo: https://github.com/idefy-io/cardano-umbrel-store
+support: https://github.com/idefy-io/cardano-umbrel-store/issues
+port: 3203
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: IDEFY
+submission: https://github.com/idefy-io/cardano-umbrel-store

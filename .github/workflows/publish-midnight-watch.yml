@@ -1,0 +1,74 @@
+name: Publish midnight watch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "midnight-watch/**"
+      - ".github/workflows/publish-midnight-watch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build and push multi-arch midnight watch image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./midnight-watch
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ghcr.io/idefy-io/midnight-watch:0.1.0
+            ghcr.io/idefy-io/midnight-watch:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
+            org.opencontainers.image.title=IDEFY Midnight Network Watch
+            org.opencontainers.image.description=Lightweight Midnight Network monitor fed by public RPC (no local node)
+            org.opencontainers.image.version=0.1.0
+
+      - name: Write digest to job summary
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          echo "Pushed multi-arch manifest index digest: ${DIGEST}"
+          {
+            echo "## Midnight Network Watch image published"
+            echo
+            echo "Multi-arch manifest index digest (`steps.build.outputs.digest`):"
+            echo
+            echo "```"
+            echo "${DIGEST}"
+            echo "```"
+            echo
+            echo "Pin in `idefy-midnight-watch/docker-compose.yml`:"
+            echo
+            echo "```yaml"
+            echo "image: ghcr.io/idefy-io/midnight-watch:0.1.0@${DIGEST}"
+            echo "```"
+          } >> "${GITHUB_STEP_SUMMARY}"
