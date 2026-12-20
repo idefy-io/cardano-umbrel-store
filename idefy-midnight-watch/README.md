@@ -1,8 +1,6 @@
 # IDEFY Midnight Network Watch (`idefy-midnight-watch`)
 
-A lightweight (**128 MiB RAM cap**, zero local chain storage) Umbrel Community App Store tile that monitors live **Midnight Network** activity via remote Substrate RPC.
-
-> **Honest Scope:** This app is a **network monitor fed by remote RPC** — it is **NOT** a local Midnight relay, validator, or full node. A full Midnight node currently requires 32 GB+ RAM plus a Cardano `cardano-node`, `db-sync`, and PostgreSQL follower, which does not fit on 16 GB mini-PCs.
+Midnight Network Watch lets you watch live activity on the Midnight Network from your home Umbrel box. It works out of the box on Midnight Preview (the practice network). To watch Preprod (the dress rehearsal) or Mainnet (the real network), add a free Blockfrost key in Network Settings. It watches the network from outside; it does not run a Midnight node on your Umbrel.
 
 ## Features
 - **Live Block & Finality Frontier:** Real-time WebSocket streaming (`chain_subscribeNewHeads` + `chain_subscribeFinalizedHeads`) with automatic HTTP polling fallback, tracking the rolling 24-block ring and visually separating unfinalized `BEST` heads from GRANDPA `FINALIZED` blocks.

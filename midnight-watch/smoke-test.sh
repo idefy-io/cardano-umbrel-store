@@ -60,7 +60,8 @@ SETTINGS=$(curl -s "$B/api/settings")
 
 echo "== Static & Brand Checks"
 contains "HTML has Midnight Network Watch title" "$HTML" "Midnight Network Watch"
-contains "HTML has honest Public RPC Monitor pill" "$HTML" "Public RPC Monitor · No Local Node"
+contains "HTML has early test release pill" "$HTML" "Early test release · Watches the network"
+contains "HTML footer version is 0.1.2" "$HTML" "v0.1.2"
 contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
 not_contains "Zero Google Fonts CDN" "$HTML" "fonts.googleapis.com"
 not_contains "Zero jsdelivr/unpkg CDN" "$HTML" "cdn.jsdelivr.net"
@@ -68,6 +69,7 @@ not_contains "Zero external script src" "$HTML" '<script src="http'
 
 echo "== Live API Checks (Midnight Preview)"
 check "/healthz 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$B/healthz")"
+check "appVersion is 0.1.2" "0.1.2" "$(echo "$HEALTH" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("appVersion",""))')"
 check "mode is public-rpc-monitor" "public-rpc-monitor" "$(echo "$STATUS" | python3 -c 'import sys,json; print(json.load(sys.stdin)["mode"])')"
 check "connected true" "True" "$(echo "$STATUS" | python3 -c 'import sys,json; print(json.load(sys.stdin)["connected"])')"
 check "network preview" "preview" "$(echo "$STATUS" | python3 -c 'import sys,json; print(json.load(sys.stdin)["network"])')"

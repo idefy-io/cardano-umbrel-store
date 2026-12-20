@@ -167,3 +167,129 @@ func TestSettingsStorePermissionsAndMasking(t *testing.T) {
 		t.Fatalf("expected cleared token, got %+v", pub2)
 	}
 }
+
+func TestAppVersionAndEnvOverride(t *testing.T) {
+	if AppVersion != "0.1.2" {
+		t.Fatalf("AppVersion=%q, want 0.1.2", AppVersion)
+	}
+	t.Setenv("APP_VERSION", "9.9.9")
+	if got := resolvedAppVersion(); got != "9.9.9" {
+		t.Fatalf("resolvedAppVersion()=%q, want 9.9.9", got)
+	}
+	t.Setenv("APP_VERSION", "")
+	if got := resolvedAppVersion(); got != AppVersion {
+		t.Fatalf("resolvedAppVersion()=%q, want %q", got, AppVersion)
+	}
+}
+
+func TestSummarizeExtrinsicsPlainEnglish(t *testing.T) {
+	ts := summarizeExtrinsics([]string{"0x280501000ba01e8293a201"})
+	if len(ts) != 1 || ts[0].Kind != "Block time stamp" {
+		t.Fatalf("timestamp kind: %+v", ts)
+	}
+
+	signed := summarizeExtrinsics([]string{"0x1084020100"})
+	if len(signed) != 1 || signed[0].Kind != "Transaction" {
+		t.Fatalf("signed kind: %+v", signed)
+	}
+
+	bare := summarizeExtrinsics([]string{"0x0c050203"})
+	if len(bare) != 1 || bare[0].Kind != "Built-in block data" {
+		t.Fatalf("bare kind: %+v", bare)
+	}
+
+	unknown := summarizeExtrinsics([]string{"not-hex"})
+	if len(unknown) != 1 || unknown[0].Kind != "Activity" {
+		t.Fatalf("unknown kind: %+v", unknown)
+	}
+}
+
+func TestUserFacingErrorMsg(t *testing.T) {
+	if got := userFacingErrorMsg("HTTP 403: authentication required (check Blockfrost project token)"); got != errMsgAuth {
+		t.Fatalf("403 map: %q", got)
+	}
+	if got := userFacingErrorMsg("WSS HTTP 403: authentication required (check Blockfrost project token)"); got != errMsgAuth {
+		t.Fatalf("wss 403 map: %q", got)
+	}
+	if got := userFacingErrorMsg("RPC error -32603: Internal error"); got != errMsgUnreachable {
+		t.Fatalf("rpc error map: %q", got)
+	}
+	if got := userFacingErrorMsg("invalid JSON-RPC response: unexpected end of JSON input"); got != errMsgUnreachable {
+		t.Fatalf("invalid json map: %q", got)
+	}
+	if got := userFacingErrorMsg("HTTP 502: bad gateway"); got != errMsgUnreachable {
+		t.Fatalf("502 map: %q", got)
+	}
+	tokenMsg := "Midnight Mainnet needs a free Blockfrost key. Open Network Settings to add one."
+	if got := userFacingErrorMsg(tokenMsg); got != tokenMsg {
+		t.Fatalf("token required passthrough: %q", got)
+	}
+	if got := userFacingErrorMsg(errMsgNoEndpoint); got != errMsgNoEndpoint {
+		t.Fatalf("no endpoint passthrough: %q", got)
+	}
+}
+
+func TestSettingsValidationErrors(t *testing.T) {
+	store := NewSettingsStore("")
+
+	_, err := store.Update(UpdateSettingsRequest{Network: "nope"})
+	if err == nil || err.Error() != "That network isn't available. Please choose one from the list." {
+		t.Fatalf("unknown network: %v", err)
+	}
+
+	_, err = store.Update(UpdateSettingsRequest{Network: NetworkCustom})
+	if err == nil || err.Error() != "Please enter your Midnight node's address." {
+		t.Fatalf("missing custom address: %v", err)
+	}
+
+	_, err = store.Update(UpdateSettingsRequest{Network: NetworkPreview, CustomRPCURL: "ftp://example.local"})
+	if err == nil || err.Error() != errBadAddress.Error() {
+		t.Fatalf("bad scheme: %v", err)
+	}
+
+	_, err = store.Update(UpdateSettingsRequest{Network: NetworkPreview, CustomRPCURL: "http://"})
+	if err == nil || err.Error() != errBadAddress.Error() {
+		t.Fatalf("missing host: %v", err)
+	}
+}
+
+func TestIndexHTMLVersionAndPlainEnglish(t *testing.T) {
+	b, err := os.ReadFile("web/index.html")
+	if err != nil {
+		t.Fatalf("read index.html: %v", err)
+	}
+	html := string(b)
+	must := []string{
+		"v0.1.2",
+		"Early test release · Watches the network",
+		"Network Settings",
+		"Block Activity per Minute",
+		"Founding operators",
+		"Registered stake pools",
+		"itemCountLabel",
+		"Get a free Blockfrost key",
+		"Save &amp; Connect",
+	}
+	for _, s := range must {
+		if !strings.Contains(html, s) {
+			t.Errorf("index.html missing %q", s)
+		}
+	}
+	stale := []string{
+		"v0.1.0",
+		"v0.1.1",
+		"Public RPC Monitor",
+		"GRANDPA",
+		"Network &amp; RPC Settings",
+		"Signed Extrinsic",
+		"WSS LIVE",
+		"HTTP POLL",
+		"3 ext",
+		"3 transactions",
+	}
+	for _, s := range stale {
+		if strings.Contains(html, s) {
+			t.Errorf("index.html still contains stale copy %q", s)
+		}
+	}
+}

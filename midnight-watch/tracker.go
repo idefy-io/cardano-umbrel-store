@@ -17,6 +17,11 @@ import (
 const (
 	MaxRingBlocks  = 24
 	BackfillBlocks = 12
+
+	errMsgNoEndpoint  = "No connection is set up yet. Open Network Settings to choose a network."
+	errMsgAuth        = "Couldn't connect. The Blockfrost key may be missing, wrong, or made for a different network. Open Network Settings to check it."
+	errMsgUnreachable = "Couldn't reach Midnight right now. The app will keep trying. If this continues, check your internet connection or your Network Settings."
+	monitorOnlyNotice = "Watches the Midnight Network. Doesn't run a Midnight node."
 )
 
 type BlockRecord struct {
@@ -36,33 +41,33 @@ type BlockRecord struct {
 }
 
 type CommitteeMember struct {
-	SeatIndex          int    `json:"seatIndex"`
-	SidechainPubKey    string `json:"sidechainPubKey"`
-	SeatType           string `json:"seatType"` // "federated" | "registered"
-	AuraKey            string `json:"auraKey,omitempty"`
-	GrandpaKey         string `json:"grandpaKey,omitempty"`
-	BeefyKey           string `json:"beefyKey,omitempty"`
-	IsValid            bool   `json:"isValid"`
+	SeatIndex       int    `json:"seatIndex"`
+	SidechainPubKey string `json:"sidechainPubKey"`
+	SeatType        string `json:"seatType"` // "federated" | "registered"
+	AuraKey         string `json:"auraKey,omitempty"`
+	GrandpaKey      string `json:"grandpaKey,omitempty"`
+	BeefyKey        string `json:"beefyKey,omitempty"`
+	IsValid         bool   `json:"isValid"`
 }
 
 type CommitteeSnapshot struct {
-	Available                 bool              `json:"available"`
-	SidechainEpoch            uint64            `json:"sidechainEpoch"`
-	SidechainSlot             uint64            `json:"sidechainSlot"`
-	SidechainNextEpochMs      int64             `json:"sidechainNextEpochMs"`
-	MainchainEpoch            uint64            `json:"mainchainEpoch"`
-	MainchainSlot             uint64            `json:"mainchainSlot"`
-	MainchainNextEpochMs      int64             `json:"mainchainNextEpochMs"`
-	FederatedSeats            uint64            `json:"federatedSeats"`
-	RegisteredSeats           uint64            `json:"registeredSeats"`
-	TotalSeats                uint64            `json:"totalSeats"`
-	PermissionedPoolCount     int               `json:"permissionedPoolCount"`
-	RegisteredCandidateCount  int               `json:"registeredCandidateCount"`
-	ActiveCommitteeCount      int               `json:"activeCommitteeCount"`
-	Members                   []CommitteeMember `json:"members"`
-	RPCSources                []string          `json:"rpcSources"`
-	UpdatedAtMs               int64             `json:"updatedAtMs"`
-	Error                     string            `json:"error,omitempty"`
+	Available                bool              `json:"available"`
+	SidechainEpoch           uint64            `json:"sidechainEpoch"`
+	SidechainSlot            uint64            `json:"sidechainSlot"`
+	SidechainNextEpochMs     int64             `json:"sidechainNextEpochMs"`
+	MainchainEpoch           uint64            `json:"mainchainEpoch"`
+	MainchainSlot            uint64            `json:"mainchainSlot"`
+	MainchainNextEpochMs     int64             `json:"mainchainNextEpochMs"`
+	FederatedSeats           uint64            `json:"federatedSeats"`
+	RegisteredSeats          uint64            `json:"registeredSeats"`
+	TotalSeats               uint64            `json:"totalSeats"`
+	PermissionedPoolCount    int               `json:"permissionedPoolCount"`
+	RegisteredCandidateCount int               `json:"registeredCandidateCount"`
+	ActiveCommitteeCount     int               `json:"activeCommitteeCount"`
+	Members                  []CommitteeMember `json:"members"`
+	RPCSources               []string          `json:"rpcSources"`
+	UpdatedAtMs              int64             `json:"updatedAtMs"`
+	Error                    string            `json:"error,omitempty"`
 }
 
 type StatusSnapshot struct {
@@ -124,9 +129,9 @@ func NewTracker(settings *SettingsStore) *Tracker {
 	return &Tracker{
 		settings: settings,
 		status: StatusSnapshot{
-			AppVersion:        AppVersion,
+			AppVersion:        resolvedAppVersion(),
 			Mode:              "public-rpc-monitor",
-			MonitorOnlyNotice: "Network monitor fed by remote RPC — zero local Midnight node, db-sync, or chain storage.",
+			MonitorOnlyNotice: monitorOnlyNotice,
 			Network:           pub.Network,
 			NetworkLabel:      pub.NetworkLabel,
 			ActiveEndpoint:    pub.ActiveHTTPURL,
@@ -191,9 +196,9 @@ func (t *Tracker) resetStateForSettings(pub PublicSettings) {
 	t.blockByHash = make(map[uint64]string)
 	t.committee = CommitteeSnapshot{}
 	t.status = StatusSnapshot{
-		AppVersion:        AppVersion,
+		AppVersion:        resolvedAppVersion(),
 		Mode:              "public-rpc-monitor",
-		MonitorOnlyNotice: "Network monitor fed by remote RPC — zero local Midnight node, db-sync, or chain storage.",
+		MonitorOnlyNotice: monitorOnlyNotice,
 		Network:           pub.Network,
 		NetworkLabel:      pub.NetworkLabel,
 		ActiveEndpoint:    pub.ActiveHTTPURL,
@@ -230,12 +235,12 @@ func (t *Tracker) supervisorLoop(ctx context.Context) {
 func (t *Tracker) runSession(ctx context.Context, st StoredSettings, pub PublicSettings) {
 	wsURL, httpURL := resolveEndpoints(st)
 	if httpURL == "" && wsURL == "" {
-		t.setError("error", "No RPC endpoint configured. Open Network & RPC Settings to enter a URL.")
+		t.setError("error", errMsgNoEndpoint)
 		<-ctx.Done()
 		return
 	}
 	if pub.RequiresToken && strings.TrimSpace(st.BlockfrostToken) == "" {
-		t.setError("error", fmt.Sprintf("%s requires a Blockfrost Midnight project token (or a custom node RPC URL). Open Network & RPC Settings to add one.", pub.NetworkLabel))
+		t.setError("error", fmt.Sprintf("%s needs a free Blockfrost key. Open Network Settings to add one.", pub.NetworkLabel))
 		<-ctx.Done()
 		return
 	}
@@ -305,12 +310,35 @@ func (t *Tracker) runSession(ctx context.Context, st StoredSettings, pub PublicS
 	}
 }
 
+func userFacingErrorMsg(msg string) string {
+	msg = strings.TrimSpace(msg)
+	if msg == "" {
+		return ""
+	}
+	if msg == errMsgNoEndpoint || msg == errMsgAuth || msg == errMsgUnreachable {
+		return msg
+	}
+	if strings.Contains(msg, "needs a free Blockfrost key") {
+		return msg
+	}
+	lower := strings.ToLower(msg)
+	if strings.Contains(lower, "authentication required") ||
+		strings.Contains(lower, "http 401") ||
+		strings.Contains(lower, "http 403") ||
+		strings.Contains(lower, "unauthorized") ||
+		strings.Contains(lower, "forbidden") ||
+		strings.Contains(lower, "project token") {
+		return errMsgAuth
+	}
+	return errMsgUnreachable
+}
+
 func (t *Tracker) setError(transport, msg string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.status.Transport = transport
 	t.status.Connected = false
-	t.status.LastError = msg
+	t.status.LastError = userFacingErrorMsg(msg)
 	t.status.UpdatedAtMs = time.Now().UnixMilli()
 }
 
@@ -319,7 +347,7 @@ func (t *Tracker) setTransport(transport, errMsg string) {
 	defer t.mu.Unlock()
 	t.status.Transport = transport
 	if errMsg != "" {
-		t.status.LastError = errMsg
+		t.status.LastError = userFacingErrorMsg(errMsg)
 	}
 	t.status.UpdatedAtMs = time.Now().UnixMilli()
 }
@@ -699,7 +727,7 @@ type wsEnvelope struct {
 
 func (t *Tracker) streamWS(ctx context.Context, wsURL, token string, rpc *RPCClient) error {
 	hdr := http.Header{}
-	hdr.Set("User-Agent", "idefy-midnight-watch/0.1.0")
+	hdr.Set("User-Agent", "idefy-midnight-watch/"+resolvedAppVersion())
 	if strings.TrimSpace(token) != "" {
 		hdr.Set("project_id", strings.TrimSpace(token))
 	}

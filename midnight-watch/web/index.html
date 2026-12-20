@@ -623,7 +623,7 @@
       line-height: 1.55;
     }
 
-    /* Modal Drawer for Network & RPC Settings */
+    /* Modal Drawer for Network Settings */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -656,6 +656,23 @@
       font-family: var(--font-display);
       font-size: 18px;
       font-weight: 700;
+    }
+    .modal-intro {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .key-steps {
+      margin: 8px 0 0 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .key-steps a { color: var(--vermilion); }
+    #blockfrostGuide strong {
+      color: var(--text);
+      font-size: 13px;
     }
     .preset-grid {
       display: grid;
@@ -758,9 +775,9 @@
         <div class="title-group">
           <h1>
             Midnight Network Watch
-            <span class="pill pill-monitor">Public RPC Monitor · No Local Node</span>
+            <span class="pill pill-monitor">Early test release · Watches the network</span>
           </h1>
-          <div class="subtitle" id="headerSubtitle">Live Midnight Substrate telemetry, finality frontier &amp; Ariadne producer seats via remote RPC</div>
+          <div class="subtitle" id="headerSubtitle">Watch new Midnight blocks arrive, see when they become final, and see who produces them.</div>
         </div>
       </div>
 
@@ -770,63 +787,63 @@
           <span id="connText">Connecting…</span>
         </span>
         <span class="pill" id="networkPill">Midnight Preview</span>
-        <button class="btn" id="openSettingsBtn" type="button">Network &amp; RPC Settings</button>
+        <button class="btn" id="openSettingsBtn" type="button">Network Settings</button>
       </div>
     </header>
 
     <div class="alert-banner" id="alertBanner">
       <span id="alertText"></span>
-      <button class="btn btn-ghost" id="alertSettingsBtn" type="button">Open RPC Settings</button>
+      <button class="btn btn-ghost" id="alertSettingsBtn" type="button">Open Network Settings</button>
     </div>
 
-    <section class="kpi-grid" aria-label="Live Network Telemetry">
+    <section class="kpi-grid" aria-label="Live network summary">
       <div class="kpi-card accent-best">
-        <div class="kpi-label">Best Block</div>
+        <div class="kpi-label">Latest Block</div>
         <div class="kpi-value" id="kpiBest">—</div>
-        <div class="kpi-sub" id="kpiBestHash">Awaiting head…</div>
+        <div class="kpi-sub" id="kpiBestHash">Waiting for the first block…</div>
       </div>
       <div class="kpi-card accent-fin">
-        <div class="kpi-label">Finalized Block</div>
+        <div class="kpi-label">Confirmed Block</div>
         <div class="kpi-value" id="kpiFinalized">—</div>
-        <div class="kpi-sub" id="kpiFinHash">GRANDPA finality</div>
+        <div class="kpi-sub" id="kpiFinHash">Confirmed and can't be undone</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Finality Frontier Lag</div>
+        <div class="kpi-label">Waiting to Be Confirmed</div>
         <div class="kpi-value" id="kpiLag">—</div>
-        <div class="kpi-sub" id="kpiLagSec">Best vs. Finalized</div>
+        <div class="kpi-sub" id="kpiLagSec">Waiting for the first blocks…</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Avg Block Time</div>
+        <div class="kpi-label">Average Time Between Blocks</div>
         <div class="kpi-value" id="kpiBlockTime">—</div>
-        <div class="kpi-sub" id="kpiBlockWindow">Rolling on-chain delta</div>
+        <div class="kpi-sub" id="kpiBlockWindow">Waiting for more blocks…</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Extrinsics Rate</div>
+        <div class="kpi-label">Block Activity per Minute</div>
         <div class="kpi-value" id="kpiExtRate">—</div>
-        <div class="kpi-sub">Observed extrinsics / min</div>
+        <div class="kpi-sub">Transactions and other items seen per minute</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Sidechain Epoch</div>
+        <div class="kpi-label">Midnight Epoch</div>
         <div class="kpi-value" id="kpiEpoch">—</div>
-        <div class="kpi-sub" id="kpiMainEpoch">Cardano MC Epoch —</div>
+        <div class="kpi-sub" id="kpiMainEpoch">Cardano Epoch —</div>
       </div>
     </section>
 
-    <section class="panel" aria-label="Live Block and Finality Frontier">
+    <section class="panel" aria-label="Live Blocks">
       <div class="panel-head">
         <div>
-          <div class="panel-title">Live Block &amp; Finality Frontier</div>
-          <div class="panel-sub">Click any block to inspect hashes, Aura slot, on-chain SCALE timestamp, and extrinsics</div>
+          <div class="panel-title">Live Blocks</div>
+          <div class="panel-sub">The newest 24 blocks. Click any block to see what's inside.</div>
         </div>
         <div class="legend">
-          <span class="legend-item"><span class="swatch swatch-best"></span>Best (Unfinalized)</span>
-          <span class="legend-item"><span class="swatch swatch-fin"></span>Finalized (GRANDPA)</span>
+          <span class="legend-item"><span class="swatch swatch-best"></span>New (not yet confirmed)</span>
+          <span class="legend-item"><span class="swatch swatch-fin"></span>Confirmed</span>
           <span class="pill" id="ringCountPill">0 / 24 blocks</span>
         </div>
       </div>
 
       <div class="frontier-rail" id="frontierRail" role="list">
-        <div class="panel-sub" style="padding: 18px 4px;">Streaming live blocks from Midnight RPC…</div>
+        <div class="panel-sub" style="padding: 18px 4px;">Waiting for the first blocks from Midnight…</div>
       </div>
 
       <div class="inspector" id="blockInspector" aria-live="polite">
@@ -834,37 +851,37 @@
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <strong style="font-family:var(--font-display);font-size:15px;" id="inspTitle">Block —</strong>
             <span class="state-badge state-fin" id="inspState">—</span>
-            <span class="pill" id="inspSlot">Aura Slot —</span>
+            <span class="pill" id="inspSlot">Time Slot —</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <a class="btn btn-ghost" id="inspExplorerLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;">View on Subscan ↗</a>
+            <a class="btn btn-ghost" id="inspExplorerLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;">View on explorer ↗</a>
             <button class="btn btn-ghost" id="closeInspectorBtn" type="button">Close</button>
           </div>
         </div>
 
         <div class="inspector-grid">
           <div class="kv-row">
-            <span class="kv-label">Block Hash</span>
+            <span class="kv-label">Block ID (hash)</span>
             <span class="kv-val" id="inspHash">—</span>
           </div>
           <div class="kv-row">
-            <span class="kv-label">Parent Hash</span>
+            <span class="kv-label">Previous Block ID</span>
             <span class="kv-val" id="inspParent">—</span>
           </div>
           <div class="kv-row">
-            <span class="kv-label">State Root</span>
+            <span class="kv-label">Network State Fingerprint</span>
             <span class="kv-val" id="inspStateRoot">—</span>
           </div>
           <div class="kv-row">
-            <span class="kv-label">Extrinsics Root</span>
+            <span class="kv-label">Transactions Fingerprint</span>
             <span class="kv-val" id="inspExtRoot">—</span>
           </div>
           <div class="kv-row">
-            <span class="kv-label">On-Chain Timestamp (SCALE)</span>
+            <span class="kv-label">Time Created</span>
             <span class="kv-val" id="inspTime">—</span>
           </div>
           <div class="kv-row">
-            <span class="kv-label">Payload Summary</span>
+            <span class="kv-label">Contents</span>
             <span class="kv-val" id="inspPayload">—</span>
           </div>
         </div>
@@ -873,9 +890,9 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Extrinsic</th>
+              <th>Item</th>
               <th>Size</th>
-              <th>Decoded Detail / Hex Prefix</th>
+              <th>Details</th>
             </tr>
           </thead>
           <tbody id="inspExtBody"></tbody>
@@ -884,19 +901,19 @@
     </section>
 
     <div class="lower-grid">
-      <section class="panel" aria-label="Federated vs Registered Producer Seats">
+      <section class="panel" aria-label="Who Produces Blocks">
         <div class="panel-head">
           <div>
-            <div class="panel-title">Federated vs. Registered Producer Seats</div>
-            <div class="panel-sub" id="committeeSub">Live Ariadne D-Parameter &amp; active sidechain epoch committee</div>
+            <div class="panel-title">Who Produces Blocks</div>
+            <div class="panel-sub" id="committeeSub">How block-producing spots are split between Midnight's founding operators and registered Cardano stake pool operators this epoch.</div>
           </div>
-          <span class="pill" id="phasePill">Awaiting committee…</span>
+          <span class="pill" id="phasePill">Loading producers…</span>
         </div>
 
         <div class="seat-bar-wrap">
           <div class="seat-bar-labels">
-            <span><strong style="color:#FF8A75;" id="fedPctLabel">Federated: —</strong></span>
-            <span><strong style="color:#86EFAC;" id="regPctLabel">Registered SPO: —</strong></span>
+            <span><strong style="color:#FF8A75;" id="fedPctLabel">Founding operators: —</strong></span>
+            <span><strong style="color:#86EFAC;" id="regPctLabel">Registered stake pools: —</strong></span>
           </div>
           <div class="seat-bar" role="img" aria-label="Producer seat split">
             <div class="seat-bar-fed" id="seatBarFed" style="width:0%"></div>
@@ -906,19 +923,19 @@
 
         <div class="seat-stats">
           <div class="mini-stat">
-            <div class="k">Federated Seats</div>
+            <div class="k">Founding Operator Spots</div>
             <div class="v" id="statFedSeats">—</div>
-            <div class="s" id="statPermPool">Candidate pool: —</div>
+            <div class="s" id="statPermPool">Founding operators available: —</div>
           </div>
           <div class="mini-stat">
-            <div class="k">Registered SPO Seats</div>
+            <div class="k">Registered Stake Pool Spots</div>
             <div class="v" id="statRegSeats">—</div>
-            <div class="s" id="statRegPool">Registrations: —</div>
+            <div class="s" id="statRegPool">Stake pools signed up: —</div>
           </div>
           <div class="mini-stat">
-            <div class="k">Active Committee</div>
+            <div class="k">Producing Right Now</div>
             <div class="v" id="statCommCount">—</div>
-            <div class="s" id="statEpochLabel">Epoch —</div>
+            <div class="s" id="statEpochLabel">Midnight Epoch —</div>
           </div>
         </div>
 
@@ -926,72 +943,84 @@
         <div class="rpc-chips" id="rpcChips"></div>
       </section>
 
-      <section class="panel" aria-label="Remote RPC Node Metadata and Monitor Notice">
+      <section class="panel" aria-label="Connection Details">
         <div class="panel-head">
           <div>
-            <div class="panel-title">RPC Telemetry &amp; Footprint</div>
-            <div class="panel-sub">Observed directly from the active Midnight RPC endpoint</div>
+            <div class="panel-title">Connection Details</div>
+            <div class="panel-sub">About the Midnight service this app is connected to.</div>
           </div>
-          <span class="pill">128 MiB Cap</span>
+          <span class="pill">Lightweight</span>
         </div>
 
         <div class="meta-list">
-          <div class="meta-row"><span class="k">Chain</span><span class="v" id="metaChain">—</span></div>
-          <div class="meta-row"><span class="k">Node Version</span><span class="v" id="metaNodeVer">—</span></div>
-          <div class="meta-row"><span class="k">Runtime Spec</span><span class="v" id="metaRuntime">—</span></div>
-          <div class="meta-row"><span class="k">Ledger Version</span><span class="v" id="metaLedger">—</span></div>
-          <div class="meta-row"><span class="k">Remote RPC Peers</span><span class="v" id="metaPeers">—</span></div>
-          <div class="meta-row"><span class="k">Transport / Latency</span><span class="v" id="metaTransport">—</span></div>
-          <div class="meta-row"><span class="k">Active Endpoint</span><span class="v" id="metaEndpoint">—</span></div>
+          <div class="meta-row"><span class="k">Network name</span><span class="v" id="metaChain">—</span></div>
+          <div class="meta-row"><span class="k">Software version</span><span class="v" id="metaNodeVer">—</span></div>
+          <div class="meta-row"><span class="k">Software rules version</span><span class="v" id="metaRuntime">—</span></div>
+          <div class="meta-row"><span class="k">Ledger version</span><span class="v" id="metaLedger">—</span></div>
+          <div class="meta-row"><span class="k">Connected peers</span><span class="v" id="metaPeers">—</span></div>
+          <div class="meta-row"><span class="k">Connection type / Speed</span><span class="v" id="metaTransport">—</span></div>
+          <div class="meta-row"><span class="k">Connected to</span><span class="v" id="metaEndpoint">—</span></div>
         </div>
 
         <div class="monitor-box">
-          <h3>Network Monitor Only — Zero Local Node</h3>
+          <h3>This app watches the network. It doesn't run a node.</h3>
           <p>
-            This Umbrel tile is a lightweight <strong>public RPC network monitor</strong> capped at <strong>128 MiB RAM</strong> with zero local chain storage. A full Midnight node currently requires <strong>32 GB+ RAM</strong> plus a Cardano <code>cardano-node</code>, <code>db-sync</code>, and PostgreSQL follower.
+            Midnight Network Watch shows you what's happening on the Midnight Network. It doesn't run a Midnight node on your Umbrel, so it uses very little memory and storage.
           </p>
           <p style="margin-top:8px;">
-            Defaults to <strong>Midnight Preview</strong> (free public RPC, no API key). Midnight retired unauthenticated Mainnet &amp; Preprod RPC in Nov 2026 — use <strong>Network &amp; RPC Settings</strong> to supply a Blockfrost Midnight token or point at your own local Tier 2 node.
+            It starts on Midnight Preview, the practice network, with no setup. To watch Preprod (the dress rehearsal) or Mainnet (the real network), open Network Settings and add a free Blockfrost key.
           </p>
         </div>
       </section>
     </div>
 
     <footer>
-      <span>IDEFY · Midnight Network Watch v0.1.0 · Network Monitor Fed by Remote RPC (Not a Local Relay or Validator)</span>
-      <span id="footerUpdated">Last update: —</span>
+      <span id="footerCopy">IDEFY · Midnight Network Watch v0.1.2 · Watches the Midnight Network (does not run a node)</span>
+      <span id="footerUpdated">Last updated: —</span>
     </footer>
   </div>
 
-  <!-- Network & RPC Settings Modal -->
+  <!-- Network Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="settingsModalTitle">Network &amp; RPC Settings</h2>
+        <h2 id="settingsModalTitle">Network Settings</h2>
         <button class="btn btn-ghost" id="closeSettingsBtn" type="button">Close</button>
       </div>
+
+      <p class="modal-intro">Choose which Midnight network to watch. Preview works right away. Preprod and Mainnet need a free Blockfrost key.</p>
 
       <div class="preset-grid" id="presetGrid"></div>
       <div class="preset-note" id="presetNote"></div>
 
+      <div class="preset-note" id="blockfrostGuide" style="display:none;">
+        <strong>Get a free Blockfrost key:</strong>
+        <ol class="key-steps">
+          <li>Go to <a href="https://blockfrost.io" target="_blank" rel="noopener noreferrer">blockfrost.io</a> and create a free account.</li>
+          <li>Create a new Midnight project for this network.</li>
+          <li>Copy the key Blockfrost shows for that project.</li>
+          <li>Paste it below and click Save &amp; Connect.</li>
+        </ol>
+      </div>
+
       <div class="field" id="tokenField">
-        <label for="tokenInput">Blockfrost Midnight Project Token</label>
-        <input id="tokenInput" type="password" autocomplete="off" placeholder="Enter Blockfrost project_id token (leave blank to keep saved)" />
-        <div class="field-hint" id="tokenStatusHint">No token saved. Stored locally in /data/settings.json (0600 permissions) and never echoed back.</div>
+        <label for="tokenInput">Blockfrost key</label>
+        <input id="tokenInput" type="password" autocomplete="off" placeholder="Paste your Blockfrost key (leave blank to keep the saved one)" />
+        <div class="field-hint" id="tokenStatusHint">No key saved yet. Your key stays on your Umbrel and is never shown again.</div>
       </div>
 
       <div class="field">
-        <label for="customUrlInput" id="customUrlLabel">Custom RPC URL (Optional Override)</label>
-        <input id="customUrlInput" type="url" autocomplete="off" placeholder="e.g. ws://192.168.1.50:9944 or https://rpc.preview.midnight.network" />
-        <div class="field-hint">Supports ws://, wss://, http://, or https://. Leave blank to use the selected network's default RPC endpoint.</div>
+        <label for="customUrlInput" id="customUrlLabel">Use a different address (optional)</label>
+        <input id="customUrlInput" type="url" autocomplete="off" placeholder="e.g. ws://192.168.1.50:9944" />
+        <div class="field-hint" id="customUrlHint">Leave blank to use the normal connection for the selected network.</div>
       </div>
 
       <div id="settingsError" style="color:#FF8A75;font-size:12.5px;min-height:18px;"></div>
 
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="clearTokenBtn" type="button" style="margin-right:auto;display:none;">Clear Saved Token</button>
+        <button class="btn btn-ghost" id="clearTokenBtn" type="button" style="margin-right:auto;display:none;">Remove Saved Key</button>
         <button class="btn" id="cancelSettingsBtn" type="button">Cancel</button>
-        <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save &amp; Reconnect</button>
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save &amp; Connect</button>
       </div>
     </div>
   </div>
@@ -1009,6 +1038,31 @@
     const $ = (id) => document.getElementById(id);
     const fmtInt = (n) => (typeof n === 'number' && Number.isFinite(n) && n > 0) ? n.toLocaleString('en-US') : '—';
     const shortHash = (h, a = 10, b = 8) => (!h || h.length <= a + b + 3) ? (h || '—') : h.slice(0, a) + '…' + h.slice(-b);
+    const itemCountLabel = (n) => (n === 1 ? '1 item' : (n || 0).toLocaleString('en-US') + ' items');
+
+    function networkPillLabel(s) {
+      switch (s.network) {
+        case 'preview': return 'Midnight Preview (practice network)';
+        case 'preprod': return 'Midnight Preprod (dress rehearsal)';
+        case 'mainnet': return 'Midnight Mainnet (live network)';
+        default: return s.networkLabel || s.network || 'Midnight';
+      }
+    }
+
+    function connectionTypeLabel(transport) {
+      switch (transport) {
+        case 'wss': return 'Live';
+        case 'http-poll': return 'Live (slower updates)';
+        case 'connecting': return 'Connecting…';
+        case 'error': return "Can't connect";
+        default: return transport || '—';
+      }
+    }
+
+    function fmtLagSec(n) {
+      const shown = Number(n).toFixed(1).replace(/\.0$/, '');
+      return '~' + shown + ' s behind the latest block';
+    }
 
     function esc(s) {
       return String(s == null ? '' : s)
@@ -1028,7 +1082,7 @@
       const s = state.status;
       if (!s) return;
 
-      $('networkPill').textContent = s.networkLabel || s.network || 'Midnight';
+      $('networkPill').textContent = networkPillLabel(s);
 
       const pill = $('connPill');
       const dot = $('connDot');
@@ -1036,16 +1090,16 @@
       if (s.connected) {
         pill.className = 'pill pill-live';
         dot.className = 'dot';
-        const modeLabel = s.transport === 'wss' ? 'WSS LIVE' : 'HTTP POLL';
-        text.textContent = modeLabel + (s.latencyMs > 0 ? ' · ' + s.latencyMs + 'ms' : '');
+        const modeLabel = connectionTypeLabel(s.transport);
+        text.textContent = modeLabel + (s.latencyMs > 0 ? ' · ' + s.latencyMs + ' ms' : '');
       } else if (s.transport === 'error') {
         pill.className = 'pill pill-monitor';
         dot.className = 'dot err';
-        text.textContent = 'RPC ERROR';
+        text.textContent = "Can't connect";
       } else {
         pill.className = 'pill pill-warn';
         dot.className = 'dot warn';
-        text.textContent = 'CONNECTING…';
+        text.textContent = 'Connecting…';
       }
 
       const banner = $('alertBanner');
@@ -1057,36 +1111,38 @@
       }
 
       $('kpiBest').textContent = s.bestBlock ? '#' + fmtInt(s.bestBlock) : '—';
-      $('kpiBestHash').textContent = s.bestHash ? shortHash(s.bestHash, 12, 8) : 'Awaiting head…';
+      $('kpiBestHash').textContent = s.bestHash ? shortHash(s.bestHash, 12, 8) : 'Waiting for the first block…';
 
       $('kpiFinalized').textContent = s.finalizedBlock ? '#' + fmtInt(s.finalizedBlock) : '—';
-      $('kpiFinHash').textContent = s.finalizedHash ? shortHash(s.finalizedHash, 12, 8) : 'GRANDPA finality';
+      $('kpiFinHash').textContent = s.finalizedHash ? shortHash(s.finalizedHash, 12, 8) : "Confirmed and can't be undone";
 
       if (s.bestBlock > 0 && s.finalizedBlock > 0) {
         $('kpiLag').textContent = s.finalityLagBlocks + (s.finalityLagBlocks === 1 ? ' block' : ' blocks');
-        $('kpiLagSec').textContent = '~' + s.finalityLagSec.toFixed(1) + 's behind best head';
+        $('kpiLagSec').textContent = fmtLagSec(s.finalityLagSec);
       } else {
         $('kpiLag').textContent = '—';
-        $('kpiLagSec').textContent = 'Best vs. Finalized';
+        $('kpiLagSec').textContent = 'Waiting for the first blocks…';
       }
 
-      $('kpiBlockTime').textContent = s.avgBlockTimeSec > 0 ? s.avgBlockTimeSec.toFixed(1) + 's' : '—';
-      $('kpiBlockWindow').textContent = s.observedBlocks > 1 ? 'Across ' + s.observedBlocks + ' live blocks' : 'Rolling on-chain delta';
+      $('kpiBlockTime').textContent = s.avgBlockTimeSec > 0 ? s.avgBlockTimeSec.toFixed(1) + ' s' : '—';
+      $('kpiBlockWindow').textContent = s.observedBlocks > 1 ? 'Across ' + s.observedBlocks + ' recent blocks' : 'Waiting for more blocks…';
       $('kpiExtRate').textContent = s.extrinsicsPerMin > 0 ? s.extrinsicsPerMin.toFixed(1) + '/m' : '—';
 
       $('kpiEpoch').textContent = s.sidechainEpoch ? fmtInt(s.sidechainEpoch) : '—';
-      $('kpiMainEpoch').textContent = s.mainchainEpoch ? 'Cardano MC Epoch ' + fmtInt(s.mainchainEpoch) : 'Cardano MC Epoch —';
+      $('kpiMainEpoch').textContent = s.mainchainEpoch ? 'Cardano Epoch ' + fmtInt(s.mainchainEpoch) : 'Cardano Epoch —';
 
       $('metaChain').textContent = s.chainName || '—';
       $('metaNodeVer').textContent = s.nodeVersion || '—';
       $('metaRuntime').textContent = s.runtimeSpecName ? (s.runtimeSpecName + ' · spec ' + s.runtimeSpecVersion) : '—';
       $('metaLedger').textContent = s.ledgerVersion || '—';
       $('metaPeers').textContent = s.connected ? (s.nodePeers + (s.nodeSyncing ? ' (syncing)' : ' peers')) : '—';
-      $('metaTransport').textContent = (s.transport || '—').toUpperCase() + (s.latencyMs > 0 ? ' · ' + s.latencyMs + ' ms' : '');
+      $('metaTransport').textContent = connectionTypeLabel(s.transport) + (s.latencyMs > 0 ? ' · ' + s.latencyMs + ' ms' : '');
       $('metaEndpoint').textContent = s.activeEndpoint || '—';
 
+      const ver = s.appVersion || '0.1.2';
+      $('footerCopy').textContent = 'IDEFY · Midnight Network Watch v' + ver + ' · Watches the Midnight Network (does not run a node)';
       if (s.updatedAtMs) {
-        $('footerUpdated').textContent = 'Last RPC telemetry: ' + new Date(s.updatedAtMs).toLocaleTimeString();
+        $('footerUpdated').textContent = 'Last updated: ' + new Date(s.updatedAtMs).toLocaleTimeString();
       }
     }
 
@@ -1096,7 +1152,7 @@
       $('ringCountPill').textContent = blocks.length + ' / 24 blocks';
 
       if (!blocks.length) {
-        rail.innerHTML = '<div class="panel-sub" style="padding:18px 4px;">Waiting for live blocks from Midnight RPC…</div>';
+        rail.innerHTML = '<div class="panel-sub" style="padding:18px 4px;">Waiting for the first blocks from Midnight…</div>';
         return;
       }
 
@@ -1108,14 +1164,14 @@
       for (const b of blocks) {
         if (hasBest && hasFin && !frontierInserted && b.finalityState === 'finalized') {
           frontierInserted = true;
-          html += '<div class="frontier-divider" aria-label="Finality Frontier"><span class="frontier-tag">FINALITY</span></div>';
+          html += '<div class="frontier-divider" aria-label="Confirmed from here"><span class="frontier-tag">Confirmed from here</span></div>';
         }
         const isBest = b.finalityState === 'best';
         const sel = state.selectedBlockNum === b.number ? ' selected' : '';
         html += '<button type="button" class="block-tile ' + (isBest ? 'is-best' : 'is-finalized') + sel + '" data-block="' + b.number + '">'
           + '<div class="block-num">#' + b.number.toLocaleString('en-US') + '</div>'
-          + '<span class="state-badge ' + (isBest ? 'state-best' : 'state-fin') + '">' + (isBest ? '● BEST' : '✓ FINAL') + '</span>'
-          + '<div class="block-meta"><span>' + b.extrinsicCount + ' ext</span><span>' + fmtAge(b.timestampMs) + '</span></div>'
+          + '<span class="state-badge ' + (isBest ? 'state-best' : 'state-fin') + '">' + (isBest ? '● NEW' : '✓ CONFIRMED') + '</span>'
+          + '<div class="block-meta"><span>' + itemCountLabel(b.extrinsicCount) + '</span><span>' + fmtAge(b.timestampMs) + '</span></div>'
           + '</button>';
       }
       rail.innerHTML = html;
@@ -1150,9 +1206,9 @@
       const isBest = blk.finalityState === 'best';
       $('inspTitle').textContent = 'Block #' + blk.number.toLocaleString('en-US');
       const st = $('inspState');
-      st.textContent = isBest ? 'BEST · AWAITING GRANDPA' : 'FINALIZED · GRANDPA LOCKED';
+      st.textContent = isBest ? 'NEW · NOT YET CONFIRMED' : 'CONFIRMED';
       st.className = 'state-badge ' + (isBest ? 'state-best' : 'state-fin');
-      $('inspSlot').textContent = blk.auraSlot ? ('Aura Slot ' + blk.auraSlot.toLocaleString('en-US')) : 'Aura Slot —';
+      $('inspSlot').textContent = blk.auraSlot ? ('Time Slot ' + blk.auraSlot.toLocaleString('en-US')) : 'Time Slot —';
 
       const expBase = state.settings && state.settings.explorerBaseUrl;
       const expLink = $('inspExplorerLink');
@@ -1170,11 +1226,11 @@
       $('inspTime').textContent = blk.timestampMs
         ? (blk.timestampIso + ' (' + new Date(blk.timestampMs).toLocaleTimeString() + ' local)')
         : '—';
-      $('inspPayload').textContent = blk.extrinsicCount + ' extrinsics · ' + blk.totalBytes.toLocaleString('en-US') + ' bytes';
+      $('inspPayload').textContent = itemCountLabel(blk.extrinsicCount) + ' · ' + blk.totalBytes.toLocaleString('en-US') + ' bytes';
 
       const tbody = $('inspExtBody');
       if (!blk.extrinsics || !blk.extrinsics.length) {
-        tbody.innerHTML = '<tr><td colspan="4">No extrinsics decoded.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4">Nothing to show for this block.</td></tr>';
       } else {
         tbody.innerHTML = blk.extrinsics.map(e =>
           '<tr>'
@@ -1190,7 +1246,7 @@
     function renderCommittee() {
       const c = state.committee;
       if (!c || !c.available) {
-        $('phasePill').textContent = c && c.error ? 'Committee unavailable' : 'Loading committee…';
+        $('phasePill').textContent = c && c.error ? 'Producer list unavailable' : 'Loading producers…';
         return;
       }
 
@@ -1198,23 +1254,23 @@
       const fedPct = total > 0 ? Math.round((c.federatedSeats / total) * 100) : 0;
       const regPct = total > 0 ? (100 - fedPct) : 0;
 
-      $('fedPctLabel').textContent = 'Federated (Permissioned): ' + c.federatedSeats + ' seats (' + fedPct + '%)';
-      $('regPctLabel').textContent = 'Registered SPO (Permissionless): ' + c.registeredSeats + ' seats (' + regPct + '%)';
+      $('fedPctLabel').textContent = 'Founding operators: ' + c.federatedSeats + ' spots (' + fedPct + '%)';
+      $('regPctLabel').textContent = 'Registered stake pools: ' + c.registeredSeats + ' spots (' + regPct + '%)';
       $('seatBarFed').style.width = fedPct + '%';
       $('seatBarReg').style.width = regPct + '%';
 
       $('statFedSeats').textContent = String(c.federatedSeats);
-      $('statPermPool').textContent = 'Permissioned pool: ' + c.permissionedPoolCount;
+      $('statPermPool').textContent = 'Founding operators available: ' + c.permissionedPoolCount;
       $('statRegSeats').textContent = String(c.registeredSeats);
-      $('statRegPool').textContent = 'Registered candidates: ' + c.registeredCandidateCount;
+      $('statRegPool').textContent = 'Stake pools signed up: ' + c.registeredCandidateCount;
       $('statCommCount').textContent = String(c.activeCommitteeCount);
-      $('statEpochLabel').textContent = 'SC Epoch ' + fmtInt(c.sidechainEpoch);
+      $('statEpochLabel').textContent = 'Midnight Epoch ' + fmtInt(c.sidechainEpoch);
 
       if (c.registeredSeats === 0 && c.federatedSeats > 0) {
-        $('phasePill').textContent = 'Phase: 100% Federated';
+        $('phasePill').textContent = 'All spots held by founding operators';
         $('phasePill').className = 'pill pill-monitor';
       } else if (c.registeredSeats > 0) {
-        $('phasePill').textContent = 'Hybrid Federated + SPO';
+        $('phasePill').textContent = 'Founding operators + stake pools';
         $('phasePill').className = 'pill pill-live';
       }
 
@@ -1224,18 +1280,19 @@
           const isFed = m.seatType === 'federated';
           return '<div class="seat-card">'
             + '<div class="seat-card-top">'
-            + '<span class="seat-idx">Seat #' + m.seatIndex + '</span>'
-            + '<span class="state-badge ' + (isFed ? 'state-best' : 'state-fin') + '">' + (isFed ? 'FEDERATED' : 'REGISTERED') + '</span>'
+            + '<span class="seat-idx">Spot #' + m.seatIndex + '</span>'
+            + '<span class="state-badge ' + (isFed ? 'state-best' : 'state-fin') + '">' + (isFed ? 'FOUNDING' : 'STAKE POOL') + '</span>'
             + '</div>'
-            + '<div class="seat-key" title="' + esc(m.sidechainPubKey) + '">PK: ' + esc(shortHash(m.sidechainPubKey, 14, 10)) + '</div>'
+            + '<div class="seat-key" title="' + esc(m.sidechainPubKey) + '">ID: ' + esc(shortHash(m.sidechainPubKey, 14, 10)) + '</div>'
             + '</div>';
         }).join('');
       } else {
-        grid.innerHTML = '<div class="panel-sub">No active committee seats returned for this epoch.</div>';
+        grid.innerHTML = '<div class="panel-sub">No producer list available for this epoch yet.</div>';
       }
 
       const chips = $('rpcChips');
-      chips.innerHTML = (c.rpcSources || []).map(src => '<span class="rpc-chip">' + esc(src) + '</span>').join('');
+      chips.innerHTML = '';
+      chips.style.display = 'none';
     }
 
     function openSettingsModal() {
@@ -1247,10 +1304,10 @@
       $('settingsError').textContent = '';
 
       if (s.tokenSet) {
-        $('tokenStatusHint').textContent = 'Saved token: ' + s.tokenMasked + ' (stored in /data/settings.json with 0600 perms). Leave blank to keep.';
+        $('tokenStatusHint').textContent = 'Key saved: ' + s.tokenMasked + '. Leave this blank to keep it.';
         $('clearTokenBtn').style.display = 'inline-flex';
       } else {
-        $('tokenStatusHint').textContent = 'No token saved. Stored locally in /data/settings.json (0600 perms) and never echoed back.';
+        $('tokenStatusHint').textContent = 'No key saved yet. Your key stays on your Umbrel and is never shown again.';
         $('clearTokenBtn').style.display = 'none';
       }
 
@@ -1278,10 +1335,15 @@
       const selected = presets.find(p => p.id === state.draftNetwork) || presets[0];
       if (selected) {
         $('presetNote').textContent = selected.providerNote;
-        $('tokenField').style.display = (selected.id === 'mainnet' || selected.id === 'preprod') ? 'block' : 'none';
+        const needsKey = (selected.id === 'mainnet' || selected.id === 'preprod');
+        $('tokenField').style.display = needsKey ? 'block' : 'none';
+        $('blockfrostGuide').style.display = needsKey ? 'block' : 'none';
         $('customUrlLabel').textContent = selected.id === 'custom'
-          ? 'Custom Local Node RPC URL (Required)'
-          : 'Custom RPC URL (Optional Override)';
+          ? "Your Midnight node's address"
+          : 'Use a different address (optional)';
+        $('customUrlHint').textContent = selected.id === 'custom'
+          ? 'Enter the address of your Midnight node.'
+          : 'Leave blank to use the normal connection for the selected network.';
       }
     }
 
@@ -1305,7 +1367,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          $('settingsError').textContent = data.error || 'Failed to save settings';
+          $('settingsError').textContent = data.error || "Couldn't save your settings. Please try again.";
           return;
         }
         state.settings = data;
@@ -1314,7 +1376,7 @@
         $('settingsModal').classList.remove('open');
         await pollAll();
       } catch (err) {
-        $('settingsError').textContent = 'Request failed: ' + err.message;
+        $('settingsError').textContent = "Couldn't reach the app to save. Please try again.";
       }
     }
 
