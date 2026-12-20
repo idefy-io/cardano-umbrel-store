@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Midnight Network Watch
-version: "0.1.0"
+version: "0.1.1"
 tagline: Midnight Network monitor fed by public RPC (no local node)
 description: >-
   Lightweight Midnight Network monitor packaged by IDEFY for umbrelOS. This is
@@ -23,11 +23,8 @@ description: >-
   project token, or point directly at your own self-hosted Tier 2 Midnight node
   RPC endpoint.
 releaseNotes: >-
-  Initial v0.1.0 release: live WebSocket + HTTP-fallback Midnight block and
-  GRANDPA finality frontier rail, clickable Block Inspector with SCALE
-  timestamp decoding, Ariadne federated vs. registered producer seats view, and
-  Network & RPC Settings (Preview default, Mainnet/Preprod via Blockfrost
-  token, or Custom Local Node RPC).
+  Pins the verified 0.1.0 multi-arch GHCR digest (linux/amd64 + linux/arm64)
+  so umbrelOS treats this as a fresh version. App behavior is unchanged.
 developer: IDEFY
 website: https://docs.midnight.network/relnotes/network
 dependencies: []
