@@ -4,31 +4,56 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-5"
-tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
+version: "11.2.4-6"
+tagline: Run your own Cardano node on your Umbrel. Early release on Preprod (test network, not Mainnet).
 description: >-
-  Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
-  Haskell cardano-node 11.2.4, which independently validates the chain and takes
-  part in Cardano P2P gossip, unlike the lightweight Dolos data node in the
-  Cardano Node app. The ledger uses the UTxO-HD in-memory backend (V2InMemory),
-  which does not require Linux io_uring (blocked by Docker's default seccomp
-  profile on Umbrel).
+  Cardano Relay Node runs a full Cardano node on your home Umbrel box, so you
+  can follow the Cardano network and check its blocks yourself instead of
+  relying on someone else's service.
 
-  The initial scaffold defaults to Preprod. Mainnet is recommended only on
-  hardware with 16 GB RAM and 350 GB or more of NVMe storage.
 
-  Networking is outbound-only P2P by default, so no router changes are needed.
-  Inbound peering on TCP 3001 is opt-in for users who forward that port.
+  Please note: this release runs on Cardano Preprod, Cardano's public test
+  network, not Mainnet. Treat it as an early release for trying things out and
+  testing.
 
-  The dashboard shows chain sync and live P2P peers (hot, warm, cold, inbound,
-  outbound) from the node's internal Prometheus metrics. No API sidecars are
-  included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
-  API. This is a relay, not a stake pool, and it holds no signing keys.
+
+  What you get:
+
+  - A dashboard that shows how far your node has synced and which other Cardano
+  nodes it's connected to.
+
+  - Block Flow, a live view of new blocks as they are made. Click a block to see
+  the transactions inside it.
+
+  - A node that checks the Cardano chain for itself, so you're looking at your
+  own copy of the network.
+
+
+  Setup and hardware:
+
+  - No router changes needed. By default your node connects out to other Cardano
+  nodes. Letting other nodes connect in to yours is optional and needs a router
+  setting.
+
+  - Preprod (this release): needs less memory and storage than Mainnet.
+
+  - Mainnet (the real, live network): recommended only on hardware with 24 GB+ of
+  memory and 350 GB or more of fast NVMe storage.
+
+  - The first sync downloads and checks the chain from the start, so give it
+  time. The dashboard shows your progress.
+
+
+  Good to know: this app runs a Cardano node. It isn't a stake pool, it doesn't
+  hold any keys, and it doesn't include the add-on services that wallets or apps
+  use to look up Cardano data. It's an early release, so expect changes.
 releaseNotes: >-
-  Dashboard v0.2.0 adds Block Flow, a live LocalChainSync view of newly sealed
-  blocks, with a 6-block strip that expands into a decoded transaction
-  inspector, a Block Activity Mix, and the official IDEFY "The Break" brand
-  mark. Engine remains cardano-node 11.2.4.
+  Version 11.2.4-6 is a plain-English store-listing refresh. Node behavior is
+  unchanged. Dashboard v0.2.0 adds Block Flow, a live view of new blocks as they
+  are made. A strip of the 6 latest blocks opens into a view of the transactions
+  inside each one, along with a simple breakdown of recent block activity, and
+  the official IDEFY "The Break" brand mark. The Cardano node itself is still
+  version 11.2.4.
 developer: IDEFY
 website: https://github.com/IntersectMBO/cardano-node
 dependencies: []
