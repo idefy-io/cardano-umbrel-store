@@ -1,8 +1,9 @@
 # IDEFY Cardano Relay Node - status dashboard scaffold (zero-dependency static Go binary).
-# Build from this directory:  docker build -t idefy-cardano-relay-dashboard:0.1.0 .
+# Build from this directory:  docker build -t idefy-cardano-relay-dashboard:0.2.0 .
 FROM golang:1.27-alpine AS build
 WORKDIR /src
-COPY go.mod ./
+COPY go.mod go.sum ./
+RUN go mod download
 COPY *.go ./
 COPY web ./web
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags='-s -w' -o /out/dashboard .
