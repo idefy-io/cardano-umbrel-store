@@ -5,13 +5,12 @@ services:
       APP_HOST: idefy-midnight-watch_web_1
       APP_PORT: 3203
 
-  # Midnight Network Watch — still pins the last published 0.1.0 multi-arch
-  # GHCR index (linux/amd64 + linux/arm64) from
-  # .github/workflows/publish-midnight-watch.yml
-  # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50631845447).
-  # The 0.1.2 digest will be pinned after that workflow runs on merge to main.
+  # Midnight Network Watch v0.1.2 — lightweight public RPC network monitor
+  # Pins the verified 0.1.2 multi-arch GHCR index (linux/amd64 + linux/arm64)
+  # from .github/workflows/publish-midnight-watch.yml
+  # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50639998673)
   web:
-    image: ghcr.io/idefy-io/midnight-watch:0.1.0@sha256:9cc011cad97cc808f38327b220b6783c1bd3bf5dd3d442383e5d79302d3bf695
+    image: ghcr.io/idefy-io/midnight-watch:0.1.2@sha256:cdf3dee13b91880fc27b236a3cddf4b81700b756dab1b1e06eafc5fa69d5fc10
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
