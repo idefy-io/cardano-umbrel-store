@@ -1,4 +1,4 @@
-// IDEFY Cardano Relay Node - status dashboard (v0.1.2).
+// IDEFY Cardano Relay Node - status dashboard (v0.2.0).
 // Zero-dependency Go HTTP server: Concept 4 Sovereign Earth + P2P Orbit UI,
 // embedded self-hosted D3/TopoJSON/world atlas/fonts, live Prometheus metrics
 // from cardano-node 11.2.4, real kernel TCP socket RTT ingestion from
@@ -32,7 +32,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.1.2"
+const dashboardVersion = "0.2.0"
 
 var startedAt = time.Now()
 
@@ -59,9 +59,12 @@ type config struct {
 	hostP2PPort int
 	ledgerDB    string
 	nodeVersion string
-	dataDir     string
-	peersPath   string
-	timeout     time.Duration
+	dataDir       string
+	peersPath     string
+	socketPath    string
+	networkMagic  uint32
+	blockFlowDemo bool
+	timeout       time.Duration
 }
 
 func loadConfig() config {
@@ -80,9 +83,12 @@ func loadConfig() config {
 		hostP2PPort: hostPort,
 		ledgerDB:    envOr("LEDGER_DB_BACKEND", "UTxO-HD LSM"),
 		nodeVersion: envOr("CARDANO_NODE_VERSION", "11.2.4"),
-		dataDir:     dataDir,
-		peersPath:   peersPath,
-		timeout:     3 * time.Second,
+		dataDir:       dataDir,
+		peersPath:     peersPath,
+		socketPath:    resolveSocketPath(),
+		networkMagic:  resolveNetworkMagic(envOr("CARDANO_NETWORK", "Preprod"), os.Getenv("CARDANO_NETWORK_MAGIC")),
+		blockFlowDemo: envOr("IDEFY_BLOCKFLOW_DEMO", "") == "1" || strings.EqualFold(envOr("IDEFY_BLOCKFLOW_DEMO", ""), "true"),
+		timeout:       3 * time.Second,
 	}
 }
 
@@ -508,8 +514,9 @@ type status struct {
 }
 
 type server struct {
-	cfg    config
-	client *http.Client
+	cfg       config
+	client    *http.Client
+	blockFlow *BlockFlowService
 
 	mu       sync.Mutex
 	cached   *status
@@ -814,6 +821,13 @@ func (s *server) routes() http.Handler {
 		defer cancel()
 		writeJSON(w, http.StatusOK, s.status(ctx))
 	})
+	mux.HandleFunc("GET /api/blocks", func(w http.ResponseWriter, r *http.Request) {
+		if s.blockFlow == nil {
+			writeJSON(w, http.StatusOK, NewBlockFlowService(s.cfg.socketPath, s.cfg.networkMagic, s.cfg.blockFlowDemo).Snapshot())
+			return
+		}
+		writeJSON(w, http.StatusOK, s.blockFlow.Snapshot())
+	})
 	mux.HandleFunc("GET /api/settings", s.handleGetSettings)
 	mux.HandleFunc("POST /api/settings", s.handlePostSettings)
 	mux.HandleFunc("GET /{$}", serveFile("index.html", "no-store"))
@@ -837,7 +851,9 @@ func (s *server) routes() http.Handler {
 
 func main() {
 	cfg := loadConfig()
-	s := &server{cfg: cfg, client: &http.Client{Timeout: cfg.timeout}}
+	bf := NewBlockFlowService(cfg.socketPath, cfg.networkMagic, cfg.blockFlowDemo)
+	bf.Start(context.Background())
+	s := &server{cfg: cfg, client: &http.Client{Timeout: cfg.timeout}, blockFlow: bf}
 	srv := &http.Server{
 		Addr:              ":" + cfg.port,
 		Handler:           s.routes(),

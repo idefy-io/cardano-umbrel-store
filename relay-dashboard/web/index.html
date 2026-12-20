@@ -12,7 +12,8 @@
 :root{
   --obs:#0B0B0D;--char:#18181B;--verm:#FF4D2E;--ala:#F7F7F5;
   --gray:#A1A1AA;--muted:#71717A;--bd:#27272A;--raised:#202024;
-  --ok:#5EEAD4;--warn:#F59E0B;--err:#EF4444;
+  --ok:#5EEAD4;--warn:#F59E0B;--err:#EF4444;--sub:#111114;--hair:rgba(255,255,255,0.08);
+  --c-ada:#E4DEC8;--c-stab:#7BA7C9;--c-defi:#D49B4B;--c-nft:#9B7EC8;--c-gov:#6FA88A;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:var(--obs);color:var(--ala);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -23,7 +24,7 @@ button,input{font-family:inherit;color:inherit}
 /* Header */
 .hdr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
-.brand svg{height:32px;width:auto;display:block;flex-shrink:0}
+.brand svg{height:26px;width:auto;display:block;flex-shrink:0}
 .wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
 .wm .sep{color:#3F3F46;margin:0 10px;font-weight:400;letter-spacing:0}
 .wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:21px}
@@ -41,10 +42,10 @@ button,input{font-family:inherit;color:inherit}
 
 /* KPI Row */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
-.kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 16px 15px;position:relative;overflow:hidden;min-height:86px}
+.kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 18px 15px;position:relative;overflow:hidden;min-height:86px}
 .kpi .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;color:var(--gray);text-transform:uppercase}
-.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:7px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpi .val .n{font-family:'Geist Mono',monospace;font-weight:500;letter-spacing:-.01em}
 .kpi .bar{position:absolute;left:18px;right:18px;bottom:11px;height:3px;border-radius:2px;background:#27272A;overflow:hidden}
 .kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm);transition:width .4s ease}
@@ -197,6 +198,125 @@ button,input{font-family:inherit;color:inherit}
 .btn-pri{height:34px;padding:0 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
 .btn-pri:disabled{opacity:.5;cursor:not-allowed}
 
+
+/* Block Flow Mode */
+.bf-view{display:none;flex:1;min-height:0;padding:14px 16px 16px;flex-direction:column;gap:12px;overflow-y:auto}
+.bf-view.active{display:flex}
+.bf-hidden{display:none !important}
+.bf-hero{flex-shrink:0;min-height:116px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;display:flex;align-items:center;padding:14px 20px;gap:20px}
+.bf-hero .l{flex:1;min-width:0}
+.bf-hlabel{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.bf-pulse{position:relative;width:9px;height:9px;border-radius:50%;background:var(--verm);box-shadow:0 0 10px rgba(255,77,46,.9);flex-shrink:0}
+.bf-pulse::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(255,77,46,.45);animation:bfRing 2.2s ease-out infinite}
+@keyframes bfRing{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+.bf-hero .big{font-family:'Outfit',sans-serif;font-weight:600;font-size:38px;letter-spacing:-.025em;line-height:1.05;margin-top:7px;font-variant-numeric:tabular-nums}
+.bf-hero .big em{font-style:normal;font-size:19px;color:var(--gray);font-weight:500;margin-left:4px}
+.bf-hero .subt{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bf-hero .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.bf-spark-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.bf-mpill{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.04em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--gray);background:var(--obs);white-space:nowrap}
+.bf-spark-cap{font-family:'Geist Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.03em}
+.bf-spark-svg{display:block;width:300px;height:54px}
+
+.bf-sect{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:-4px}
+.bf-sect .t{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.bf-legend{display:flex;gap:11px;flex-wrap:wrap;font-family:'Geist Mono',monospace;font-size:10px;color:var(--gray)}
+.bf-legend span{display:inline-flex;align-items:center;white-space:nowrap}
+.bf-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px}
+
+.bf-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex-shrink:0;position:relative;padding-top:4px}
+.bf-blk{background:var(--sub);border:1px solid var(--hair);border-radius:10px;padding:10px 11px 11px;position:relative;min-width:0;cursor:pointer;text-align:left;transition:border-color .15s,background .15s;color:inherit}
+.bf-blk:hover{border-color:rgba(255,77,46,.5);background:#151519}
+.bf-blk:focus-visible{outline:2px solid var(--verm);outline-offset:2px}
+.bf-blk .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.bf-blk .h{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;color:var(--ala);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-blk .age{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.bf-blk .row{display:flex;justify-content:space-between;margin-top:8px;font-family:'Geist Mono',monospace;font-size:11px;color:#D4D4D8;gap:4px}
+.bf-blk .row span:last-child{color:var(--gray)}
+.bf-mix{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:9px;gap:1px;background:#0B0B0D}
+.bf-mix i{display:block;height:100%}
+.bf-blk.on{border-color:var(--verm);background:rgba(255,77,46,.06);box-shadow:0 0 0 1px rgba(255,77,46,.35),0 0 22px rgba(255,77,46,.12)}
+.bf-blk.on .age{color:#FF8A72}
+.bf-blk .exp{position:absolute;top:-8px;right:8px;font-family:'Geist Mono',monospace;font-size:8.5px;letter-spacing:.1em;background:var(--verm);color:var(--obs);padding:1px 6px;border-radius:4px;font-weight:600}
+.bf-blk.on::after{content:'';position:absolute;left:50%;bottom:-13px;width:13px;height:13px;background:var(--sub);border-left:1px solid var(--verm);border-top:1px solid var(--verm);transform:translateX(-50%) rotate(45deg);z-index:2}
+
+.bf-insp{flex:1;min-height:220px;background:var(--sub);border:1px solid rgba(255,77,46,.38);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.bf-ihdr{min-height:42px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--hair);flex-shrink:0;gap:10px;flex-wrap:wrap}
+.bf-ihdr .t{font-family:'Geist Mono',monospace;font-size:12px;color:var(--ala)}
+.bf-ihdr .t b{font-weight:600;color:var(--verm)}
+.bf-ihdr .t s{text-decoration:none;color:#3F3F46;margin:0 6px}
+.bf-collapse{font-family:'Geist Mono',monospace;font-size:11px;color:var(--gray);border:1px solid var(--bd);background:transparent;border-radius:999px;padding:3px 10px;white-space:nowrap;cursor:pointer}
+.bf-collapse:hover{border-color:var(--verm);color:var(--ala)}
+.bf-table-wrap{flex:1;overflow-y:auto;min-height:0}
+.bf-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.bf-table thead th{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;font-weight:400;text-align:left;padding:8px 10px 6px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--sub);z-index:1}
+.bf-table tbody td{padding:0 10px;height:42px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;color:#E4E4E7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.bf-table td.num,.bf-table th.num{text-align:right;font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums}
+.bf-cat{display:inline-flex;align-items:center;gap:7px;font-family:'Geist Mono',monospace;font-size:11px;padding:3px 9px 3px 8px;border-radius:999px;border:1px solid var(--hair);background:var(--char);color:#D4D4D8}
+.bf-cat i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.bf-ab{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--gray);border:1px solid var(--bd);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.bf-hash{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray)}
+.bf-ifoot{margin-top:auto;padding:9px 16px 10px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.04)}
+
+/* Warming state inside Block Flow */
+.bf-warm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 24px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;gap:14px}
+.bf-warm-badge{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,77,46,.35);background:rgba(255,77,46,.07);font-family:'Geist Mono',monospace;font-size:11.5px;color:#FFD6CE}
+.bf-warm h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:20px;color:var(--ala);letter-spacing:-.01em}
+.bf-warm p{max-width:480px;font-size:13.5px;line-height:1.55;color:var(--gray)}
+.bf-warm-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.bf-warm-chip{font-family:'Geist Mono',monospace;font-size:11px;color:var(--gray);background:var(--char);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+
+/* Block Activity Mix Sidebar */
+.bf-side{display:none;flex:1;min-height:0;flex-direction:column}
+.bf-side.active{display:flex}
+.bf-sbody{flex:1;min-height:0;padding:4px 18px 16px;display:flex;flex-direction:column;overflow-y:auto}
+.bf-mrow{padding:11px 0 10px;border-bottom:1px solid var(--hair)}
+.bf-mrow .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bf-mrow .nm{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--ala);min-width:0}
+.bf-mrow .nm > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bf-mrow .nm i{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.bf-mrow .nm small{display:block;margin-top:2px;font-family:'Geist Mono',monospace;font-size:10px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.bf-mrow .ada{font-family:'Geist Mono',monospace;font-size:12px;flex-shrink:0;color:var(--ala);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bf-mrow .l2{display:flex;justify-content:space-between;margin-top:6px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--gray)}
+.bf-mbar{height:4px;border-radius:2px;background:#27272A;margin-top:6px;overflow:hidden}
+.bf-mbar i{display:block;height:100%;border-radius:2px}
+.bf-tot{display:flex;justify-content:space-between;padding:11px 0 12px;font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);gap:8px}
+.bf-tot b{color:var(--ala);font-weight:500}
+.bf-health{margin-top:auto;background:var(--sub);border:1px solid var(--hair);border-radius:12px;padding:12px 14px 11px}
+.bf-health h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.bf-health h3 .ok{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--ok);font-weight:400;display:flex;align-items:center;gap:6px}
+.bf-health h3 .ok.warn{color:var(--warn)}
+.bf-health h3 .ok i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.bf-kv{display:flex;justify-content:space-between;gap:10px;font-family:'Geist Mono',monospace;font-size:11px;padding:5.5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.bf-kv:last-child{border-bottom:none;padding-bottom:0}
+.bf-kv span{color:var(--muted);flex-shrink:0}
+.bf-kv b{font-weight:400;color:#D4D4D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width: 720px){
+  .chdr{height:auto;min-height:52px;flex-wrap:wrap;gap:8px}
+  .bf-view{padding:10px 12px 14px}
+  .bf-hero{flex-direction:column;align-items:stretch;padding:13px 14px;gap:12px;min-height:0}
+  .bf-hero .big{font-size:32px}
+  .bf-hero .subt{white-space:normal;line-height:1.4}
+  .bf-hero .r{align-items:stretch}
+  .bf-spark-top{justify-content:space-between}
+  .bf-spark-svg{width:100%;height:48px}
+  .bf-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bf-blk.on::after{display:none}
+  .bf-ihdr{padding:9px 12px}
+  .bf-ihdr .t{font-size:11px;line-height:1.45}
+  .bf-table thead{display:none}
+  .bf-table,.bf-table tbody,.bf-table tr,.bf-table td{display:block;width:100%}
+  .bf-table tbody tr{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .bf-table tbody td{height:auto;padding:0;border:none;white-space:normal;overflow:visible;text-overflow:clip}
+  .bf-table tbody td:nth-child(1){grid-column:1;justify-self:start}
+  .bf-table tbody td:nth-child(3){grid-column:2;grid-row:1;text-align:right;align-self:center;font-weight:500}
+  .bf-table tbody td:nth-child(2){grid-column:1 / -1;font-size:12px;color:#E4E4E7;line-height:1.35}
+  .bf-table tbody td:nth-child(4){grid-column:1;justify-self:start}
+  .bf-table tbody td:nth-child(5){grid-column:2;justify-self:end;font-size:11px}
+  .bf-ifoot{padding:9px 12px}
+}
+
 @media (prefers-reduced-motion: reduce){
   .view-layer,.btn-reset,.peer-pop,.warm-pill,.kpi .bar i{transition:none}
   .warm-pill .wdot{animation:none}
@@ -230,9 +350,9 @@ button,input{font-family:inherit;color:inherit}
 <div class="frame">
   <header class="hdr">
     <div class="brand">
-      <svg viewBox="0 0 28 32" aria-label="IDEFY">
-        <path d="M2 2h24v6.5H18.2V23.5H26V30H2v-6.5h7.8V8.5H2V2z" fill="#FF4D2E"/>
-        <path d="M2 2l24 0-7.8 6.5H9.8z" fill="#FF6E54" opacity=".55"/>
+      <svg viewBox="0 0 155 338" aria-label="IDEFY" role="img">
+        <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
+        <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
       </svg>
       <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Relay Node</span></div>
     </div>
@@ -275,12 +395,13 @@ button,input{font-family:inherit;color:inherit}
     <section class="card topo">
       <div class="chdr">
         <div class="ctitle">
-          <h2>Network Topology</h2>
+          <h2 id="topoTitle">Network Topology</h2>
           <span id="viewName">SOVEREIGN EARTH · GLOBE</span>
         </div>
-        <div class="toggle" role="tablist" aria-label="Topology visualization">
+        <div class="toggle" role="tablist" aria-label="Dashboard view">
           <button id="btnGlobe" class="on" role="tab" aria-selected="true" type="button">Globe</button>
           <button id="btnOrbit" role="tab" aria-selected="false" type="button">P2P Orbit</button>
+          <button id="btnBlocks" role="tab" aria-selected="false" type="button">Block Flow</button>
         </div>
       </div>
 
@@ -349,22 +470,93 @@ button,input{font-family:inherit;color:inherit}
           <span>Live Block Pulse</span>
         </div>
       </div>
+      <div class="bf-view" id="viewBlocks" aria-label="Block Flow">
+        <div class="bf-warm" id="bfWarming">
+          <div class="bf-warm-badge"><span class="bf-pulse"></span><span>Ouroboros LocalChainSync</span></div>
+          <h3 id="bfWarmTitle">Listening to Ouroboros LocalChainSync…</h3>
+          <p id="bfWarmDesc">Waiting for the next sealed block from cardano-node over the local Unix socket. Blocks are decoded from CBOR in memory with zero external API calls.</p>
+          <div class="bf-warm-meta">
+            <span class="bf-warm-chip" id="bfWarmSock">Socket: /ipc/node.socket</span>
+            <span class="bf-warm-chip" id="bfWarmWindow">Window: 12 sealed blocks in RAM</span>
+            <span class="bf-warm-chip">External APIs: 0</span>
+          </div>
+        </div>
+
+        <div id="bfLiveWrap" class="bf-hidden" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
+          <div class="bf-hero">
+            <div class="l">
+              <div class="bf-hlabel"><span class="bf-pulse"></span>Live relay pulse</div>
+              <div class="big"><span id="bfRate">—</span> <em>blocks/min</em></div>
+              <div class="subt" id="bfSubt">Tip-following LocalChainSync · node.socket (zero external APIs)</div>
+            </div>
+            <div class="r">
+              <div class="bf-spark-top">
+                <span class="bf-hlabel">Last 12 blocks · size</span>
+                <span class="bf-mpill" id="bfMempool">MEMPOOL: —</span>
+              </div>
+              <svg class="bf-spark-svg" viewBox="0 0 300 54" id="bfSpark" aria-label="Recent block sizes"></svg>
+              <div class="bf-spark-cap">bar height = block size · oldest → newest</div>
+            </div>
+          </div>
+
+          <div class="bf-sect">
+            <span class="t">Recent sealed blocks · newest first</span>
+            <div class="bf-legend">
+              <span><i style="background:var(--c-ada)"></i>Native ADA</span>
+              <span><i style="background:var(--c-stab)"></i>Stablecoin</span>
+              <span><i style="background:var(--c-defi)"></i>DeFi / DEX</span>
+              <span><i style="background:var(--c-nft)"></i>NFT / CNFT</span>
+              <span><i style="background:var(--c-gov)"></i>Staking / Gov</span>
+            </div>
+          </div>
+
+          <div class="bf-strip" id="bfStrip" role="list" aria-label="Last 6 sealed blocks"></div>
+
+          <div class="bf-insp bf-hidden" id="bfInspector" aria-live="polite">
+            <div class="bf-ihdr">
+              <div class="t" id="bfInspTitle">—</div>
+              <button class="bf-collapse" id="bfCollapseBtn" type="button">Collapse ▲</button>
+            </div>
+            <div class="bf-table-wrap">
+              <table class="bf-table">
+                <colgroup><col style="width:130px"><col><col style="width:105px"><col style="width:128px"><col style="width:94px"></colgroup>
+                <thead><tr><th>Category</th><th>Decoded Activity</th><th class="num">Exact ADA</th><th>Assets</th><th>Tx Hash</th></tr></thead>
+                <tbody id="bfTxBody"></tbody>
+              </table>
+            </div>
+            <div class="bf-ifoot">
+              <span id="bfInspMore">—</span>
+              <span>Decoded locally from CBOR · no raw JSON</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <aside class="card side">
-      <div class="chdr">
-        <div class="ctitle"><h2>Live Peer Activity</h2></div>
-        <div class="cbadge" id="peerCountBadge">0 active sockets</div>
-      </div>
-      <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">RTT</span><span class="pp">Propag.</span></div>
-      <div class="plist" id="plist"></div>
-      <div class="sfoot">
-        <div class="lbl">Peer Tiers · Ouroboros P2P Governor</div>
-        <div class="tiers">
-          <div class="tier"><div class="k">HOT · ACTIVE</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierHot">—</span></div></div>
-          <div class="tier"><div class="k">WARM · STANDBY</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierWarm">—</span></div></div>
-          <div class="tier"><div class="k">COLD · KNOWN</div><div class="v"><i style="background:var(--muted)"></i><span id="tierCold">—</span></div></div>
+      <div id="sidePeers" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="chdr">
+          <div class="ctitle"><h2>Live Peer Activity</h2></div>
+          <div class="cbadge" id="peerCountBadge">0 active sockets</div>
         </div>
+        <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">RTT</span><span class="pp">Propag.</span></div>
+        <div class="plist" id="plist"></div>
+        <div class="sfoot">
+          <div class="lbl">Peer Tiers · Ouroboros P2P Governor</div>
+          <div class="tiers">
+            <div class="tier"><div class="k">HOT · ACTIVE</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierHot">—</span></div></div>
+            <div class="tier"><div class="k">WARM · STANDBY</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierWarm">—</span></div></div>
+            <div class="tier"><div class="k">COLD · KNOWN</div><div class="v"><i style="background:var(--muted)"></i><span id="tierCold">—</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sideBlockMix" class="bf-side">
+        <div class="chdr">
+          <div class="ctitle"><h2>Block Activity Mix</h2><span>Last 6 blocks</span></div>
+          <div class="cbadge" id="bfMixBadge">0 tx</div>
+        </div>
+        <div class="bf-sbody" id="bfMixBody"></div>
       </div>
     </aside>
   </main>
@@ -374,7 +566,7 @@ button,input{font-family:inherit;color:inherit}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.1.2</span></h2>
+      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.2.0</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mbody">
@@ -440,7 +632,8 @@ button,input{font-family:inherit;color:inherit}
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = motionQuery.matches;
 
-  let currentView = qs.get('view') === 'orbit' ? 'orbit' : 'globe';
+  const rawView = (qs.get('view') || '').toLowerCase();
+  let currentView = rawView === 'orbit' ? 'orbit' : (rawView === 'blocks' || rawView === 'blockflow' ? 'blocks' : 'globe');
   let latestStatus = null;
   let lastBlockSeen = null;
   let blockPulseUntil = 0;
@@ -482,6 +675,12 @@ button,input{font-family:inherit;color:inherit}
   const orbitSvg = document.getElementById('orbitSvg');
   const btnGlobe = document.getElementById('btnGlobe');
   const btnOrbit = document.getElementById('btnOrbit');
+  const btnBlocks = document.getElementById('btnBlocks');
+  const topoTitleEl = document.getElementById('topoTitle');
+  const legendEl = document.getElementById('legend');
+  const viewBlocksEl = document.getElementById('viewBlocks');
+  const sidePeersEl = document.getElementById('sidePeers');
+  const sideBlockMixEl = document.getElementById('sideBlockMix');
   const btnResetView = document.getElementById('btnResetView');
   const viewNameEl = document.getElementById('viewName');
   const hudViewEl = document.getElementById('hudView');
@@ -656,25 +855,41 @@ button,input{font-family:inherit;color:inherit}
   }
 
   function setView(v){
-    currentView = v === 'orbit' ? 'orbit' : 'globe';
+    currentView = v === 'orbit' ? 'orbit' : (v === 'blocks' ? 'blocks' : 'globe');
+    const isBlocks = currentView === 'blocks';
     stage.dataset.view = currentView;
     btnGlobe.classList.toggle('on', currentView === 'globe');
     btnOrbit.classList.toggle('on', currentView === 'orbit');
+    btnBlocks.classList.toggle('on', isBlocks);
     btnGlobe.setAttribute('aria-selected', String(currentView === 'globe'));
     btnOrbit.setAttribute('aria-selected', String(currentView === 'orbit'));
+    btnBlocks.setAttribute('aria-selected', String(isBlocks));
     stage.classList.toggle('draggable', currentView === 'globe');
+    stage.classList.toggle('bf-hidden', isBlocks);
+    legendEl.classList.toggle('bf-hidden', isBlocks);
+    viewBlocksEl.classList.toggle('active', isBlocks);
+    sidePeersEl.classList.toggle('bf-hidden', isBlocks);
+    sideBlockMixEl.classList.toggle('active', isBlocks);
     viewGlobeEl.classList.toggle('active', currentView === 'globe');
     viewOrbitEl.classList.toggle('active', currentView === 'orbit');
-    viewNameEl.textContent = currentView === 'globe' ? 'SOVEREIGN EARTH · GLOBE' : 'P2P ORBIT · PEER TIERS BY RTT';
-    updateHUD(latestStatus);
-    updateResetVisibility();
-    if(currentView === 'orbit'){
-      buildOrbitIfNeeded(latestStatus, true);
+    topoTitleEl.textContent = isBlocks ? 'Block Flow' : 'Network Topology';
+    viewNameEl.textContent = currentView === 'globe'
+      ? 'SOVEREIGN EARTH · GLOBE'
+      : (currentView === 'orbit' ? 'P2P ORBIT · PEER TIERS BY RTT' : 'TIP-FOLLOWING · SEALED BLOCKS');
+    if(!isBlocks){
+      updateHUD(latestStatus);
+      updateResetVisibility();
+      if(currentView === 'orbit'){
+        buildOrbitIfNeeded(latestStatus, true);
+      }
+      updatePopover();
+    } else {
+      pollBlocks();
     }
-    updatePopover();
   }
   btnGlobe.addEventListener('click', () => setView('globe'));
   btnOrbit.addEventListener('click', () => setView('orbit'));
+  btnBlocks.addEventListener('click', () => setView('blocks'));
 
   function isAwayFromHome(){
     return Math.abs(angleDiff(globeRot[0], homeRot[0])) > 3.5 || Math.abs(globeRot[1] - homeRot[1]) > 2.5;
@@ -1766,11 +1981,224 @@ button,input{font-family:inherit;color:inherit}
     }
   });
 
+
+  // ---------- Block Flow (Ouroboros LocalChainSync) ----------
+  const BF_COLORS = {
+    native_ada: '#E4DEC8',
+    stablecoin: '#7BA7C9',
+    defi_dex: '#D49B4B',
+    nft_cnft: '#9B7EC8',
+    staking_gov: '#6FA88A'
+  };
+  let latestBlocksSnap = null;
+  let expandedBlockNum = null;
+  let userCollapsedBlock = false;
+  let lastBlockRenderSig = '';
+
+  function fmtAdaShort(lovelace){
+    const ada = (lovelace || 0) / 1e6;
+    if(ada >= 1e6) return (ada / 1e6).toFixed(2) + 'M ₳';
+    if(ada >= 1e4) return Math.round(ada / 1e3) + 'K ₳';
+    if(ada >= 100) return Math.round(ada).toLocaleString('en-US') + ' ₳';
+    return ada.toFixed(2) + ' ₳';
+  }
+  function fmtAdaExact(lovelace){
+    const ada = (lovelace || 0) / 1e6;
+    if(ada >= 100) return Math.round(ada).toLocaleString('en-US') + ' ₳';
+    return ada.toFixed(2) + ' ₳';
+  }
+  function fmtAgeSec(unixSec){
+    if(!unixSec) return '—';
+    const d = Math.max(0, Math.round(Date.now() / 1000 - unixSec));
+    if(d < 120) return '+' + d + 's';
+    if(d < 3600) return '+' + Math.floor(d / 60) + 'm';
+    return '+' + Math.floor(d / 3600) + 'h';
+  }
+
+  function renderBlockFlow(snap){
+    latestBlocksSnap = snap;
+    const warmEl = document.getElementById('bfWarming');
+    const liveEl = document.getElementById('bfLiveWrap');
+    const mixBadge = document.getElementById('bfMixBadge');
+    const mixBody = document.getElementById('bfMixBody');
+
+    const blocks = (snap && Array.isArray(snap.recentBlocks)) ? snap.recentBlocks : [];
+    const isLive = snap && snap.status === 'live' && blocks.length > 0;
+
+    // Always render sidebar health & mix
+    const mix = (snap && snap.activityMix) ? snap.activityMix : { totalTx: 0, totalLovelace: 0, categories: [], blockCount: 0 };
+    mixBadge.textContent = (mix.totalTx || 0).toLocaleString('en-US') + ' tx';
+
+    const cats = Array.isArray(mix.categories) ? mix.categories : [];
+    const maxLov = Math.max(1, ...cats.map(c => c.lovelace || 0));
+    const healthOk = snap && snap.status === 'live';
+    const healthLabel = healthOk ? 'Healthy' : (snap && snap.status === 'disconnected' ? 'Reconnecting' : 'Warming');
+
+    let mixHtml = '';
+    if(cats.length > 0 && mix.totalTx > 0){
+      mixHtml += cats.map(c => {
+        const col = BF_COLORS[c.category] || '#A1A1AA';
+        const pct = Math.max(2, Math.min(100, ((c.lovelace || 0) / maxLov) * 100));
+        return '<div class="bf-mrow">' +
+          '<div class="l1">' +
+            '<span class="nm"><i style="background:' + col + '"></i><span>' + escHtml(c.longName || c.label) +
+            (c.subtitle ? '<small>' + escHtml(c.subtitle) + '</small>' : '') + '</span></span>' +
+            '<span class="ada">' + escHtml(fmtAdaShort(c.lovelace)) + '</span>' +
+          '</div>' +
+          '<div class="l2"><span>' + (c.txCount || 0) + ' tx</span><span>' + (c.sharePct || 0).toFixed(0) + '% of ₳ moved</span></div>' +
+          '<div class="bf-mbar"><i style="width:' + pct.toFixed(1) + '%;background:' + col + '"></i></div>' +
+        '</div>';
+      }).join('');
+      mixHtml += '<div class="bf-tot"><span>Total · ' + (mix.totalTx || 0) + ' tx</span><span><b>' + escHtml(fmtAdaShort(mix.totalLovelace)) + '</b> exact on-chain</span></div>';
+    } else {
+      mixHtml += '<div style="padding:18px 0;font-family:\'Geist Mono\',monospace;font-size:11.5px;color:var(--muted);line-height:1.55">Category mix will populate automatically as sealed blocks arrive from cardano-node.</div>';
+    }
+
+    mixHtml += '<div class="bf-health">' +
+      '<h3>Local Decoder Health<span class="ok' + (healthOk ? '' : ' warn') + '"><i></i>' + escHtml(healthLabel) + '</span></h3>' +
+      '<div class="bf-kv" style="margin-top:6px"><span>Source</span><b>' + escHtml((snap && snap.socketPath ? snap.socketPath : '/ipc/node.socket') + ' (RO)') + '</b></div>' +
+      '<div class="bf-kv"><span>Protocol</span><b>' + escHtml(snap && snap.protocol ? snap.protocol : 'Ouroboros LocalChainSync') + '</b></div>' +
+      '<div class="bf-kv"><span>Window</span><b>' + (snap && snap.windowSize ? snap.windowSize : 12) + ' sealed blocks in RAM</b></div>' +
+      '<div class="bf-kv"><span>External API calls</span><b style="color:#5EEAD4">' + (snap && snap.externalApiCalls != null ? snap.externalApiCalls : 0) + '</b></div>' +
+    '</div>';
+    mixBody.innerHTML = mixHtml;
+
+    if(!isLive){
+      warmEl.classList.remove('bf-hidden');
+      liveEl.classList.add('bf-hidden');
+      const sockEl = document.getElementById('bfWarmSock');
+      if(sockEl && snap && snap.socketPath) sockEl.textContent = 'Socket: ' + snap.socketPath;
+      return;
+    }
+
+    warmEl.classList.add('bf-hidden');
+    liveEl.classList.remove('bf-hidden');
+
+    // Default: newest block expanded unless user explicitly collapsed or picked another still in view
+    const stripBlocks = blocks.slice(0, 6);
+    if(!userCollapsedBlock){
+      const stillVisible = stripBlocks.some(b => b.blockNumber === expandedBlockNum);
+      if(!stillVisible) expandedBlockNum = stripBlocks[0].blockNumber;
+    }
+
+    document.getElementById('bfRate').textContent = (snap.blocksPerMin > 0 ? snap.blocksPerMin.toFixed(1) : '—');
+    document.getElementById('bfSubt').textContent = 'Tip-following LocalChainSync · ' + (snap.socketPath || 'node.socket') + ' (zero external APIs)';
+    document.getElementById('bfMempool').textContent = snap.mempoolPending != null
+      ? ('MEMPOOL: ' + snap.mempoolPending + ' pending')
+      : 'MEMPOOL: quiet';
+
+    // 12-block size heartbeat SVG (oldest -> newest)
+    const sparkBlocks = blocks.slice(0, 12).reverse();
+    const maxSz = Math.max(1, ...sparkBlocks.map(b => b.sizeBytes || 0));
+    const sparkSvg = document.getElementById('bfSpark');
+    const barW = 19, gap = 6;
+    const totalW = sparkBlocks.length * barW + Math.max(0, sparkBlocks.length - 1) * gap;
+    const startX = Math.max(0, 300 - totalW);
+    sparkSvg.innerHTML = sparkBlocks.map((b, i) => {
+      const h = Math.max(6, Math.round(((b.sizeBytes || 0) / maxSz) * 46));
+      const x = startX + i * (barW + gap);
+      const y = 52 - h;
+      const isNewest = i === sparkBlocks.length - 1;
+      const fill = isNewest ? '#FF4D2E' : (i >= sparkBlocks.length - 3 ? '#52525B' : '#2E2E34');
+      return '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="3" fill="' + fill + '"><title>Block #' + b.blockNumber + ' · ' + ((b.sizeBytes || 0) / 1000).toFixed(1) + ' KB</title></rect>';
+    }).join('');
+
+    // Render recent-blocks strip (up to 6 newest)
+    const stripEl = document.getElementById('bfStrip');
+    stripEl.innerHTML = stripBlocks.map(b => {
+      const isOn = !userCollapsedBlock && b.blockNumber === expandedBlockNum;
+      const cc = b.categoryCounts || {};
+      const segs = ['native_ada', 'stablecoin', 'defi_dex', 'nft_cnft', 'staking_gov']
+        .map(k => (cc[k] > 0 ? '<i style="flex:' + cc[k] + ';background:' + BF_COLORS[k] + '"></i>' : ''))
+        .join('');
+      return '<button type="button" class="bf-blk' + (isOn ? ' on' : '') + '" data-blk="' + b.blockNumber + '" aria-expanded="' + String(isOn) + '">' +
+        (isOn ? '<span class="exp">EXPANDED</span>' : '') +
+        '<div class="top"><span class="h">#' + Number(b.blockNumber).toLocaleString('en-US') + '</span><span class="age">' + fmtAgeSec(b.sealedAt) + '</span></div>' +
+        '<div class="row"><span>' + ((b.sizeBytes || 0) / 1000).toFixed(1) + ' KB</span><span>' + (b.txCount || 0) + ' tx</span></div>' +
+        '<div class="bf-mix">' + (segs || '<i style="flex:1;background:#27272A"></i>') + '</div>' +
+      '</button>';
+    }).join('');
+
+    stripEl.querySelectorAll('.bf-blk').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const num = Number(btn.dataset.blk);
+        if(!userCollapsedBlock && expandedBlockNum === num){
+          userCollapsedBlock = true;
+        } else {
+          userCollapsedBlock = false;
+          expandedBlockNum = num;
+        }
+        renderBlockFlow(latestBlocksSnap);
+      });
+    });
+
+    // Render inline expanded block inspector
+    const inspEl = document.getElementById('bfInspector');
+    const selected = !userCollapsedBlock ? stripBlocks.find(b => b.blockNumber === expandedBlockNum) : null;
+    if(!selected){
+      inspEl.classList.add('bf-hidden');
+      return;
+    }
+    inspEl.classList.remove('bf-hidden');
+    const maxBytes = selected.maxBlockBytes || 90112;
+    const fillPct = Math.min(100, Math.round(((selected.sizeBytes || 0) / maxBytes) * 100));
+    document.getElementById('bfInspTitle').innerHTML =
+      '<b>Block #' + Number(selected.blockNumber).toLocaleString('en-US') + '</b>' +
+      '<s>·</s>Sealed ' + fmtAgeSec(selected.sealedAt).replace('+', '') + ' ago' +
+      '<s>·</s>' + ((selected.sizeBytes || 0) / 1000).toFixed(1) + ' KB (' + fillPct + '% full)' +
+      '<s>·</s>' + (selected.txCount || 0) + ' transactions' +
+      '<s>·</s>' + escHtml(fmtAdaShort(selected.totalLovelace)) + ' moved';
+
+    const txs = Array.isArray(selected.transactions) ? selected.transactions : [];
+    const tbody = document.getElementById('bfTxBody');
+    if(txs.length === 0){
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center">Empty block (0 transactions)</td></tr>';
+    } else {
+      tbody.innerHTML = txs.map(tx => {
+        const col = BF_COLORS[tx.category] || '#A1A1AA';
+        const assets = Array.isArray(tx.assets) && tx.assets.length > 0
+          ? tx.assets.slice(0, 2).map(a => '<span class="bf-ab">' + escHtml(a.name) + ' ×' + escHtml(a.quantity) + '</span>').join(' ')
+          : '<span class="bf-ab">—</span>';
+        return '<tr>' +
+          '<td><span class="bf-cat"><i style="background:' + col + '"></i>' + escHtml(tx.categoryLabel || tx.category) + '</span></td>' +
+          '<td title="' + escHtml(tx.summary || '') + '">' + escHtml(tx.summary || 'Transaction') + '</td>' +
+          '<td class="num">' + escHtml(fmtAdaExact(tx.lovelace)) + '</td>' +
+          '<td>' + assets + '</td>' +
+          '<td class="bf-hash" title="' + escHtml(tx.hash || '') + '">' + escHtml(tx.shortHash || '—') + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+    const remaining = Math.max(0, (selected.txCount || 0) - txs.length);
+    document.getElementById('bfInspMore').textContent = remaining > 0
+      ? ('+ ' + remaining + ' more transactions in this block')
+      : ('Showing all ' + txs.length + ' decoded transactions in this block');
+  }
+
+  document.getElementById('bfCollapseBtn').addEventListener('click', () => {
+    userCollapsedBlock = true;
+    renderBlockFlow(latestBlocksSnap);
+  });
+
+  async function pollBlocks(){
+    try {
+      const r = await fetch('/api/blocks', {cache: 'no-store'});
+      if(r.ok){
+        const snap = await r.json();
+        const sig = JSON.stringify([snap.status, snap.blocksPerMin, snap.mempoolPending, (snap.recentBlocks || []).map(b => b.blockNumber)]);
+        if(sig !== lastBlockRenderSig || currentView === 'blocks'){
+          lastBlockRenderSig = sig;
+          renderBlockFlow(snap);
+        }
+      }
+    } catch(_e){}
+  }
+
   // Init
   setView(currentView);
   loadWorld();
   poll();
   setInterval(poll, 4000);
+  setInterval(() => { if(currentView === 'blocks') pollBlocks(); }, 5000);
   requestAnimationFrame(tick);
   if(qs.get('settings') === '1'){
     openSettings();

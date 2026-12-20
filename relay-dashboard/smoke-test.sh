@@ -117,7 +117,7 @@ B="http://127.0.0.1:$D1"
 check "/healthz 200" 200 "$(code $B/healthz)"
 check "/api/health 200" 200 "$(code $B/api/health)"
 HJSON=$(curl -s $B/api/health)
-check "dashboardVersion 0.1.2" 0.1.2 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
+check "dashboardVersion 0.2.0" 0.2.0 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
 
 S=$(curl -s $B/api/status)
 check "state synced" synced "$(echo "$S" | j 'd["state"]')"
@@ -198,6 +198,36 @@ check "font geist-mono served" 200 "$(code $B/assets/fonts/geist-mono.woff2)"
 check "favicon served" 200 "$(code $B/favicon.svg)"
 check "asset traversal blocked" 307 "$(curl -s -o /dev/null -w %{http_code} --path-as-is $B/assets/../main.go)"
 if echo "$H" | grep -Eq 'https?://(fonts|cdn|unpkg)'; then check "no external CDN refs" none found; else check "no external CDN refs" none none; fi
+
+
+echo "== v0.2.0 Block Flow UI & warming /api/blocks"
+contains "v0.2.0 Block Flow toggle button" "$H" 'id="btnBlocks"'
+contains "v0.2.0 Block Flow view panel" "$H" 'id="viewBlocks"'
+contains "v0.2.0 Block Activity Mix sidebar" "$H" 'id="sideBlockMix"'
+contains "v0.2.0 official IDEFY The Break SVG" "$H" 'viewBox="0 0 155 338"'
+check "/api/blocks 200 (warming)" 200 "$(code $B/api/blocks)"
+BW=$(curl -s $B/api/blocks)
+check "warming blocks status" warming "$(echo "$BW" | j 'd["status"]')"
+check "warming blocks protocol" "Ouroboros LocalChainSync" "$(echo "$BW" | j 'd["protocol"]')"
+check "warming blocks externalApiCalls 0" 0 "$(echo "$BW" | j 'd["externalApiCalls"]')"
+check "warming blocks windowSize 12" 12 "$(echo "$BW" | j 'd["windowSize"]')"
+check "warming blocks recentBlocks empty" 0 "$(echo "$BW" | j 'len(d["recentBlocks"])')"
+
+echo "== v0.2.0 Block Flow demo mode (IDEFY_BLOCKFLOW_DEMO=1)"
+DATA_BF="$TMP/data_bf"; mkdir -p "$DATA_BF"
+D_BF=$(freeport)
+PORT="$D_BF" NODE_METRICS_URL="http://127.0.0.1:$MP/metrics" NODE_EKG_ADDR="off" CARDANO_NETWORK="Mainnet" DASHBOARD_DATA_DIR="$DATA_BF" HOST_P2P_PORT="30001" IDEFY_BLOCKFLOW_DEMO="1" "$TMP/dashboard" >"$TMP/dash-$D_BF.log" 2>&1 &
+PIDS+=($!)
+for _ in $(seq 1 30); do curl -sf "http://127.0.0.1:$D_BF/healthz" >/dev/null && break; sleep 0.1; done
+BD=$(curl -s http://127.0.0.1:$D_BF/api/blocks)
+check "demo blocks status live" live "$(echo "$BD" | j 'd["status"]')"
+check "demo blocks count 12" 12 "$(echo "$BD" | j 'len(d["recentBlocks"])')"
+check "demo blocksPerMin > 0" True "$(echo "$BD" | j 'd["blocksPerMin"] > 0')"
+check "demo externalApiCalls 0" 0 "$(echo "$BD" | j 'd["externalApiCalls"]')"
+check "demo networkMagic Mainnet" 764824073 "$(echo "$BD" | j 'd["networkMagic"]')"
+check "demo activityMix 5 categories" 5 "$(echo "$BD" | j 'len(d["activityMix"]["categories"])')"
+check "demo newest block decoded txs > 0" True "$(echo "$BD" | j 'len(d["recentBlocks"][0]["transactions"]) > 0')"
+check "demo decoded tx has summary" True "$(echo "$BD" | j 'len(d["recentBlocks"][0]["transactions"][0]["summary"]) > 0')"
 
 echo "== bootstrapping node (metrics up, slot 0, no peers snapshot)"
 DATA2="$TMP/data2"; mkdir -p "$DATA2"
