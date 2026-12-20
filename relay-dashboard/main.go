@@ -1,4 +1,4 @@
-// IDEFY Cardano Relay Node - status dashboard (v0.2.0).
+// IDEFY Cardano Relay Node - status dashboard (v0.2.1).
 // Zero-dependency Go HTTP server: Concept 4 Sovereign Earth + P2P Orbit UI,
 // embedded self-hosted D3/TopoJSON/world atlas/fonts, live Prometheus metrics
 // from cardano-node 11.2.4, real kernel TCP socket RTT ingestion from
@@ -32,7 +32,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.2.0"
+const dashboardVersion = "0.2.1"
 
 var startedAt = time.Now()
 
@@ -51,14 +51,14 @@ func envOr(k, d string) string {
 }
 
 type config struct {
-	port        string
-	metricsURL  string
-	ekgAddr     string
-	network     string
-	inbound     bool
-	hostP2PPort int
-	ledgerDB    string
-	nodeVersion string
+	port          string
+	metricsURL    string
+	ekgAddr       string
+	network       string
+	inbound       bool
+	hostP2PPort   int
+	ledgerDB      string
+	nodeVersion   string
 	dataDir       string
 	peersPath     string
 	socketPath    string
@@ -75,14 +75,14 @@ func loadConfig() config {
 		hostPort = 30001
 	}
 	return config{
-		port:        envOr("PORT", "3202"),
-		metricsURL:  envOr("NODE_METRICS_URL", "http://node:12798/metrics"),
-		ekgAddr:     envOr("NODE_EKG_ADDR", "node:12788"),
-		network:     envOr("CARDANO_NETWORK", "Preprod"),
-		inbound:     strings.EqualFold(envOr("INBOUND_P2P", "disabled"), "enabled"),
-		hostP2PPort: hostPort,
-		ledgerDB:    envOr("LEDGER_DB_BACKEND", "UTxO-HD LSM"),
-		nodeVersion: envOr("CARDANO_NODE_VERSION", "11.2.4"),
+		port:          envOr("PORT", "3202"),
+		metricsURL:    envOr("NODE_METRICS_URL", "http://node:12798/metrics"),
+		ekgAddr:       envOr("NODE_EKG_ADDR", "node:12788"),
+		network:       envOr("CARDANO_NETWORK", "Preprod"),
+		inbound:       strings.EqualFold(envOr("INBOUND_P2P", "disabled"), "enabled"),
+		hostP2PPort:   hostPort,
+		ledgerDB:      envOr("LEDGER_DB_BACKEND", "UTxO-HD LSM"),
+		nodeVersion:   envOr("CARDANO_NODE_VERSION", "11.2.4"),
 		dataDir:       dataDir,
 		peersPath:     peersPath,
 		socketPath:    resolveSocketPath(),
@@ -486,31 +486,31 @@ type relayLoc struct {
 }
 
 type status struct {
-	DashboardVersion   string      `json:"dashboardVersion"`
-	App                string      `json:"app"`
-	NodeVersion        string      `json:"nodeVersion"`
-	LedgerBackend      string      `json:"ledgerBackend"`
-	Network            string      `json:"network"`
-	State              string      `json:"state"` // offline | bootstrapping | syncing | synced | reloading
-	MetricsReachable   bool        `json:"metricsReachable"`
-	EKGReachable       bool        `json:"ekgReachable"`
-	InboundP2P         string      `json:"inboundP2P"` // disabled | enabled
-	P2PMode            string      `json:"p2pMode"`
-	HostP2PPort        int         `json:"hostP2PPort"`
-	ReloadPending      bool        `json:"reloadPending"`
-	Relay              relayLoc    `json:"relay"`
-	Chain              chain       `json:"chain"`
-	Peers              peers       `json:"peers"`
-	PeerList           []peerEntry `json:"peerList"`
-	MedianRttMs        *float64    `json:"medianRttMs"`
-	SocketOutbound     int         `json:"socketOutbound"`
-	SocketInbound      int         `json:"socketInbound"`
-	PeersSnapshotAge   *int64      `json:"peersSnapshotAgeSeconds"`
-	PeersSource        string      `json:"peersSource,omitempty"`
-	MemoryBytes        *int64      `json:"memoryBytes"`
-	NodeUptimeSec      *int64      `json:"nodeUptimeSeconds"`
-	Notes              []string    `json:"notes"`
-	UpdatedAt          string      `json:"updatedAt"`
+	DashboardVersion string      `json:"dashboardVersion"`
+	App              string      `json:"app"`
+	NodeVersion      string      `json:"nodeVersion"`
+	LedgerBackend    string      `json:"ledgerBackend"`
+	Network          string      `json:"network"`
+	State            string      `json:"state"` // offline | bootstrapping | syncing | synced | reloading
+	MetricsReachable bool        `json:"metricsReachable"`
+	EKGReachable     bool        `json:"ekgReachable"`
+	InboundP2P       string      `json:"inboundP2P"` // disabled | enabled
+	P2PMode          string      `json:"p2pMode"`
+	HostP2PPort      int         `json:"hostP2PPort"`
+	ReloadPending    bool        `json:"reloadPending"`
+	Relay            relayLoc    `json:"relay"`
+	Chain            chain       `json:"chain"`
+	Peers            peers       `json:"peers"`
+	PeerList         []peerEntry `json:"peerList"`
+	MedianRttMs      *float64    `json:"medianRttMs"`
+	SocketOutbound   int         `json:"socketOutbound"`
+	SocketInbound    int         `json:"socketInbound"`
+	PeersSnapshotAge *int64      `json:"peersSnapshotAgeSeconds"`
+	PeersSource      string      `json:"peersSource,omitempty"`
+	MemoryBytes      *int64      `json:"memoryBytes"`
+	NodeUptimeSec    *int64      `json:"nodeUptimeSeconds"`
+	Notes            []string    `json:"notes"`
+	UpdatedAt        string      `json:"updatedAt"`
 }
 
 type server struct {
