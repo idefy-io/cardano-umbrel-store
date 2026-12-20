@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-4"
+version: "11.2.4-5"
 tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
 description: >-
   Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
@@ -25,10 +25,10 @@ description: >-
   included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
   API. This is a relay, not a stake pool, and it holds no signing keys.
 releaseNotes: >-
-  Dashboard v0.1.2 topology polish: a 3x denser Sovereign Earth globe
-  (2,361 to 7,094 land dots), interactive drag with inertia, directional
-  Outbound and Inbound peer flows, and land-bounded peer jitter, plus a
-  cleaned-up live README. Engine remains cardano-node 11.2.4.
+  Dashboard v0.2.0 adds Block Flow, a live LocalChainSync view of newly sealed
+  blocks, with a 6-block strip that expands into a decoded transaction
+  inspector, a Block Activity Mix, and the official IDEFY "The Break" brand
+  mark. Engine remains cardano-node 11.2.4.
 developer: IDEFY
 website: https://github.com/IntersectMBO/cardano-node
 dependencies: []
