@@ -71,7 +71,7 @@ func (c *RPCClient) Call(ctx context.Context, method string, params any, out any
 		return 0, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "idefy-midnight-watch/0.1.0")
+	req.Header.Set("User-Agent", "idefy-midnight-watch/"+resolvedAppVersion())
 	if c.token != "" {
 		req.Header.Set("project_id", c.token)
 	}
@@ -304,23 +304,23 @@ func summarizeExtrinsics(extrinsics []string) []ExtrinsicSummary {
 		if len(preview) > 34 {
 			preview = preview[:34] + "…"
 		}
-		kind := "Extrinsic"
+		kind := "Activity"
 		detail := ""
 		if err == nil && len(raw) >= 4 {
 			if _, n, ok := decodeCompactUint(raw); ok && n < len(raw) {
 				body := raw[n:]
 				if len(body) >= 3 && (body[0]&0x80) != 0 {
-					kind = "Signed Extrinsic"
+					kind = "Transaction"
 				} else if len(body) >= 3 {
 					if body[2] == 0x00 && (body[1] == 0x01 || body[1] == 0x03) {
 						if ts, used, ok := decodeCompactUint(body[3:]); ok && 3+used == len(body) && ts >= 1704067200000 && ts <= 2208988800000 {
-							kind = "Timestamp::set"
+							kind = "Block time stamp"
 							detail = time.UnixMilli(int64(ts)).UTC().Format(time.RFC3339)
 						} else {
-							kind = "Inherent / Bare"
+							kind = "Built-in block data"
 						}
 					} else {
-						kind = fmt.Sprintf("Inherent / Bare (pallet %d, call %d)", body[1], body[2])
+						kind = "Built-in block data"
 					}
 				}
 			}

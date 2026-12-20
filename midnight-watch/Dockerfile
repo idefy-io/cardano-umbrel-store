@@ -1,5 +1,5 @@
-# IDEFY Midnight Network Watch - lightweight public RPC network monitor (zero local node).
-# Build from this directory: docker build -t idefy-midnight-watch:0.1.0 .
+# IDEFY Midnight Network Watch — watches the Midnight Network (does not run a node).
+# Build from this directory: docker build -t idefy-midnight-watch:0.1.2 .
 FROM golang:1.27-alpine AS build
 RUN apk add --no-cache ca-certificates
 WORKDIR /src

@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -33,41 +32,41 @@ var NetworkPresets = []NetworkPreset{
 	{
 		ID:              NetworkPreview,
 		Label:           "Midnight Preview",
-		Badge:           "Public RPC · Free · No Key",
+		Badge:           "Practice network · No setup",
 		DefaultWSURL:    "wss://rpc.preview.midnight.network",
 		DefaultHTTPURL:  "https://rpc.preview.midnight.network",
 		RequiresToken:   false,
-		ProviderNote:    "Default unauthenticated public RPC hosted by Midnight. Works out of the box with zero API keys.",
+		ProviderNote:    "Preview is Midnight's practice network, where new features get tried first. It works right away with no setup.",
 		ExplorerBaseURL: "https://midnight-preview.subscan.io",
 	},
 	{
 		ID:              NetworkMainnet,
 		Label:           "Midnight Mainnet",
-		Badge:           "Blockfrost / Custom RPC",
+		Badge:           "Real live network · Free Blockfrost key",
 		DefaultWSURL:    "wss://rpc.midnight-mainnet.blockfrost.io",
 		DefaultHTTPURL:  "https://rpc.midnight-mainnet.blockfrost.io",
 		RequiresToken:   true,
-		ProviderNote:    "Midnight retired unauthenticated Mainnet RPC in Nov 2026. Supply a Blockfrost Midnight Mainnet project token or your own Tier 2 node RPC URL.",
+		ProviderNote:    "Mainnet is the real, live Midnight network. To watch it, add a free Blockfrost key made for Mainnet. Follow the steps below.",
 		ExplorerBaseURL: "https://midnight.subscan.io",
 	},
 	{
 		ID:              NetworkPreprod,
 		Label:           "Midnight Preprod",
-		Badge:           "Blockfrost / Custom RPC",
+		Badge:           "Dress rehearsal · Free Blockfrost key",
 		DefaultWSURL:    "wss://rpc.midnight-preprod.blockfrost.io",
 		DefaultHTTPURL:  "https://rpc.midnight-preprod.blockfrost.io",
 		RequiresToken:   true,
-		ProviderNote:    "Midnight retired unauthenticated Preprod RPC in Nov 2026. Supply a Blockfrost Midnight Preprod project token or your own Tier 2 node RPC URL.",
+		ProviderNote:    "Preprod is Midnight's dress-rehearsal network, the final test run before changes go live. To watch it, add a free Blockfrost key made for Preprod. Follow the steps below.",
 		ExplorerBaseURL: "https://midnight-preprod.subscan.io",
 	},
 	{
 		ID:              NetworkCustom,
-		Label:           "Custom Local Node RPC",
-		Badge:           "Self-Hosted Tier 2",
+		Label:           "My Own Midnight Node",
+		Badge:           "Advanced",
 		DefaultWSURL:    "",
 		DefaultHTTPURL:  "",
 		RequiresToken:   false,
-		ProviderNote:    "Point directly at a local or LAN Midnight node (e.g. ws://192.168.1.50:9944 or http://host:9944) whenever you run a Tier 2 node.",
+		ProviderNote:    "If you run your own Midnight node at home, enter its address below. Most people don't need this.",
 		ExplorerBaseURL: "",
 	},
 }
@@ -205,7 +204,7 @@ func (s *SettingsStore) Update(req UpdateSettingsRequest) (PublicSettings, error
 		netID = NetworkPreview
 	}
 	if _, ok := presetByID(netID); !ok {
-		return PublicSettings{}, fmt.Errorf("unsupported network %q", req.Network)
+		return PublicSettings{}, errors.New("That network isn't available. Please choose one from the list.")
 	}
 
 	customURL := strings.TrimSpace(req.CustomRPCURL)
@@ -215,7 +214,7 @@ func (s *SettingsStore) Update(req UpdateSettingsRequest) (PublicSettings, error
 		}
 	}
 	if netID == NetworkCustom && customURL == "" {
-		return PublicSettings{}, errors.New("custom RPC URL is required when network is set to custom")
+		return PublicSettings{}, errors.New("Please enter your Midnight node's address.")
 	}
 
 	s.mu.Lock()
@@ -234,7 +233,7 @@ func (s *SettingsStore) Update(req UpdateSettingsRequest) (PublicSettings, error
 	err := s.saveLocked()
 	s.mu.Unlock()
 	if err != nil {
-		return PublicSettings{}, fmt.Errorf("failed to persist settings: %w", err)
+		return PublicSettings{}, errors.New("Couldn't save your settings. Please try again.")
 	}
 	return s.GetPublic(), nil
 }
@@ -242,18 +241,20 @@ func (s *SettingsStore) Update(req UpdateSettingsRequest) (PublicSettings, error
 func validateRPCURL(raw string) error {
 	u, err := url.Parse(raw)
 	if err != nil {
-		return fmt.Errorf("invalid RPC URL: %w", err)
+		return errBadAddress
 	}
 	switch strings.ToLower(u.Scheme) {
 	case "http", "https", "ws", "wss":
 	default:
-		return fmt.Errorf("RPC URL scheme must be http, https, ws, or wss (got %q)", u.Scheme)
+		return errBadAddress
 	}
 	if u.Host == "" {
-		return errors.New("RPC URL must include a host")
+		return errBadAddress
 	}
 	return nil
 }
+
+var errBadAddress = errors.New("That address doesn't look right. It should start with ws://, wss://, http://, or https://.")
 
 func resolveEndpoints(st StoredSettings) (wsURL, httpURL string) {
 	if custom := strings.TrimSpace(st.CustomRPCURL); custom != "" {

@@ -4,27 +4,51 @@ storage:
   dataRoot: data
 category: crypto
 name: Midnight Network Watch
-version: "0.1.1"
-tagline: Midnight Network monitor fed by public RPC (no local node)
+version: "0.1.2"
+tagline: Watch live Midnight Network activity from your Umbrel. An early test release.
 description: >-
-  Lightweight Midnight Network monitor packaged by IDEFY for umbrelOS. This is
-  a network monitor fed by remote Substrate RPC — NOT a local Midnight relay,
-  full node, or validator, and it runs with zero local node infrastructure or
-  chain storage (128 MiB RAM cap).
+  Midnight Network Watch lets you watch live activity on the Midnight Network
+  right from your home Umbrel box. You'll see new blocks as they arrive, how
+  quickly they become final, what's inside each block, and who is producing
+  them.
 
-  It streams live Midnight blocks, GRANDPA finality frontier lag, on-chain
-  SCALE timestamps, extrinsic summaries, and live Ariadne producer seats
-  (federated vs. registered SPO seats) directly from RPC.
 
-  Works out of the box with zero API keys on Midnight Preview
-  (wss://rpc.preview.midnight.network). Because Midnight retired unauthenticated
-  Mainnet and Preprod RPC endpoints in November 2026, you can switch to Mainnet
-  or Preprod in Network & RPC Settings by supplying a Blockfrost Midnight
-  project token, or point directly at your own self-hosted Tier 2 Midnight node
-  RPC endpoint.
+  It works out of the box on Midnight Preview, Midnight's practice network, with
+  no setup and no key.
+
+
+  Want to watch a different network? Open Network Settings inside the app:
+
+  - Preview: the practice network. Works right away, no setup.
+
+  - Preprod: the dress-rehearsal network, the final test run before changes go
+  live. Needs a free Blockfrost key.
+
+  - Mainnet: the real, live Midnight network. Needs a free Blockfrost key.
+
+
+  To get a free Blockfrost key:
+
+  1. Go to blockfrost.io and create a free account.
+
+  2. Create a new Midnight project for Preprod or Mainnet.
+
+  3. Copy the key Blockfrost shows for that project.
+
+  4. In the app, open Network Settings, choose the same network, paste the key,
+  and click Save & Connect.
+
+
+  Each network needs its own key. A Preprod key won't work on Mainnet, and a
+  Mainnet key won't work on Preprod.
+
+
+  Good to know: this app watches the Midnight Network. It doesn't run a
+  Midnight node on your Umbrel, so it stays small and light. It's an early
+  test release, so expect changes.
 releaseNotes: >-
-  Pins the verified 0.1.0 multi-arch GHCR digest (linux/amd64 + linux/arm64)
-  so umbrelOS treats this as a fresh version. App behavior is unchanged.
+  Version 0.1.2 rewrites the store listing and in-app wording into everyday
+  plain English and syncs the in-app version display.
 developer: IDEFY
 website: https://docs.midnight.network/relnotes/network
 dependencies: []

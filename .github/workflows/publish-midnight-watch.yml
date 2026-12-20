@@ -43,13 +43,13 @@ jobs:
           provenance: false
           sbom: false
           tags: |
-            ghcr.io/idefy-io/midnight-watch:0.1.0
+            ghcr.io/idefy-io/midnight-watch:0.1.2
             ghcr.io/idefy-io/midnight-watch:latest
           labels: |
             org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
             org.opencontainers.image.title=IDEFY Midnight Network Watch
-            org.opencontainers.image.description=Lightweight Midnight Network monitor fed by public RPC (no local node)
-            org.opencontainers.image.version=0.1.0
+            org.opencontainers.image.description=Watch live Midnight Network activity from your Umbrel
+            org.opencontainers.image.version=0.1.2
 
       - name: Write digest to job summary
         env:
@@ -69,6 +69,6 @@ jobs:
             echo "Pin in `idefy-midnight-watch/docker-compose.yml`:"
             echo
             echo "```yaml"
-            echo "image: ghcr.io/idefy-io/midnight-watch:0.1.0@${DIGEST}"
+            echo "image: ghcr.io/idefy-io/midnight-watch:0.1.2@${DIGEST}"
             echo "```"
           } >> "${GITHUB_STEP_SUMMARY}"

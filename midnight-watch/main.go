@@ -14,7 +14,14 @@ import (
 	"time"
 )
 
-const AppVersion = "0.1.0"
+const AppVersion = "0.1.2"
+
+func resolvedAppVersion() string {
+	if v := strings.TrimSpace(os.Getenv("APP_VERSION")); v != "" {
+		return v
+	}
+	return AppVersion
+}
 
 //go:embed web
 var webFS embed.FS
@@ -46,7 +53,7 @@ func main() {
 		st := tracker.SnapshotStatus()
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":         true,
-			"appVersion": AppVersion,
+			"appVersion": resolvedAppVersion(),
 			"mode":       st.Mode,
 			"network":    st.Network,
 			"transport":  st.Transport,
@@ -106,7 +113,7 @@ func main() {
 		_ = srv.Shutdown(shutCtx)
 	}()
 
-	log.Printf("IDEFY Midnight Network Watch v%s listening on :%s (dataDir=%s)", AppVersion, port, dataDir)
+	log.Printf("IDEFY Midnight Network Watch v%s listening on :%s (dataDir=%s)", resolvedAppVersion(), port, dataDir)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("listen: %v", err)
 	}
