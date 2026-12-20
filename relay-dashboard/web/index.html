@@ -31,10 +31,10 @@ button,input{font-family:inherit;color:inherit}
 .badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.025em;height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
-.pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.7)}
-.pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.6)}
+.pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.65)}
+.pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.55)}
 .pill .dot.err{background:var(--err);box-shadow:0 0 8px rgba(239,68,68,.5)}
-.pill.p2p-on{border-color:rgba(255,77,46,.5);color:#FFD6CE;background:rgba(255,77,46,.09)}
+.pill.p2p-on{border-color:rgba(255,77,46,.45);color:#FFD6CE;background:rgba(255,77,46,.08)}
 .btn-set{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s,background .15s}
 .btn-set:hover{border-color:var(--verm);background:#26262B}
 .btn-set svg{width:14px;height:14px;opacity:.85}
@@ -43,143 +43,185 @@ button,input{font-family:inherit;color:inherit}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
 .kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 16px 15px;position:relative;overflow:hidden;min-height:86px}
 .kpi .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;color:var(--gray);text-transform:uppercase}
-.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:7px;overflow:hidden;text-overflow:ellipsis}
+.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:7px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
 .kpi .val .n{font-family:'Geist Mono',monospace;font-weight:500;letter-spacing:-.01em}
 .kpi .bar{position:absolute;left:18px;right:18px;bottom:11px;height:3px;border-radius:2px;background:#27272A;overflow:hidden}
-.kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm)}
+.kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm);transition:width .4s ease}
 
 /* Main Grid */
-.main{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:14px;margin-top:12px;align-items:stretch}
-.card{background:var(--char);border:1px solid var(--bd);border-radius:16px;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.ch{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px;border-bottom:1px solid var(--bd);flex-shrink:0}
-.ch .t{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
-.ch .t span{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:.04em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px;margin-top:12px;align-items:stretch}
+.card{background:var(--char);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.chdr{min-height:54px;padding:10px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.ctitle{display:flex;align-items:baseline;gap:11px;min-width:0}
+.ctitle h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.ctitle span{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbadge{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--obs);white-space:nowrap;font-variant-numeric:tabular-nums}
 
-.toggle{display:flex;background:var(--obs);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px;flex-shrink:0}
-.toggle button{font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:6px 14px;border-radius:7px;color:var(--gray);background:transparent;border:none;cursor:pointer;transition:background .15s,color .15s}
+.toggle{display:inline-flex;background:var(--obs);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px}
+.toggle button{font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:6px 14px;border-radius:7px;color:var(--gray);background:transparent;border:none;cursor:pointer;transition:background .18s ease,color .18s ease}
 .toggle button:hover{color:var(--ala)}
 .toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
 
 /* Topology Stage */
 .topo{height:calc(100vh - 186px);min-height:620px;max-height:708px}
-.stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden}
+.stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden;touch-action:none}
 .stage.draggable{cursor:grab}
 .stage.dragging{cursor:grabbing}
-.stage svg{width:100%;height:100%;display:block}
-.stage svg text{font-family:'Geist Mono',monospace}
-.stage-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:24px}
-.stage-empty .et{font-family:'Outfit',sans-serif;font-size:16px;font-weight:500;color:#D4D4D8}
-.stage-empty .es{font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted);max-width:340px}
 
-.legend{min-height:50px;border-top:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;padding:10px 20px;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;flex-shrink:0}
-.legend .li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+/* Smooth View Crossfade */
+.view-layer{position:absolute;inset:0;opacity:0;transform:scale(.988);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}
+.view-layer.active{opacity:1;transform:scale(1);pointer-events:auto}
+#globeCanvas{width:100%;height:100%;display:block}
+#orbitSvg{width:100%;height:100%;display:block}
+#orbitSvg text{font-family:'Geist Mono',monospace}
+
+/* Accessible keyboard-focus hit targets on Globe */
+#globeFocusLayer{position:absolute;inset:0;pointer-events:none}
+.peer-hit{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:transparent;border:none;cursor:pointer;pointer-events:auto;outline:none;padding:0}
+.peer-hit:focus-visible{box-shadow:0 0 0 2px var(--obs),0 0 0 4px var(--ala)}
+
+/* Calm Stage HUD */
+.hud-info{position:absolute;top:16px;left:18px;pointer-events:none;display:grid;grid-template-columns:54px auto;gap:5px 8px;font-family:'Geist Mono',monospace;font-size:11px;line-height:1.35;z-index:4}
+.hud-info .hk{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.hud-info .hv{color:#C4C4CB;font-variant-numeric:tabular-nums}
+
+.btn-reset{position:absolute;top:14px;right:16px;z-index:6;height:28px;padding:0 11px;border-radius:999px;border:1px solid #303036;background:rgba(24,24,27,.86);backdrop-filter:blur(8px);color:#D4D4D8;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;cursor:pointer;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,border-color .15s ease,color .15s ease,background .15s ease}
+.btn-reset.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.btn-reset:hover{border-color:rgba(247,247,245,.45);color:var(--ala);background:rgba(32,32,36,.95)}
+.btn-reset:focus-visible{outline:2px solid var(--ala);outline-offset:2px}
+.btn-reset svg{width:12px;height:12px;opacity:.85}
+
+/* Peer Detail Popover (clamped inside stage bounds) */
+.peer-pop{position:absolute;left:0;top:0;z-index:8;width:276px;padding:11px 13px;border-radius:12px;border:1px solid #323238;background:rgba(16,16,19,.94);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s ease,transform .16s ease}
+.peer-pop.visible{opacity:1;transform:translateY(0) scale(1)}
+.peer-pop .pp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.peer-pop .pp-lbl{font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peer-pop .pp-rtt{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;color:var(--ala);font-variant-numeric:tabular-nums;white-space:nowrap}
+.peer-pop .pp-reg{font-size:11.5px;color:var(--gray);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peer-pop .pp-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #26262B;font-family:'Geist Mono',monospace;font-size:10.5px}
+.peer-pop .pp-dir{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.peer-pop .pp-dir.out{color:#FF7B63;border:1px solid rgba(255,77,46,.42);background:rgba(255,77,46,.09)}
+.peer-pop .pp-dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.52);background:rgba(247,247,245,.06)}
+.peer-pop .pp-st{color:#A1A1AA;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.peer-pop .pp-st i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+
+/* Calm Warming / Syncing Status Pill */
+.warm-pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%) translateY(6px);z-index:5;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;border:1px solid #2E2E35;background:rgba(18,18,22,.88);backdrop-filter:blur(8px);font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease}
+.warm-pill.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+.warm-pill .wdot{width:7px;height:7px;border-radius:50%;background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.65);animation:wpulse 2.2s ease-in-out infinite}
+@keyframes wpulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+
+/* Legend */
+.legend{min-height:50px;border-top:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:10px 18px;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;flex-shrink:0}
+.legend .li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend .lc{padding:1px 6px;border-radius:999px;font-size:10.5px;font-variant-numeric:tabular-nums;border:1px solid var(--bd);background:var(--obs);color:var(--ala)}
+.legend .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
+.legend .lc.in{border-color:rgba(247,247,245,.32);color:var(--ala)}
 .legend svg{display:block;flex-shrink:0}
 
 /* Right Peer Panel */
 .side{height:calc(100vh - 186px);min-height:620px;max-height:708px}
-.plist{flex:1;overflow-y:auto;padding:4px 0}
-.prow{display:grid;grid-template-columns:28px minmax(0,1fr) 50px 62px 60px;align-items:center;padding:0 16px;min-height:50px;border-bottom:1px solid #202023;gap:4px}
+.plist{flex:1;overflow-y:auto;padding:2px 0;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
+.plist::-webkit-scrollbar{width:6px}
+.plist::-webkit-scrollbar-track{background:transparent}
+.plist::-webkit-scrollbar-thumb{background:#2E2E36;border-radius:999px}
+.plist::-webkit-scrollbar-thumb:hover{background:#3F3F46}
+.prow{display:grid;grid-template-columns:26px minmax(0,1fr) 48px 60px 60px;align-items:center;padding:0 16px;min-height:50px;border-bottom:1px solid #202023;gap:4px;transition:background .14s ease}
+.prow.item{cursor:pointer}
+.prow.item:hover,.prow.item.active{background:rgba(247,247,245,.045)}
+.prow.item.active{box-shadow:inset 2px 0 0 var(--verm)}
+.prow.item.active.is-in{box-shadow:inset 2px 0 0 var(--ala)}
 .prow.hd{min-height:34px;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bd)}
-.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B}
+.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B;font-variant-numeric:tabular-nums}
 .prow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
 .prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13.5px;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dir{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
 .dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
-.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.04)}
-.prow .rtt,.prow .pp{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;white-space:nowrap}
+.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
+.prow .rtt,.prow .pp{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prow .pp{color:var(--gray);font-size:12px}
 .prow.hd .rtt,.prow.hd .pp{font-size:10.5px;color:var(--muted)}
-.pempty{padding:42px 22px;text-align:center;color:var(--muted);font-family:'Geist Mono',monospace;font-size:12px;line-height:1.6}
 
-.sfoot{border-top:1px solid var(--bd);padding:14px 18px 16px;background:var(--char);flex-shrink:0}
-.sfoot .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.tier{border:1px solid var(--bd);border-radius:10px;padding:9px 11px;background:var(--obs)}
-.tier .k{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.07em;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tier .v{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;margin-top:3px;display:flex;align-items:center;gap:7px}
+/* Calm Warming Rows in Peer Activity */
+.pwarm-wrap{padding:14px 16px}
+.pwarm-note{padding:11px 13px;border-radius:10px;border:1px solid #26262C;background:rgba(11,11,13,.65);margin-bottom:10px}
+.pwarm-note b{display:block;font-family:'Outfit',sans-serif;font-weight:500;font-size:13.5px;color:#E4E4E7}
+.pwarm-note span{display:block;margin-top:3px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5}
+.pwarm-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #1E1E22;gap:12px}
+.pwarm-row:last-child{border-bottom:none}
+.pwarm-sk{height:9px;border-radius:999px;background:#232329}
+
+.sfoot{border-top:1px solid var(--bd);padding:13px 16px 15px;background:var(--char);flex-shrink:0}
+.sfoot .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tier{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--obs)}
+.tier .k{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:var(--gray);white-space:nowrap}
+.tier .v{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;margin-top:3px;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
 .tier .v i{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
 
 /* Settings Modal */
-.modal-bg{position:fixed;inset:0;background:rgba(5,5,7,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
 .modal-bg.open{display:flex}
-.modal{width:100%;max-width:520px;background:var(--char);border:1px solid #323238;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
-.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
-.mhdr h2{font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;letter-spacing:-.01em}
-.mclose{background:transparent;border:1px solid var(--bd);color:var(--gray);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal{width:100%;max-width:540px;background:var(--char);border:1px solid #303036;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+.mhdr{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.mhdr h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px}
+.mhdr .mver{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;font-weight:400}
+.mclose{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--obs);color:var(--gray);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .mclose:hover{color:var(--ala);border-color:#52525B}
 .mbody{padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-height:76vh;overflow-y:auto}
 .mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
 .mrow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
-.mrow h3{font-size:14.5px;font-weight:600;color:var(--ala)}
-.mrow p{font-size:12.5px;color:var(--gray);line-height:1.45;margin-top:4px}
-.switch{position:relative;width:46px;height:26px;flex-shrink:0;margin-top:2px}
+.mrow h3{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
+.mrow p{font-size:12.5px;color:var(--gray);margin-top:4px;line-height:1.5}
+.switch{position:relative;width:44px;height:24px;flex-shrink:0;margin-top:2px}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:#27272A;border:1px solid #3F3F46;border-radius:999px;cursor:pointer;transition:.18s}
-.slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;top:3px;background:#D4D4D8;border-radius:50%;transition:.18s}
+.slider{position:absolute;inset:0;border-radius:999px;background:#27272A;border:1px solid #3F3F46;cursor:pointer;transition:.18s}
+.slider:before{content:"";position:absolute;width:18px;height:18px;left:2px;top:2px;border-radius:50%;background:var(--ala);transition:.18s}
 .switch input:checked + .slider{background:var(--verm);border-color:var(--verm)}
-.switch input:checked + .slider:before{transform:translateX(20px);background:#0B0B0D}
-
-.mmeta{margin-top:12px;padding-top:11px;border-top:1px solid #202024;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;display:flex;flex-direction:column;gap:5px}
-.mmeta code{color:var(--verm);background:rgba(255,77,46,.1);padding:1px 5px;border-radius:4px}
-.mnote{font-size:12px;color:var(--gray);line-height:1.5;margin-top:10px;padding:10px 12px;border-radius:8px;background:#131316;border:1px solid #242429}
-.mnote strong{color:var(--ala);font-weight:500}
-
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.mcode{margin-top:11px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;line-height:1.55}
+.mcode b{color:var(--ala);font-weight:500}
+.mcode .hi{color:#FF9E8C}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .field{display:flex;flex-direction:column;gap:5px}
-.field label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.07em;color:var(--gray);text-transform:uppercase}
-.field input{background:#121215;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ala);outline:none}
-.field input:focus{border-color:var(--verm)}
-
-.mftr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-top:1px solid var(--bd);background:#141417}
+.field label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase}
+.field input{height:34px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--ala)}
+.field input:focus{outline:none;border-color:var(--verm)}
+.mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mmsg{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--ok);min-height:16px}
 .mmsg.err{color:var(--err)}
-.mbtns{display:flex;gap:8px;flex-shrink:0}
-.btn-sec{padding:8px 14px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:#D4D4D8;font-size:13px;font-weight:500;cursor:pointer}
-.btn-sec:hover{border-color:#52525B;color:var(--ala)}
-.btn-pri{padding:8px 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
-.btn-pri:hover{filter:brightness(1.08)}
+.mbtns{display:flex;gap:8px}
+.btn-sec{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:var(--obs);color:#D4D4D8;font-size:13px;font-weight:500;cursor:pointer}
+.btn-pri{height:34px;padding:0 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
 .btn-pri:disabled{opacity:.5;cursor:not-allowed}
 
-/* Animations */
-@keyframes beaconPulse{0%{r:10;opacity:.75}100%{r:34;opacity:0}}
-@keyframes rippleOut{0%{r:6;opacity:.9}100%{r:46;opacity:0}}
-.beacon-pulse{animation:beaconPulse 2.6s cubic-bezier(.15,.6,.35,1) infinite}
-.ripple-ring{animation:rippleOut 2.2s ease-out infinite}
-@media (prefers-reduced-motion:reduce){
-  .beacon-pulse,.ripple-ring{animation:none}
+@media (prefers-reduced-motion: reduce){
+  .view-layer,.btn-reset,.peer-pop,.warm-pill,.kpi .bar i{transition:none}
+  .warm-pill .wdot{animation:none}
 }
 
 /* Responsive */
-@media (max-width:1180px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .main{grid-template-columns:minmax(0,1fr)}
-  .topo{height:auto;min-height:520px;max-height:none}
-  .stage{min-height:430px}
-  .side{height:auto;min-height:auto;max-height:none}
+@media (max-width: 1120px){
+  .main{grid-template-columns:1fr}
+  .topo{height:auto;max-height:none;min-height:520px}
+  .stage{min-height:420px;height:460px}
+  .side{height:auto;max-height:none;min-height:0}
+  .plist{max-height:380px}
 }
-@media (max-width:640px){
-  .frame{padding:14px 12px 20px}
+@media (max-width: 720px){
+  .frame{padding:12px 12px 20px}
   .wm,.wm .sub{font-size:17px}
-  .wm .sep{margin:0 7px}
-  .brand svg{height:26px}
-  .badges{gap:6px}
-  .pill{font-size:11px;padding:0 9px;height:27px}
-  .btn-set{height:27px;padding:0 10px;font-size:11.5px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .kpi{padding:12px 13px 14px;min-height:84px;border-radius:13px}
-  .kpi .val{font-size:16.5px;gap:5px;flex-wrap:wrap;white-space:normal}
-  .kpi .val small{font-size:11px}
-  .ch{padding:10px 14px;flex-wrap:wrap}
-  .ch .t{font-size:16px}
-  .toggle button{padding:5px 11px;font-size:12px}
-  .topo{min-height:440px}
-  .stage{min-height:330px}
-  .legend{padding:10px 14px;gap:8px 14px;font-size:10.5px}
-  .prow{grid-template-columns:24px minmax(0,1fr) 46px 56px 52px;padding:0 12px;font-size:12px}
-  .prow .nm b{font-size:12.5px}
-  .prow .rtt,.prow .pp{font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .kpi{padding:11px 13px 14px;min-height:78px}
+  .kpi .val{font-size:18px;flex-wrap:wrap;gap:4px}
+  .stage{min-height:340px;height:360px}
+  .chdr{padding:10px 14px}
+  .hud-info{top:10px;left:12px;font-size:10px;grid-template-columns:46px auto}
+  .btn-reset{top:10px;right:12px;font-size:10.5px;height:26px;padding:0 9px}
+  .prow{grid-template-columns:22px minmax(0,1fr) 44px 54px;padding:0 12px}
+  .prow .pp{display:none}
   .fgrid{grid-template-columns:1fr}
 }
 </style>
@@ -188,74 +230,140 @@ button,input{font-family:inherit;color:inherit}
 <div class="frame">
   <header class="hdr">
     <div class="brand">
-      <svg viewBox="0 0 155 338" aria-hidden="true">
-        <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
-        <path fill="#FF4D2E" d="M 0 247.89 L 149.89 98 L 149.89 167.29 L 118 199.18 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 247.89 Z"/>
+      <svg viewBox="0 0 28 32" aria-label="IDEFY">
+        <path d="M2 2h24v6.5H18.2V23.5H26V30H2v-6.5h7.8V8.5H2V2z" fill="#FF4D2E"/>
+        <path d="M2 2l24 0-7.8 6.5H9.8z" fill="#FF6E54" opacity=".55"/>
       </svg>
       <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Relay Node</span></div>
     </div>
     <div class="badges">
-      <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">cardano-node 11.2.4 · Connecting</span></div>
-      <div class="pill" id="portPill">:3202</div>
-      <div class="pill" id="p2pPill">TCP 3001: Outbound-Only</div>
+      <div class="pill" id="pillNode"><i class="dot" id="dotNode"></i><span id="txtNode">cardano-node · connecting</span></div>
+      <div class="pill" id="pillPort">:3202</div>
+      <div class="pill" id="pillP2P">TCP 3001: Outbound-Only</div>
       <button class="btn-set" id="btnSettings" type="button" aria-label="Relay Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Settings
       </button>
     </div>
   </header>
 
-  <section class="kpis" aria-label="Node telemetry">
+  <section class="kpis" aria-label="Relay key metrics">
     <div class="kpi">
       <div class="lbl">Sync State</div>
-      <div class="val"><span class="n" id="kpiSync">—</span><small id="kpiEpoch">Waiting for node</small></div>
+      <div class="val"><span id="kpiSync">—</span><small id="kpiEpoch">Waiting for node…</small></div>
       <div class="bar"><i id="kpiSyncBar" style="width:0%"></i></div>
     </div>
     <div class="kpi">
       <div class="lbl">Chain Tip</div>
-      <div class="val"><span class="n" id="kpiBlock">—</span><small id="kpiTipAge"></small></div>
+      <div class="val"><span id="kpiBlock">—</span><small id="kpiAge"></small></div>
     </div>
     <div class="kpi">
       <div class="lbl">P2P Peers</div>
       <div class="val">
-        <span class="n" id="kpiHot">—</span><small style="color:#FF4D2E">Hot</small>
-        <span class="n" id="kpiWarm" style="color:#D4D4D8">—</span><small>Warm</small>
-        <span class="n" id="kpiCold" style="color:#A1A1AA">—</span><small>Cold</small>
+        <span class="n" id="kpiHot">—</span><small style="color:var(--verm)">Hot</small>
+        <span class="n" id="kpiWarm">—</span><small>Warm</small>
+        <span class="n" id="kpiCold" style="color:#A1A1AA">—</span><small style="color:var(--muted)">Cold</small>
       </div>
     </div>
     <div class="kpi">
       <div class="lbl">Median RTT</div>
-      <div class="val"><span class="n" id="kpiRtt">—</span><small id="kpiDirCounts">0 Out / 0 In</small></div>
+      <div class="val"><span id="kpiRtt">—</span><small id="kpiDirCounts">0 Out / 0 In</small></div>
     </div>
   </section>
 
   <main class="main">
-    <section class="card topo" aria-label="Network Topology">
-      <div class="ch">
-        <div class="t">Network Topology <span id="viewName">SOVEREIGN EARTH · GLOBE</span></div>
-        <div class="toggle" role="tablist" aria-label="Topology view">
-          <button id="btnGlobe" type="button" role="tab" aria-selected="true" class="on">Globe</button>
-          <button id="btnOrbit" type="button" role="tab" aria-selected="false">P2P Orbit</button>
+    <section class="card topo">
+      <div class="chdr">
+        <div class="ctitle">
+          <h2>Network Topology</h2>
+          <span id="viewName">SOVEREIGN EARTH · GLOBE</span>
+        </div>
+        <div class="toggle" role="tablist" aria-label="Topology visualization">
+          <button id="btnGlobe" class="on" role="tab" aria-selected="true" type="button">Globe</button>
+          <button id="btnOrbit" role="tab" aria-selected="false" type="button">P2P Orbit</button>
         </div>
       </div>
-      <div class="stage draggable" id="stage"></div>
-      <div class="legend" id="legend"></div>
+
+      <div class="stage draggable" id="stage" data-view="globe">
+        <div class="hud-info" id="hudInfo" aria-hidden="true">
+          <span class="hk">VIEW</span><span class="hv" id="hudView">Orthographic · Drag to rotate</span>
+          <span class="hk">RELAY</span><span class="hv" id="hudRelay">Phoenix, US-West</span>
+          <span class="hk">LINKS</span><span class="hv" id="hudLinks">0 outbound · 0 inbound</span>
+        </div>
+
+        <button class="btn-reset" id="btnResetView" type="button" aria-label="Reset globe view to home relay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset view
+        </button>
+
+        <div class="view-layer active" id="viewGlobe">
+          <canvas id="globeCanvas"></canvas>
+          <div id="globeFocusLayer" aria-label="Active peer nodes"></div>
+        </div>
+
+        <div class="view-layer" id="viewOrbit">
+          <svg id="orbitSvg" viewBox="0 0 1040 580" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="peer-pop" id="peerPopover" role="status" aria-live="polite">
+          <div class="pp-top">
+            <span class="pp-lbl" id="ppLbl">—</span>
+            <span class="pp-rtt" id="ppRtt">—</span>
+          </div>
+          <div class="pp-reg" id="ppReg">—</div>
+          <div class="pp-meta">
+            <span class="pp-dir out" id="ppDir">Outbound · Relay → Peer</span>
+            <span class="pp-st" id="ppState"><i></i>Hot · Active</span>
+          </div>
+        </div>
+
+        <div class="warm-pill" id="warmingPill">
+          <i class="wdot"></i>
+          <span id="warmingTxt">Discovering Ouroboros P2P peers…</span>
+        </div>
+      </div>
+
+      <div class="legend" id="legend">
+        <div class="li">
+          <svg width="30" height="10" aria-hidden="true">
+            <line x1="0" y1="5" x2="23" y2="5" stroke="#FF4D2E" stroke-width="1.8"/>
+            <path d="M21 2l6 3-6 3z" fill="#FF4D2E"/>
+          </svg>
+          <span>Outbound · Relay &rarr; Peer</span>
+          <span class="lc out" id="legOutCount">0</span>
+        </div>
+        <div class="li">
+          <svg width="30" height="10" aria-hidden="true">
+            <path d="M9 2L3 5l6 3z" fill="#F7F7F5"/>
+            <line x1="8" y1="5" x2="30" y2="5" stroke="#F7F7F5" stroke-width="1.6" stroke-dasharray="4 3"/>
+          </svg>
+          <span>Inbound · Peer &rarr; Relay</span>
+          <span class="lc in" id="legInCount">0</span>
+        </div>
+        <div class="li">
+          <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3.4" fill="#F7F7F5" fill-opacity=".35"/></svg>
+          <span>Warm Standby</span>
+        </div>
+        <div class="li">
+          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FF4D2E" fill-opacity=".22"/><circle cx="8" cy="8" r="3.2" fill="#FFF1EC"/></svg>
+          <span>Live Block Pulse</span>
+        </div>
+      </div>
     </section>
 
-    <aside class="card side" aria-label="Live Peer Activity">
-      <div class="ch">
-        <div class="t">Live Peer Activity</div>
-        <div class="pill" style="height:26px;font-size:11px" id="peerBadge">Top hot peers</div>
+    <aside class="card side">
+      <div class="chdr">
+        <div class="ctitle"><h2>Live Peer Activity</h2></div>
+        <div class="cbadge" id="peerCountBadge">0 active sockets</div>
       </div>
-      <div class="plist" id="plist">
-        <div class="pempty">Waiting for active P2P sockets…</div>
-      </div>
+      <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">RTT</span><span class="pp">Propag.</span></div>
+      <div class="plist" id="plist"></div>
       <div class="sfoot">
-        <div class="lbl">Peer tiers · Ouroboros P2P governor</div>
+        <div class="lbl">Peer Tiers · Ouroboros P2P Governor</div>
         <div class="tiers">
-          <div class="tier"><div class="k">HOT · ACTIVE</div><div class="v"><i style="background:#FF4D2E;box-shadow:0 0 8px #FF4D2E"></i><span id="tierHot">—</span></div></div>
-          <div class="tier"><div class="k">WARM · STANDBY</div><div class="v"><i style="background:rgba(247,247,245,.45)"></i><span id="tierWarm">—</span></div></div>
-          <div class="tier"><div class="k">COLD · KNOWN</div><div class="v"><i style="background:rgba(161,161,170,.35)"></i><span id="tierCold">—</span></div></div>
+          <div class="tier"><div class="k">HOT · ACTIVE</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierHot">—</span></div></div>
+          <div class="tier"><div class="k">WARM · STANDBY</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierWarm">—</span></div></div>
+          <div class="tier"><div class="k">COLD · KNOWN</div><div class="v"><i style="background:var(--muted)"></i><span id="tierCold">—</span></div></div>
         </div>
       </div>
     </aside>
@@ -263,10 +371,10 @@ button,input{font-family:inherit;color:inherit}
 </div>
 
 <!-- Settings Modal -->
-<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="settingsTitle">Relay Settings</h2>
+      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.1.2</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mbody">
@@ -274,20 +382,17 @@ button,input{font-family:inherit;color:inherit}
         <div class="mrow">
           <div>
             <h3>Inbound P2P (TCP 3001)</h3>
-            <p>Allow external Cardano relays to connect to your node and participate in peer sharing. Toggling this automatically triggers a graceful <code>cardano-node</code> reload.</p>
+            <p>Allow external Cardano nodes to initiate P2P connections to your relay and participate in Ouroboros peer sharing. No manual <code>docker-compose.yml</code> edits required.</p>
           </div>
-          <label class="switch" aria-label="Toggle Inbound P2P">
+          <label class="switch" aria-label="Enable Inbound P2P">
             <input type="checkbox" id="optInbound">
             <span class="slider"></span>
           </label>
         </div>
-        <div class="mmeta">
-          <div>DiffusionMode: <code id="previewMode">InitiatorOnly</code></div>
-          <div>PeerSharing: <code id="previewSharing">false</code></div>
-          <div>Container port: <code>TCP 3001</code> &rarr; Umbrel host port: <code id="previewHostPort">TCP 30001</code></div>
-        </div>
-        <div class="mnote">
-          <strong>Router port forwarding:</strong> Forward external <strong>TCP 3001</strong> (or <strong>30001</strong>) on your router to <strong>&lt;umbrel-ip&gt;:<span id="noteHostPort">30001</span></strong>. Host port 30001 avoids colliding with Umbrel&rsquo;s Ride The Lightning app on port 3001. When Inbound P2P is OFF, <code>cardano-node</code> stays in <code>InitiatorOnly</code> mode and rejects inbound connections.
+        <div class="mcode" id="inboundDetails">
+          <div>DiffusionMode: <b id="previewMode">InitiatorOnly</b> · PeerSharing: <b id="previewSharing">false</b></div>
+          <div>Router port-forward: <span class="hi">External TCP 3001 &rarr; &lt;umbrel-ip&gt;:<span id="previewHostPort">30001</span></span></div>
+          <div>Saving toggles <code>cardano-node</code> with a graceful reload (~5–15 s).</div>
         </div>
       </div>
 
@@ -325,22 +430,89 @@ button,input{font-family:inherit;color:inherit}
   const NS = 'http://www.w3.org/2000/svg';
   const qs = new URLSearchParams(location.search);
 
+  // Motion & physics constants (calm Bitcoin-Node pace)
+  const AUTO_ROT_DEG_PER_SEC = 3.2;     // calm ambient drift (~3.2 deg/sec)
+  const INERTIA_DECAY = 5.4;            // smooth light inertia decay
+  const RESUME_PAUSE_MS = 3500;         // pause after inertia settles before auto-rot resumes
+  const RESUME_RAMP_MS = 1600;          // gentle ease-in back to ambient speed
+  const RESET_TWEEN_MS = 640;           // smooth reset-view interpolation
+
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = motionQuery.matches;
+
   let currentView = qs.get('view') === 'orbit' ? 'orbit' : 'globe';
   let latestStatus = null;
   let lastBlockSeen = null;
   let blockPulseUntil = 0;
-  let worldLand = null;
-  let landDots = []; // precomputed [lon, lat] land grid points for 60fps drag
-  let globeRot = [22, -18, 0];
-  let globeUserDragged = false;
-  let dragging = false, dragStart = null, rotStart = null;
 
+  // World geometry & precomputed land dots
+  let worldLand = null;
+  let worldCountries = [];
+  let landDots = [];
+  const graticuleGeo = d3.geoGraticule().step([15, 15])();
+
+  // Globe camera & interaction state (preserved across /api/status polls)
+  let homeRot = [74, -21, 0];
+  let globeRot = homeRot.slice();
+  let hasInitializedHome = false;
+  let userMovedGlobe = false;
+  let dragging = false;
+  let dragLast = null;
+  let dragLastTime = 0;
+  let velLon = 0, velLat = 0;
+  let resumeAt = 0;                     // performance.now() timestamp when auto-rot may resume
+  let resetTween = null;                // {fromLon, fromLat, toLon, toLat, start, dur}
+
+  // Hover & focus state (shared across Globe, Orbit, and Live Peer Activity)
+  let hoveredPeerId = null;
+  let hoveredSource = null;             // 'globe' | 'orbit' | 'list' | null
+  let globePeerScreen = [];             // [{peer, x, y, visible}] updated each frame
+  let orbitPeerScreen = [];             // [{peer, x, y, cx, cy}] updated when orbit redraws
+  let orbitPulseEls = [];               // animated SVG pulse refs on Orbit spokes
+  let orbitStructureSig = '';
+  let lastPeerListSig = '';
+
+  // DOM references
   const stage = document.getElementById('stage');
-  const legendEl = document.getElementById('legend');
-  const plistEl = document.getElementById('plist');
+  const viewGlobeEl = document.getElementById('viewGlobe');
+  const viewOrbitEl = document.getElementById('viewOrbit');
+  const canvas = document.getElementById('globeCanvas');
+  const ctx = canvas.getContext('2d');
+  const focusLayer = document.getElementById('globeFocusLayer');
+  const orbitSvg = document.getElementById('orbitSvg');
   const btnGlobe = document.getElementById('btnGlobe');
   const btnOrbit = document.getElementById('btnOrbit');
+  const btnResetView = document.getElementById('btnResetView');
   const viewNameEl = document.getElementById('viewName');
+  const hudViewEl = document.getElementById('hudView');
+  const hudRelayEl = document.getElementById('hudRelay');
+  const hudLinksEl = document.getElementById('hudLinks');
+  const legOutCount = document.getElementById('legOutCount');
+  const legInCount = document.getElementById('legInCount');
+  const warmingPill = document.getElementById('warmingPill');
+  const warmingTxt = document.getElementById('warmingTxt');
+  const peerPopover = document.getElementById('peerPopover');
+  const ppLbl = document.getElementById('ppLbl');
+  const ppRtt = document.getElementById('ppRtt');
+  const ppReg = document.getElementById('ppReg');
+  const ppDir = document.getElementById('ppDir');
+  const ppState = document.getElementById('ppState');
+  const plistEl = document.getElementById('plist');
+
+  let stageW = 900, stageH = 540, dpr = 1;
+  let canvasNeedsResize = true;
+
+  function syncReducedMotion(){
+    reducedMotion = motionQuery.matches;
+    stage.dataset.reducedMotion = reducedMotion ? 'true' : 'false';
+    if(reducedMotion){
+      velLon = 0; velLat = 0;
+    }
+  }
+  syncReducedMotion();
+  if(motionQuery.addEventListener){
+    motionQuery.addEventListener('change', syncReducedMotion);
+  }
 
   function el(tag, attrs, parent){
     const e = document.createElementNS(NS, tag);
@@ -348,10 +520,10 @@ button,input{font-family:inherit;color:inherit}
     if(parent) parent.appendChild(e);
     return e;
   }
-  function fmtInt(n){ return (n === null || n === undefined) ? '—' : Number(n).toLocaleString('en-US'); }
-  function fmtMs(n){ return (n === null || n === undefined) ? '—' : Math.round(Number(n)) + ' ms'; }
+  function fmtInt(n){ return (n === null || n === undefined || Number.isNaN(Number(n))) ? '—' : Number(n).toLocaleString('en-US'); }
+  function fmtMs(n){ return (n === null || n === undefined || Number.isNaN(Number(n))) ? '—' : Math.round(Number(n)) + ' ms'; }
   function fmtAge(sec){
-    if(sec === null || sec === undefined) return '';
+    if(sec === null || sec === undefined || Number.isNaN(Number(sec))) return '';
     if(sec < 60) return '+' + sec + 's ago';
     if(sec < 3600) return '+' + Math.floor(sec/60) + 'm ago';
     if(sec < 86400) return '+' + Math.floor(sec/3600) + 'h ago';
@@ -359,6 +531,102 @@ button,input{font-family:inherit;color:inherit}
   }
   function escHtml(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function wrapLon(a){
+    let x = ((a + 180) % 360 + 360) % 360 - 180;
+    return x;
+  }
+  function angleDiff(a, b){
+    return wrapLon(a - b);
+  }
+  function computeHomeRot(st){
+    const lat = (st && st.relay && Number.isFinite(st.relay.lat)) ? st.relay.lat : 33.45;
+    const lon = (st && st.relay && Number.isFinite(st.relay.lon)) ? st.relay.lon : -112.07;
+    return [wrapLon(-(lon + 38)), Math.max(-50, Math.min(50, -(lat - 12))), 0];
+  }
+  function peerStateLabel(peer){
+    const s = (peer && peer.state || 'established').toLowerCase();
+    if(s === 'established' || s === 'hot' || s === 'active') return 'Hot · Active';
+    if(s === 'warm' || s === 'standby') return 'Warm · Standby';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // Resize observer for crisp Retina canvas
+  function resizeCanvas(){
+    const rect = stage.getBoundingClientRect();
+    if(rect.width < 10 || rect.height < 10) return;
+    stageW = rect.width;
+    stageH = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(stageW * dpr);
+    canvas.height = Math.round(stageH * dpr);
+    canvasNeedsResize = false;
+  }
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(() => { canvasNeedsResize = true; }).observe(stage);
+  } else {
+    window.addEventListener('resize', () => { canvasNeedsResize = true; });
+  }
+
+  // ---------- Deterministic per-peer jitter (stable across /api/status polls) ----------
+  // Many Cardano peers resolve to the same offline-GeoIP city centroid; a small,
+  // IP/id-seeded offset fans co-located peers out across the landmass.
+  function hash32(str){
+    let h = 2166136261 >>> 0;
+    const t = String(str || '');
+    for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function unitRand(seed, salt){
+    let x = (seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x7feb352d);
+    x ^= x >>> 15; x = Math.imul(x, 0x846ca68b);
+    x ^= x >>> 16;
+    return (x >>> 0) / 4294967296;
+  }
+  const jitterCache = new Map();
+  function onLand(lon, lat){
+    if(!worldLand) return false;
+    if(lat < -85 || lat > 85) return false;
+    return d3.geoContains(worldLand, [wrapLon(lon), lat]);
+  }
+  function countryAt(lon, lat){
+    for(let i = 0; i < worldCountries.length; i++){
+      if(d3.geoContains(worldCountries[i], [wrapLon(lon), lat])) return worldCountries[i];
+    }
+    return null;
+  }
+  function peerDisplayLL(peer){
+    const base = [peer.lon, peer.lat];
+    if(!worldLand) return base; // land data not loaded yet: keep original, don't cache
+    const key = (peer.ip || peer.id || '') + '|' + peer.lat + '|' + peer.lon;
+    const hit = jitterCache.get(key);
+    if(hit) return hit;
+    let out = base;
+    // Only jitter peers whose GeoIP centroid itself sits on land
+    if(onLand(peer.lon, peer.lat)){
+      // Prefer staying inside the same country polygon as the GeoIP centroid
+      const home = countryAt(peer.lon, peer.lat);
+      const ok = (lon, lat) => onLand(lon, lat) && (!home || d3.geoContains(home, [wrapLon(lon), lat]));
+      const seed = hash32(peer.ip || peer.id || key);
+      const mag = 1.5 + unitRand(seed, 1) * 1.5;      // 1.5° – 3.0°
+      const ang = unitRand(seed, 2) * Math.PI * 2;
+      const cosLat = Math.max(0.25, Math.cos(peer.lat * Math.PI / 180));
+      const scales = [1, 0.82, 0.66, 0.5];
+      const turns = [0, 137.5, 72, 205, 291];           // deterministic angle retries (deg)
+      let found = false;
+      for(let si = 0; si < scales.length && !found; si++){
+        for(let ti = 0; ti < turns.length && !found; ti++){
+          const a = ang + turns[ti] * Math.PI / 180;
+          const d = mag * scales[si];
+          const lat = peer.lat + Math.sin(a) * d;
+          const lon = wrapLon(peer.lon + Math.cos(a) * d / cosLat);
+          if(ok(lon, lat)){ out = [lon, lat]; found = true; }
+        }
+      }
+    }
+    jitterCache.set(key, out);
+    return out;
   }
 
   // Precompute Fibonacci-like spherical land dots once from countries-110m.json
@@ -368,8 +636,9 @@ button,input{font-family:inherit;color:inherit}
       if(!resp.ok) return;
       const world = await resp.json();
       worldLand = topojson.feature(world, world.objects.land);
+      try { worldCountries = topojson.feature(world, world.objects.countries).features || []; } catch(_e){ worldCountries = []; }
       const pts = [];
-      const N = 8200;
+      const N = 24600; // v0.1.2 refinement: ~3x denser, evenly spaced Fibonacci land grid
       const ga = Math.PI * (3 - Math.sqrt(5));
       for(let i = 0; i < N; i++){
         const y = 1 - (i / (N - 1)) * 2;
@@ -382,380 +651,680 @@ button,input{font-family:inherit;color:inherit}
         }
       }
       landDots = pts;
-      renderStage();
+      jitterCache.clear();
     } catch(_e){}
   }
 
   function setView(v){
     currentView = v === 'orbit' ? 'orbit' : 'globe';
+    stage.dataset.view = currentView;
     btnGlobe.classList.toggle('on', currentView === 'globe');
     btnOrbit.classList.toggle('on', currentView === 'orbit');
-    btnGlobe.setAttribute('aria-selected', currentView === 'globe');
-    btnOrbit.setAttribute('aria-selected', currentView === 'orbit');
+    btnGlobe.setAttribute('aria-selected', String(currentView === 'globe'));
+    btnOrbit.setAttribute('aria-selected', String(currentView === 'orbit'));
     stage.classList.toggle('draggable', currentView === 'globe');
+    viewGlobeEl.classList.toggle('active', currentView === 'globe');
+    viewOrbitEl.classList.toggle('active', currentView === 'orbit');
     viewNameEl.textContent = currentView === 'globe' ? 'SOVEREIGN EARTH · GLOBE' : 'P2P ORBIT · PEER TIERS BY RTT';
-    renderStage();
+    updateHUD(latestStatus);
+    updateResetVisibility();
+    if(currentView === 'orbit'){
+      buildOrbitIfNeeded(latestStatus, true);
+    }
+    updatePopover();
   }
   btnGlobe.addEventListener('click', () => setView('globe'));
   btnOrbit.addEventListener('click', () => setView('orbit'));
 
-  // Globe drag rotation
+  function isAwayFromHome(){
+    return Math.abs(angleDiff(globeRot[0], homeRot[0])) > 3.5 || Math.abs(globeRot[1] - homeRot[1]) > 2.5;
+  }
+  function updateResetVisibility(){
+    const show = currentView === 'globe' && (userMovedGlobe && isAwayFromHome());
+    btnResetView.classList.toggle('visible', show);
+  }
+
+  btnResetView.addEventListener('click', e => {
+    e.stopPropagation();
+    velLon = 0; velLat = 0;
+    userMovedGlobe = false;
+    if(reducedMotion){
+      globeRot = homeRot.slice();
+      resetTween = null;
+      updateResetVisibility();
+      return;
+    }
+    resetTween = {
+      fromLon: globeRot[0],
+      fromLat: globeRot[1],
+      dLon: angleDiff(homeRot[0], globeRot[0]),
+      dLat: homeRot[1] - globeRot[1],
+      start: performance.now(),
+      dur: RESET_TWEEN_MS
+    };
+    resumeAt = performance.now() + RESET_TWEEN_MS + 1200;
+    updateResetVisibility();
+  });
+
+  // Pointer & touch drag with light inertia
   stage.addEventListener('pointerdown', e => {
     if(currentView !== 'globe') return;
+    if(e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
-    globeUserDragged = true;
-    dragStart = [e.clientX, e.clientY];
-    rotStart = globeRot.slice();
+    userMovedGlobe = true;
+    resetTween = null;
+    velLon = 0; velLat = 0;
+    dragLast = [e.clientX, e.clientY];
+    dragLastTime = performance.now();
     stage.classList.add('dragging');
     if(stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   });
+
   stage.addEventListener('pointermove', e => {
-    if(!dragging || currentView !== 'globe') return;
-    const dx = e.clientX - dragStart[0];
-    const dy = e.clientY - dragStart[1];
-    globeRot = [
-      rotStart[0] + dx * 0.35,
-      Math.max(-65, Math.min(65, rotStart[1] - dy * 0.35)),
-      0
-    ];
-    renderStage();
+    if(currentView !== 'globe') return;
+    if(dragging){
+      const now = performance.now();
+      const dt = Math.max(0.004, Math.min(0.06, (now - dragLastTime) / 1000));
+      const dx = e.clientX - dragLast[0];
+      const dy = e.clientY - dragLast[1];
+      const dLon = dx * 0.34;
+      const dLat = -dy * 0.34;
+      globeRot[0] = wrapLon(globeRot[0] + dLon);
+      globeRot[1] = Math.max(-62, Math.min(62, globeRot[1] + dLat));
+      // EMA-smoothed angular velocity for gentle inertia
+      const instVLon = Math.max(-180, Math.min(180, dLon / dt));
+      const instVLat = Math.max(-120, Math.min(120, dLat / dt));
+      velLon = velLon * 0.55 + instVLon * 0.45;
+      velLat = velLat * 0.55 + instVLat * 0.45;
+      dragLast = [e.clientX, e.clientY];
+      dragLastTime = now;
+      updateResetVisibility();
+      return;
+    }
+    // Hit-test visible peer dots on globe for hover detail
+    const rect = stage.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let best = null, bestD = 18;
+    for(let i = 0; i < globePeerScreen.length; i++){
+      const p = globePeerScreen[i];
+      if(!p.visible) continue;
+      const d = Math.hypot(mx - p.x, my - p.y);
+      if(d < bestD){ bestD = d; best = p.peer; }
+    }
+    if(best){
+      setHoveredPeer(best.id, 'globe');
+    } else if(hoveredSource === 'globe'){
+      setHoveredPeer(null, null);
+    }
   });
+
   function endDrag(){
     if(!dragging) return;
     dragging = false;
     stage.classList.remove('dragging');
+    const now = performance.now();
+    // If pointer rested before release, zero residual velocity
+    if(now - dragLastTime > 70 || reducedMotion){
+      velLon = 0; velLat = 0;
+    } else {
+      velLon *= 0.65;
+      velLat *= 0.65;
+    }
+    resumeAt = now + RESUME_PAUSE_MS;
+    updateResetVisibility();
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('pointerleave', () => {
+    if(hoveredSource === 'globe') setHoveredPeer(null, null);
+  });
 
-  function renderInfoPanel(svg, lines){
-    const info = el('g', {transform: 'translate(22,26)'}, svg);
-    lines.forEach((l, i) => {
-      const a = el('text', {x: 0, y: i * 21, 'font-size': 10.5, 'letter-spacing': '0.08em', fill: '#71717A'}, info);
-      a.textContent = l[0];
-      const b = el('text', {x: 58, y: i * 21, 'font-size': 11.5, fill: '#C4C4CB'}, info);
-      b.textContent = l[1];
-    });
-  }
-
-  function drawTag(svg, text, x, y, anchor, color, border, fs){
-    fs = fs || 11.5;
-    const cw = fs * 0.61, padX = 7, h = 21;
-    const w = text.length * cw + padX * 2;
-    const rx = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
-    const g = el('g', {}, svg);
-    el('rect', {x: rx, y: y - h / 2, width: w, height: h, rx: 6, fill: '#0B0B0D', 'fill-opacity': 0.92, stroke: border || '#3F3F46', 'stroke-width': 1}, g);
-    const t = el('text', {x: rx + w / 2, y: y + 4, 'text-anchor': 'middle', 'font-size': fs, fill: color || '#E4E4E7'}, g);
-    t.textContent = text;
-    return {rx, ry: y - h / 2, w, h, cx: rx + w / 2, cy: y};
-  }
-
-  function boxesOverlap(a, b, pad){
-    pad = pad || 4;
-    return !(a.rx + a.w + pad < b.rx || b.rx + b.w + pad < a.rx || a.ry + a.h + pad < b.ry || b.ry + b.h + pad < a.ry);
-  }
-
-  function renderGlobe(st){
-    const W = 1040, H = 580;
-    stage.innerHTML = '';
-    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet'}, stage);
-
-    const cx = 560, cy = 294, R = 264;
-    const relayLat = st && st.relay ? st.relay.lat : 33.45;
-    const relayLon = st && st.relay ? st.relay.lon : -112.07;
-    if(!globeUserDragged){
-      // Center slightly east of relay so trans-Atlantic & Americas arcs frame cleanly
-      globeRot = [-(relayLon + 45), -(relayLat - 12), 0];
+  function setHoveredPeer(peerId, source){
+    if(hoveredPeerId === peerId && hoveredSource === source) return;
+    hoveredPeerId = peerId;
+    hoveredSource = source;
+    // Sync Live Peer Activity row highlight without rebuilding list
+    const rows = plistEl.querySelectorAll('.prow.item');
+    for(let i = 0; i < rows.length; i++){
+      rows[i].classList.toggle('active', rows[i].dataset.peerId === peerId);
     }
+    // Sync Orbit spoke highlight
+    if(currentView === 'orbit'){
+      syncOrbitHighlight();
+    }
+    updatePopover();
+  }
 
-    const proj = d3.geoOrthographic().rotate(globeRot).translate([cx, cy]).scale(R).clipAngle(90).precision(0.3);
-    const path = d3.geoPath(proj);
+  function updatePopover(){
+    if(!hoveredPeerId || !latestStatus || !Array.isArray(latestStatus.peerList)){
+      peerPopover.classList.remove('visible');
+      return;
+    }
+    let rec = null;
+    if(currentView === 'globe'){
+      rec = globePeerScreen.find(p => p.peer.id === hoveredPeerId && p.visible);
+    } else {
+      rec = orbitPeerScreen.find(p => p.peer.id === hoveredPeerId);
+    }
+    if(!rec){
+      // Peer might be on the far side of the globe; still show info in corner if hovered from list
+      if(hoveredSource === 'list'){
+        const p = latestStatus.peerList.find(x => x.id === hoveredPeerId);
+        if(!p){ peerPopover.classList.remove('visible'); return; }
+        rec = {peer: p, x: stageW - 140, y: stageH - 96};
+      } else {
+        peerPopover.classList.remove('visible');
+        return;
+      }
+    }
+    const peer = rec.peer;
+    const isIn = peer.direction === 'in';
+    ppLbl.textContent = peer.label || peer.ip || 'Peer';
+    ppRtt.textContent = fmtMs(peer.rttMs);
+    ppReg.textContent = peer.region || 'Unmapped Region';
+    ppDir.className = 'pp-dir ' + (isIn ? 'in' : 'out');
+    ppDir.textContent = isIn ? 'Inbound · Peer → Relay' : 'Outbound · Relay → Peer';
+    ppState.innerHTML = '<i></i>' + escHtml(peerStateLabel(peer));
+
+    // Clamp cleanly inside stage bounds (14px margin on all sides)
+    const popW = 276, popH = 92, pad = 14;
+    let px = rec.x + 16;
+    let py = rec.y - popH - 12;
+    if(px + popW + pad > stageW) px = rec.x - popW - 16;
+    if(px < pad) px = pad;
+    if(py < pad) py = rec.y + 18;
+    if(py + popH + pad > stageH) py = stageH - popH - pad;
+    peerPopover.style.left = Math.round(px) + 'px';
+    peerPopover.style.top = Math.round(py) + 'px';
+    peerPopover.classList.add('visible');
+  }
+
+  function updateHUD(st){
+    const region = (st && st.relay && st.relay.region) ? st.relay.region : 'Phoenix, US-West';
+    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    const outCnt = (st && st.socketOutbound) ? st.socketOutbound : ((st && st.peers && st.peers.outbound != null) ? st.peers.outbound : peers.filter(p => p.direction !== 'in').length);
+    const inCnt = (st && st.socketInbound) ? st.socketInbound : ((st && st.peers && st.peers.inbound != null) ? st.peers.inbound : peers.filter(p => p.direction === 'in').length);
+
+    hudViewEl.textContent = currentView === 'globe' ? 'Orthographic · Drag to rotate' : 'Concentric RTT · Hot → Warm → Cold';
+    hudRelayEl.textContent = region;
+    hudLinksEl.textContent = outCnt + ' outbound · ' + inCnt + ' inbound';
+    legOutCount.textContent = String(outCnt);
+    legInCount.textContent = String(inCnt);
+
+    // Warming / syncing pill when 0 active sockets
+    const isWarming = Boolean(st) && peers.length === 0;
+    if(isWarming){
+      const state = st ? st.state : 'bootstrapping';
+      if(state === 'reloading'){
+        warmingTxt.textContent = 'Reloading cardano-node · re-establishing peers…';
+      } else if(state === 'offline'){
+        warmingTxt.textContent = 'Waiting for cardano-node Prometheus metrics…';
+      } else if(state === 'syncing'){
+        warmingTxt.textContent = 'Syncing ledger · discovering Ouroboros P2P peers…';
+      } else {
+        warmingTxt.textContent = 'Discovering Ouroboros P2P peers…';
+      }
+    }
+    warmingPill.classList.toggle('visible', isWarming);
+  }
+
+  // ---------- 60fps Canvas Sovereign Earth Globe ----------
+  function drawGlobeFrame(nowMs){
+    if(canvasNeedsResize) resizeCanvas();
+    const W = stageW, H = stageH;
+    if(W < 10 || H < 10) return;
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const isCompact = W < 520;
+    const cx = isCompact ? W * 0.50 : W * 0.53;
+    const cy = isCompact ? H * 0.58 : H * 0.51;
+    const R = isCompact ? Math.max(104, Math.min(W * 0.39, H * 0.37)) : Math.max(115, Math.min(W * 0.42, H * 0.445));
+
+    const proj = d3.geoOrthographic()
+      .rotate(globeRot)
+      .translate([cx, cy])
+      .scale(R)
+      .clipAngle(90)
+      .precision(0.4);
+    const pathGen = d3.geoPath(proj, ctx);
     const center = [-globeRot[0], -globeRot[1]];
-    const visible = ll => d3.geoDistance(ll, center) < Math.PI / 2 - 0.015;
+    const isVis = ll => d3.geoDistance(ll, center) < Math.PI / 2 - 0.015;
 
-    const defs = el('defs', {}, svg);
-    defs.innerHTML =
-      '<radialGradient id="ocean" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#151519"/><stop offset="60%" stop-color="#0E0E11"/><stop offset="100%" stop-color="#0B0B0D"/></radialGradient>' +
-      '<radialGradient id="atmo" cx="50%" cy="50%" r="50%"><stop offset="86%" stop-color="rgba(247,247,245,0)"/><stop offset="95.5%" stop-color="rgba(247,247,245,0.09)"/><stop offset="100%" stop-color="rgba(247,247,245,0)"/></radialGradient>' +
-      '<radialGradient id="shade" cx="36%" cy="30%" r="78%"><stop offset="0%" stop-color="rgba(255,255,255,0.035)"/><stop offset="65%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,0.55)"/></radialGradient>' +
-      '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-      '<clipPath id="sph"><circle cx="' + cx + '" cy="' + cy + '" r="' + (R - 1) + '"/></clipPath>';
+    // 1. Subtle atmospheric rim halo
+    const atmo = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, R + 18);
+    atmo.addColorStop(0, 'rgba(247,247,245,0)');
+    atmo.addColorStop(0.55, 'rgba(247,247,245,0.075)');
+    atmo.addColorStop(1, 'rgba(247,247,245,0)');
+    ctx.fillStyle = atmo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 18, 0, Math.PI * 2);
+    ctx.fill();
 
-    el('circle', {cx, cy, r: R + 16, fill: 'url(#atmo)'}, svg);
-    el('circle', {cx, cy, r: R, fill: 'url(#ocean)', stroke: '#2E2E34', 'stroke-width': 1.2}, svg);
+    // 2. Ocean sphere
+    const ocean = ctx.createRadialGradient(cx - R * 0.24, cy - R * 0.34, R * 0.05, cx, cy, R * 1.15);
+    ocean.addColorStop(0, '#16161B');
+    ocean.addColorStop(0.6, '#0E0E12');
+    ocean.addColorStop(1, '#0B0B0D');
+    ctx.fillStyle = ocean;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2E2E35';
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
 
-    const gGrat = el('g', {'clip-path': 'url(#sph)'}, svg);
-    el('path', {d: path(d3.geoGraticule().step([15, 15])()), fill: 'none', stroke: '#25252B', 'stroke-width': 0.85}, gGrat);
+    // Clip interior of sphere for graticule, land dots, and sphere shading
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 0.6, 0, Math.PI * 2);
+    ctx.clip();
 
+    // 3. Crisp 15-degree graticule
+    ctx.beginPath();
+    pathGen(graticuleGeo);
+    ctx.strokeStyle = '#232329';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // 4. Dotted Sovereign Earth continents
     if(landDots.length > 0){
-      const gDots = el('g', {'clip-path': 'url(#sph)'}, svg);
-      let dStr = '';
+      ctx.fillStyle = 'rgba(247,247,245,0.30)';
+      ctx.beginPath();
+      // Crisp micro-dots (~0.92 CSS px) keep the 3x denser grid architectural, not muddy
+      const dotR = Math.max(0.78, Math.min(0.98, R / 275));
       for(let i = 0; i < landDots.length; i++){
         const ll = landDots[i];
-        if(!visible(ll)) continue;
+        if(!isVis(ll)) continue;
         const p = proj(ll);
         if(!p) continue;
-        const x = p[0].toFixed(1), y = p[1].toFixed(1);
-        dStr += 'M' + x + ',' + y + 'h0.1';
+        ctx.moveTo(p[0] + dotR, p[1]);
+        ctx.arc(p[0], p[1], dotR, 0, Math.PI * 2);
       }
-      el('path', {d: dStr, fill: 'none', stroke: '#5A5A66', 'stroke-width': 2.6, 'stroke-linecap': 'round'}, gDots);
+      ctx.fill();
     }
-    if(worldLand){
-      el('path', {d: path(worldLand), fill: 'none', stroke: '#6B6B78', 'stroke-width': 0.75, 'stroke-opacity': 0.65, 'clip-path': 'url(#sph)'}, svg);
-    }
-    el('circle', {cx, cy, r: R, fill: 'url(#shade)'}, svg);
-    el('circle', {cx, cy, r: R, fill: 'none', stroke: '#33333A', 'stroke-width': 1}, svg);
 
+    // 5. Subtle coastline stroke
+    if(worldLand){
+      ctx.beginPath();
+      pathGen(worldLand);
+      ctx.strokeStyle = 'rgba(247,247,245,0.19)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    // 6. Subtle 3D terminator shading
+    const shade = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.36, R * 0.1, cx, cy, R * 1.1);
+    shade.addColorStop(0, 'rgba(255,255,255,0.032)');
+    shade.addColorStop(0.65, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.52)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+
+    // 7. Directional Peer-Flow Great-Circle Arcs + Traveling Comet Pulses
+    const st = latestStatus;
+    const relayLat = (st && st.relay && Number.isFinite(st.relay.lat)) ? st.relay.lat : 33.45;
+    const relayLon = (st && st.relay && Number.isFinite(st.relay.lon)) ? st.relay.lon : -112.07;
     const relayLL = [relayLon, relayLat];
     const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
-    const mapped = peers.filter(p => p.mapped && p.lat !== null && p.lon !== null);
-    const outPeers = mapped.filter(p => p.direction !== 'in');
-    const inPeers = mapped.filter(p => p.direction === 'in');
+    const mapped = peers.filter(p => p.mapped && Number.isFinite(p.lat) && Number.isFinite(p.lon));
 
-    // Great-circle arc helper
-    function arcPts(a, b, lift){
-      const interp = d3.geoInterpolate(a, b);
-      const N = 64, pts = [];
-      const ang = d3.geoDistance(a, b);
-      for(let i = 0; i <= N; i++){
-        const t = i / N;
-        const ll = interp(t);
-        if(!visible(ll)){ pts.push(null); continue; }
+    const tSec = nowMs * 0.001;
+    const nextScreen = [];
+
+    for(let i = 0; i < mapped.length; i++){
+      const peer = mapped[i];
+      const peerLL = peerDisplayLL(peer);
+      const isIn = peer.direction === 'in';
+      const isHov = hoveredPeerId === peer.id;
+      const anyHov = hoveredPeerId !== null;
+
+      // Direction: Outbound travels relay -> peer; Inbound travels peer -> relay
+      const startLL = isIn ? peerLL : relayLL;
+      const endLL = isIn ? relayLL : peerLL;
+      const interp = d3.geoInterpolate(startLL, endLL);
+      const distRad = d3.geoDistance(startLL, endLL);
+
+      // Sample arc points with slight elevation lift near midpoint for crisp 3D depth
+      const STEPS = 36;
+      const liftMax = Math.min(26, 7 + distRad * 13);
+      const pts = [];
+      for(let s = 0; s <= STEPS; s++){
+        const u = s / STEPS;
+        const ll = interp(u);
+        const vis = isVis(ll);
+        if(!vis){ pts.push(null); continue; }
         const p = proj(ll);
         if(!p){ pts.push(null); continue; }
-        const h = 1 + lift * Math.sin(Math.PI * t) * Math.min(1, ang / 0.5);
-        pts.push([cx + (p[0] - cx) * h, cy + (p[1] - cy) * h]);
+        const lift = Math.sin(u * Math.PI) * liftMax;
+        const vx = p[0] - cx, vy = p[1] - cy;
+        const len = Math.hypot(vx, vy) || 1;
+        pts.push([p[0] + (vx / len) * lift, p[1] + (vy / len) * lift]);
       }
-      return pts;
-    }
-    function dOf(pts){
-      let d = '', pen = false;
-      for(let i = 0; i < pts.length; i++){
-        const p = pts[i];
-        if(!p){ pen = false; continue; }
-        d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
-        pen = true;
+
+      // Draw arc polyline
+      const baseAlpha = anyHov ? (isHov ? 0.96 : 0.22) : (isIn ? 0.72 : 0.56);
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      for(let s = 0; s <= STEPS; s++){
+        if(!pts[s]){ started = false; continue; }
+        if(!started){ ctx.moveTo(pts[s][0], pts[s][1]); started = true; }
+        else ctx.lineTo(pts[s][0], pts[s][1]);
       }
-      return d;
-    }
+      if(isIn){
+        ctx.strokeStyle = 'rgba(247,247,245,' + baseAlpha.toFixed(2) + ')';
+        ctx.lineWidth = isHov ? 2.2 : 1.35;
+        ctx.setLineDash([5, 4]);
+        // Marching dash along travel direction (peer -> relay)
+        ctx.lineDashOffset = reducedMotion ? 0 : -(tSec * 16);
+      } else {
+        ctx.strokeStyle = 'rgba(255,77,46,' + baseAlpha.toFixed(2) + ')';
+        ctx.lineWidth = isHov ? 2.3 : 1.35;
+        ctx.setLineDash([]);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    const activePulse = Date.now() < blockPulseUntil || (st && st.state === 'synced' && outPeers.length > 0);
+      // Subtle directional chevron at midpoint (always visible, especially clear in reduced-motion)
+      const midIdx = Math.floor(STEPS * 0.54);
+      if(pts[midIdx - 1] && pts[midIdx + 1]){
+        const pA = pts[midIdx - 1], pB = pts[midIdx + 1];
+        const ang = Math.atan2(pB[1] - pA[1], pB[0] - pA[0]);
+        const mx = pts[midIdx][0], my = pts[midIdx][1];
+        const sz = isHov ? 5.2 : 4.0;
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(sz, 0);
+        ctx.lineTo(-sz * 0.8, -sz * 0.65);
+        ctx.lineTo(-sz * 0.45, 0);
+        ctx.lineTo(-sz * 0.8, sz * 0.65);
+        ctx.closePath();
+        ctx.fillStyle = isIn
+          ? 'rgba(247,247,245,' + Math.min(1, baseAlpha + 0.15).toFixed(2) + ')'
+          : 'rgba(255,120,94,' + Math.min(1, baseAlpha + 0.2).toFixed(2) + ')';
+        ctx.fill();
+      }
+      ctx.restore();
 
-    // Outbound solid Vermilion arcs
-    outPeers.forEach((peer, idx) => {
-      const ll = [peer.lon, peer.lat];
-      const dist = d3.geoDistance(relayLL, ll);
-      const lift = 0.04 + 0.08 * Math.min(1, dist / 1.6);
-      const pts = arcPts(relayLL, ll, lift);
-      const d = dOf(pts);
-      if(d){
-        el('path', {d, fill: 'none', stroke: VERM, 'stroke-width': 1.35, 'stroke-opacity': 0.65, 'stroke-linecap': 'round'}, svg);
-        if(activePulse && idx < 3){
-          const visPts = pts.filter(Boolean);
-          if(visPts.length > 6){
-            const mp = visPts[Math.floor(visPts.length * 0.55)];
-            el('circle', {cx: mp[0], cy: mp[1], r: 9.5, fill: VERM, 'fill-opacity': 0.2, filter: 'url(#glow)'}, svg);
-            el('circle', {cx: mp[0], cy: mp[1], r: 4, fill: '#FFF1EC', filter: 'url(#glow)'}, svg);
+      // Traveling directional comet pulses along the arc (paused under prefers-reduced-motion)
+      if(!reducedMotion){
+        const speed = isIn ? 0.24 : 0.21;
+        const phaseOffset = (i * 0.31) % 1;
+        const pulses = isHov ? 2 : 1;
+        for(let k = 0; k < pulses; k++){
+          const headU = (tSec * speed + phaseOffset + k * 0.5) % 1;
+          const headF = headU * STEPS;
+          const idx = Math.floor(headF);
+          const frac = headF - idx;
+          if(idx < 0 || idx >= STEPS || !pts[idx] || !pts[idx + 1]) continue;
+          const hx = pts[idx][0] + (pts[idx + 1][0] - pts[idx][0]) * frac;
+          const hy = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * frac;
+
+          // Short glowing tail behind head
+          const tailSteps = 4;
+          for(let ts = 1; ts <= tailSteps; ts++){
+            const ti = idx - ts;
+            if(ti < 0 || !pts[ti]) break;
+            const alpha = (1 - ts / (tailSteps + 1)) * (anyHov && !isHov ? 0.25 : 0.72);
+            ctx.beginPath();
+            ctx.arc(pts[ti][0], pts[ti][1], Math.max(1, (isHov ? 2.6 : 2.0) * (1 - ts / (tailSteps + 1))), 0, Math.PI * 2);
+            ctx.fillStyle = isIn ? 'rgba(247,247,245,' + alpha.toFixed(2) + ')' : 'rgba(255,77,46,' + alpha.toFixed(2) + ')';
+            ctx.fill();
+          }
+
+          // Bright leading comet head
+          const hAlpha = anyHov && !isHov ? 0.35 : 0.98;
+          ctx.beginPath();
+          ctx.arc(hx, hy, isHov ? 6.5 : 5.0, 0, Math.PI * 2);
+          ctx.fillStyle = isIn ? 'rgba(247,247,245,' + (hAlpha * 0.22).toFixed(2) + ')' : 'rgba(255,77,46,' + (hAlpha * 0.28).toFixed(2) + ')';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(hx, hy, isHov ? 3.1 : 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = isIn ? 'rgba(255,255,255,' + hAlpha.toFixed(2) + ')' : 'rgba(255,232,224,' + hAlpha.toFixed(2) + ')';
+          ctx.fill();
+        }
+      }
+
+      // Peer endpoint dot
+      const pVis = isVis(peerLL);
+      const pp = pVis ? proj(peerLL) : null;
+      if(pp){
+        nextScreen.push({peer, x: pp[0], y: pp[1], visible: true});
+        const dotAlpha = anyHov ? (isHov ? 1 : 0.32) : 0.95;
+        ctx.save();
+        ctx.globalAlpha = dotAlpha;
+        if(isIn){
+          // Inbound: crisp Alabaster hollow ring + subtle halo
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 9.5 : 6.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(247,247,245,0.16)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 4.8 : 3.7, 0, Math.PI * 2);
+          ctx.fillStyle = '#0B0B0D';
+          ctx.fill();
+          ctx.strokeStyle = ALA;
+          ctx.lineWidth = isHov ? 2.1 : 1.7;
+          ctx.stroke();
+        } else {
+          // Outbound: solid Vermilion beacon + soft halo
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 10 : 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,77,46,0.22)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 4.6 : 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = VERM;
+          ctx.fill();
+          if(isHov){
+            ctx.strokeStyle = '#FFF1EC';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
           }
         }
+        ctx.restore();
       }
-    });
+    }
 
-    // Inbound dashed Alabaster reverse-flow arcs
-    inPeers.forEach(peer => {
-      const ll = [peer.lon, peer.lat];
-      const pts = arcPts(ll, relayLL, 0.12).reverse();
-      const d = dOf(pts);
-      if(d){
-        el('path', {d, fill: 'none', stroke: ALA, 'stroke-width': 1.55, 'stroke-opacity': 0.85, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round'}, svg);
-        const visPts = pts.filter(Boolean);
-        if(visPts.length > 8){
-          const a = visPts[Math.floor(visPts.length * 0.78)];
-          const b = visPts[Math.floor(visPts.length * 0.85)];
-          const an = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-          el('path', {d: 'M -5 -4 L 1 0 L -5 4', transform: 'translate(' + b[0].toFixed(1) + ',' + b[1].toFixed(1) + ') rotate(' + an.toFixed(1) + ')', fill: 'none', stroke: ALA, 'stroke-width': 1.5, 'stroke-linecap': 'round'}, svg);
-        }
-      }
-    });
+    globePeerScreen = nextScreen;
+    syncGlobeFocusTargets(nextScreen);
 
-    // Peer dots
-    outPeers.forEach(peer => {
-      const ll = [peer.lon, peer.lat];
-      if(!visible(ll)) return;
-      const p = proj(ll);
-      el('circle', {cx: p[0], cy: p[1], r: 7, fill: VERM, 'fill-opacity': 0.16}, svg);
-      el('circle', {cx: p[0], cy: p[1], r: 3.6, fill: VERM, stroke: '#0B0B0D', 'stroke-width': 1}, svg);
-    });
-    inPeers.forEach(peer => {
-      const ll = [peer.lon, peer.lat];
-      if(!visible(ll)) return;
-      const p = proj(ll);
-      el('circle', {cx: p[0], cy: p[1], r: 4.2, fill: '#0B0B0D', stroke: ALA, 'stroke-width': 1.6}, svg);
-    });
-
-    // Relay beacon
-    const placedBoxes = [];
-    if(visible(relayLL)){
+    // 8. User's Relay Beacon (calm breathing pulse + clean pill tag)
+    if(isVis(relayLL)){
       const rp = proj(relayLL);
-      el('circle', {cx: rp[0], cy: rp[1], r: 22, fill: 'none', stroke: VERM, 'stroke-width': 1.1, class: 'beacon-pulse'}, svg);
-      [26, 15].forEach((r, i) => el('circle', {cx: rp[0], cy: rp[1], r, fill: 'none', stroke: VERM, 'stroke-width': i === 1 ? 1.3 : 0.9, 'stroke-opacity': i === 1 ? 0.55 : 0.25}, svg));
-      el('circle', {cx: rp[0], cy: rp[1], r: 8.5, fill: VERM, 'fill-opacity': 0.35, filter: 'url(#glow)'}, svg);
-      el('circle', {cx: rp[0], cy: rp[1], r: 5.5, fill: VERM, stroke: ALA, 'stroke-width': 1.5}, svg);
+      if(rp){
+        const pulsing = nowMs < blockPulseUntil;
+        const breathe = reducedMotion ? 0.5 : (0.5 + 0.5 * Math.sin(tSec * (peers.length === 0 ? 2.4 : 1.8)));
+        const outerR = (pulsing ? 26 : (peers.length === 0 ? 22 : 16)) + breathe * 6;
 
-      const lbl = (st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY').toUpperCase();
-      const w = lbl.length * 7.2 + 16;
-      const lx = Math.max(24, rp[0] - w - 26);
-      const ly = rp[1];
-      el('line', {x1: rp[0] - 14, y1: rp[1], x2: lx + w, y2: ly, stroke: VERM, 'stroke-width': 1}, svg);
-      el('rect', {x: lx, y: ly - 11, width: w, height: 22, rx: 6, fill: VERM}, svg);
-      const tt = el('text', {x: lx + w / 2, y: ly + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: '#0B0B0D'}, svg);
-      tt.textContent = lbl;
-      placedBoxes.push({rx: lx, ry: ly - 11, w, h: 22});
-    }
+        ctx.beginPath();
+        ctx.arc(rp[0], rp[1], outerR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,77,46,' + ((pulsing ? 0.24 : 0.14) * (1 - breathe * 0.45)).toFixed(3) + ')';
+        ctx.fill();
 
-    // Non-overlapping callouts for top visible peers (deduped by region code)
-    const seenCode = new Set();
-    const calloutCandidates = [];
-    for(const peer of [...inPeers, ...outPeers]){
-      const ll = [peer.lon, peer.lat];
-      if(!visible(ll)) continue;
-      const key = peer.direction + ':' + peer.code;
-      if(seenCode.has(key)) continue;
-      seenCode.add(key);
-      calloutCandidates.push(peer);
-      if(calloutCandidates.length >= 8) break;
-    }
-    calloutCandidates.forEach(peer => {
-      const p = proj([peer.lon, peer.lat]);
-      const isIn = peer.direction === 'in';
-      const txt = peer.code + (isIn ? ' · IN' : '') + (peer.rttMs !== null ? ' · ' + Math.round(peer.rttMs) + ' ms' : '');
-      const onLeft = p[0] < cx;
-      const anc = onLeft ? 'end' : 'start';
-      const offsets = onLeft
-        ? [[-34, -18], [-44, 14], [-34, -40], [-34, 38], [34, -22]]
-        : [[34, -18], [44, 14], [34, -40], [34, 38], [-34, -22]];
-      for(const [dx, dy] of offsets){
-        const tx = Math.max(20, Math.min(W - 20, p[0] + dx));
-        const ty = Math.max(26, Math.min(H - 26, p[1] + dy));
-        const estW = txt.length * 7.1 + 14;
-        const rx = anc === 'end' ? tx - estW : tx;
-        const box = {rx, ry: ty - 10.5, w: estW, h: 21};
-        if(rx < 14 || rx + estW > W - 14) continue;
-        if(!placedBoxes.some(b => boxesOverlap(b, box, 6))){
-          const drawn = drawTag(svg, txt, tx, ty, anc, isIn ? ALA : '#E4E4E7', isIn ? 'rgba(247,247,245,.5)' : '#3F3F46', 11.5);
-          const ex = anc === 'end' ? drawn.rx + drawn.w : drawn.rx;
-          el('line', {x1: p[0] + (ex > p[0] ? 5 : -5), y1: p[1], x2: ex, y2: ty, stroke: isIn ? 'rgba(247,247,245,.55)' : '#52525B', 'stroke-width': 1}, svg);
-          placedBoxes.push(drawn);
-          break;
-        }
+        ctx.beginPath();
+        ctx.arc(rp[0], rp[1], 10 + breathe * 2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,77,46,0.26)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(rp[0], rp[1], 5.6, 0, Math.PI * 2);
+        ctx.fillStyle = VERM;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(rp[0], rp[1], 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFF1EC';
+        ctx.fill();
+
+        // Clean single home relay pill tag (never cluttered by peer callouts)
+        const relayTag = (st && st.relay && st.relay.label) ? st.relay.label : 'YOUR RELAY · PHX';
+        ctx.font = '600 10.5px "Geist Mono", monospace';
+        const tw = ctx.measureText(relayTag).width;
+        const bw = tw + 18, bh = 22;
+        let bx = rp[0] - bw - 14;
+        if(bx < 14) bx = rp[0] + 14;
+        let by = rp[1] - bh / 2;
+        by = Math.max(14, Math.min(H - bh - 14, by));
+
+        ctx.fillStyle = VERM;
+        roundRect(ctx, bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.fillStyle = '#0B0B0D';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(relayTag, bx + bw / 2, by + bh / 2 + 0.5);
       }
-    });
-
-    const outC = st ? (st.socketOutbound || (st.peers && st.peers.outbound) || 0) : 0;
-    const inC = st ? (st.socketInbound || (st.peers && st.peers.inbound) || 0) : 0;
-    renderInfoPanel(svg, [
-      ['VIEW', 'Orthographic · Drag to rotate'],
-      ['RELAY', st && st.relay && st.relay.region ? st.relay.region : 'Local Relay'],
-      ['LINKS', outC + ' outbound · ' + inC + ' inbound']
-    ]);
-
-    if(peers.length === 0){
-      const empty = document.createElement('div');
-      empty.className = 'stage-empty';
-      empty.innerHTML = '<div class="et">Waiting for active P2P peers</div><div class="es">Peer arcs appear automatically once cardano-node establishes TCP connections.</div>';
-      stage.appendChild(empty);
     }
 
-    legendEl.innerHTML =
-      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#FF4D2E" stroke-width="2"/></svg>Vermilion solid: Outbound Hot Peer</div>' +
-      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#F7F7F5" stroke-width="2" stroke-dasharray="6 4"/></svg>Alabaster dashed: Inbound TCP 3001</div>' +
-      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="3.4" fill="#F7F7F5" fill-opacity=".35"/></svg>Warm Standby</div>' +
-      '<div class="li"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#FF4D2E" fill-opacity=".2"/><circle cx="8" cy="8" r="3.2" fill="#FFF1EC"/></svg>Pulse: Live Block Arrival</div>';
+    ctx.restore();
+
+    // Keep popover anchored to moving peer while globe rotates
+    if(hoveredPeerId && currentView === 'globe'){
+      updatePopover();
+    }
   }
 
-  function renderOrbit(st){
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  // Maintain lightweight keyboard-focusable hit buttons over visible globe peers (no DOM churn)
+  const focusBtnMap = new Map();
+  function syncGlobeFocusTargets(visiblePeers){
+    const seen = new Set();
+    for(let i = 0; i < visiblePeers.length; i++){
+      const {peer, x, y} = visiblePeers[i];
+      seen.add(peer.id);
+      let btn = focusBtnMap.get(peer.id);
+      if(!btn){
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'peer-hit';
+        btn.dataset.peerId = peer.id;
+        btn.setAttribute('aria-label', (peer.label || peer.ip) + ' ' + (peer.region || '') + ' ' + (peer.direction === 'in' ? 'Inbound' : 'Outbound') + ' ' + fmtMs(peer.rttMs));
+        btn.addEventListener('focus', () => setHoveredPeer(peer.id, 'globe'));
+        btn.addEventListener('blur', () => { if(hoveredPeerId === peer.id && hoveredSource === 'globe') setHoveredPeer(null, null); });
+        btn.addEventListener('mouseenter', () => setHoveredPeer(peer.id, 'globe'));
+        btn.addEventListener('mouseleave', () => { if(hoveredPeerId === peer.id && hoveredSource === 'globe') setHoveredPeer(null, null); });
+        focusLayer.appendChild(btn);
+        focusBtnMap.set(peer.id, btn);
+      }
+      btn.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      btn.style.display = '';
+    }
+    for(const [id, btn] of focusBtnMap.entries()){
+      if(!seen.has(id)){
+        btn.style.display = 'none';
+      }
+    }
+  }
+
+  // ---------- P2P Orbit Radar (with matching directional flow) ----------
+  function buildOrbitIfNeeded(st, force){
+    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    const hot = st && st.peers && st.peers.hot != null ? st.peers.hot : peers.length;
+    const warm = st && st.peers && st.peers.warm != null ? st.peers.warm : 0;
+    const cold = st && st.peers && st.peers.cold != null ? st.peers.cold : 0;
+    const block = st && st.chain && st.chain.block != null ? st.chain.block : '';
+    const delay = st && st.chain && st.chain.blockDelayMs != null ? Math.round(st.chain.blockDelayMs) : '';
+    const relayLbl = st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY';
+    const sig = JSON.stringify([hot, warm, cold, block, delay, relayLbl, peers.slice(0, 18).map(p => [p.id, p.direction, Math.round(p.rttMs || 0)])]);
+    if(!force && sig === orbitStructureSig) return;
+    orbitStructureSig = sig;
+
     const W = 1040, H = 580;
-    stage.innerHTML = '';
-    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet'}, stage);
-
-    const cx = 520, cy = 294;
+    const cx = 540, cy = 294;
     const rHotIn = 78, rHotOut = 182, rWarm = 224, rCold = 264;
+    orbitSvg.innerHTML = '';
+    orbitPulseEls = [];
+    orbitPeerScreen = [];
 
-    const defs = el('defs', {}, svg);
+    const defs = el('defs', {}, orbitSvg);
     defs.innerHTML =
-      '<radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(255,77,46,0.15)"/><stop offset="100%" stop-color="rgba(255,77,46,0)"/></radialGradient>' +
-      '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+      '<radialGradient id="orbCore" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(255,77,46,0.14)"/><stop offset="100%" stop-color="rgba(255,77,46,0)"/></radialGradient>' +
+      '<filter id="orbGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 
-    el('circle', {cx, cy, r: rHotOut + 8, fill: 'url(#core)'}, svg);
+    el('circle', {cx, cy, r: rHotOut + 8, fill: 'url(#orbCore)'}, orbitSvg);
 
-    // Crosshairs & degree ticks
-    const gC = el('g', {}, svg);
-    el('line', {x1: cx - rCold - 16, y1: cy, x2: cx + rCold + 16, y2: cy, stroke: '#27272A', 'stroke-width': 1}, gC);
-    el('line', {x1: cx, y1: cy - rCold - 16, x2: cx, y2: cy + rCold + 16, stroke: '#27272A', 'stroke-width': 1}, gC);
-    el('line', {x1: cx - rCold * 0.72, y1: cy - rCold * 0.72, x2: cx + rCold * 0.72, y2: cy + rCold * 0.72, stroke: '#1E1E22', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
-    el('line', {x1: cx - rCold * 0.72, y1: cy + rCold * 0.72, x2: cx + rCold * 0.72, y2: cy - rCold * 0.72, stroke: '#1E1E22', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
+    const gC = el('g', {}, orbitSvg);
+    el('line', {x1: cx - rCold - 16, y1: cy, x2: cx + rCold + 16, y2: cy, stroke: '#25252A', 'stroke-width': 1}, gC);
+    el('line', {x1: cx, y1: cy - rCold - 16, x2: cx, y2: cy + rCold + 16, stroke: '#25252A', 'stroke-width': 1}, gC);
+    el('line', {x1: cx - rCold * 0.72, y1: cy - rCold * 0.72, x2: cx + rCold * 0.72, y2: cy + rCold * 0.72, stroke: '#1C1C20', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
+    el('line', {x1: cx - rCold * 0.72, y1: cy + rCold * 0.72, x2: cx + rCold * 0.72, y2: cy - rCold * 0.72, stroke: '#1C1C20', 'stroke-width': 1, 'stroke-dasharray': '2 6'}, gC);
     for(let a = 0; a < 360; a += 5){
       const rad = (a - 90) * Math.PI / 180, L = (a % 30 === 0) ? 9 : 4;
       el('line', {
         x1: cx + Math.cos(rad) * (rCold + 6), y1: cy + Math.sin(rad) * (rCold + 6),
         x2: cx + Math.cos(rad) * (rCold + 6 + L), y2: cy + Math.sin(rad) * (rCold + 6 + L),
-        stroke: a % 30 === 0 ? '#3F3F46' : '#27272A', 'stroke-width': 1
+        stroke: a % 30 === 0 ? '#3F3F46' : '#25252A', 'stroke-width': 1
       }, gC);
     }
 
     // Concentric rings
-    el('circle', {cx, cy, r: rHotIn, fill: 'none', stroke: '#2A2A2F', 'stroke-width': 1, 'stroke-dasharray': '1 4'}, svg);
-    el('circle', {cx, cy, r: rHotOut, fill: 'none', stroke: 'rgba(255,77,46,.42)', 'stroke-width': 1.2}, svg);
-    el('circle', {cx, cy, r: rWarm, fill: 'none', stroke: '#3A3A40', 'stroke-width': 1}, svg);
-    el('circle', {cx, cy, r: rCold, fill: 'none', stroke: '#2A2A2F', 'stroke-width': 1, 'stroke-dasharray': '3 5'}, svg);
+    el('circle', {cx, cy, r: rHotIn, fill: 'none', stroke: '#2A2A2F', 'stroke-width': 1, 'stroke-dasharray': '1 4'}, orbitSvg);
+    el('circle', {cx, cy, r: rHotOut, fill: 'none', stroke: 'rgba(255,77,46,.42)', 'stroke-width': 1.2}, orbitSvg);
+    el('circle', {cx, cy, r: rWarm, fill: 'none', stroke: '#36363D', 'stroke-width': 1}, orbitSvg);
+    el('circle', {cx, cy, r: rCold, fill: 'none', stroke: '#26262C', 'stroke-width': 1, 'stroke-dasharray': '3 5'}, orbitSvg);
 
     const pol = (r, deg) => {
       const a = (deg - 90) * Math.PI / 180;
       return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
     };
 
-    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
-    const warmCount = (st && st.peers && st.peers.warm) ? Math.min(40, st.peers.warm) : 0;
-    const coldCount = (st && st.peers && st.peers.cold) ? Math.min(60, st.peers.cold) : 0;
-
-    // Warm & Cold governor dots on outer rings (exact count from Prometheus)
-    for(let i = 0; i < warmCount; i++){
-      const p = pol(rWarm, (i / warmCount) * 360 + 7);
-      el('circle', {cx: p[0], cy: p[1], r: 3.1, fill: ALA, 'fill-opacity': 0.32}, svg);
+    const warmN = Math.min(40, warm || 0);
+    const coldN = Math.min(60, cold || 0);
+    for(let i = 0; i < warmN; i++){
+      const p = pol(rWarm, (i / warmN) * 360 + 7);
+      el('circle', {cx: p[0], cy: p[1], r: 3.0, fill: ALA, 'fill-opacity': 0.30}, orbitSvg);
     }
-    for(let i = 0; i < coldCount; i++){
-      const p = pol(rCold, (i / coldCount) * 360 + 3);
-      el('circle', {cx: p[0], cy: p[1], r: 2.3, fill: GRAY, 'fill-opacity': 0.32}, svg);
+    for(let i = 0; i < coldN; i++){
+      const p = pol(rCold, (i / coldN) * 360 + 3);
+      el('circle', {cx: p[0], cy: p[1], r: 2.2, fill: GRAY, 'fill-opacity': 0.30}, orbitSvg);
     }
 
-    // Ring tier labels (top-left quadrant)
-    const hotCnt = (st && st.peers && st.peers.hot != null) ? st.peers.hot : peers.length;
+    // Ring legend labels (left side, cleanly below HUD)
     const rl = [
-      ['COLD · ' + (st && st.peers && st.peers.cold != null ? st.peers.cold : 0) + ' KNOWN', 22, 114, '#71717A'],
-      ['WARM · ' + (st && st.peers && st.peers.warm != null ? st.peers.warm : 0) + ' STANDBY', 22, 134, '#A1A1AA'],
-      ['HOT · ' + hotCnt + ' ACTIVE · SCALED BY RTT', 22, 154, '#FF8A72']
+      ['COLD · ' + cold + ' KNOWN', 20, 126, '#71717A'],
+      ['WARM · ' + warm + ' STANDBY', 20, 146, '#A1A1AA'],
+      ['HOT · ' + hot + ' ACTIVE · SCALED BY RTT', 20, 166, '#FF8A72']
     ];
     rl.forEach(([txt, x, y, col]) => {
-      const t = el('text', {x, y, 'text-anchor': 'start', 'font-size': 10.5, 'letter-spacing': '0.07em', fill: col}, svg);
+      const t = el('text', {x, y, 'text-anchor': 'start', 'font-size': 10.5, 'letter-spacing': '0.07em', fill: col}, orbitSvg);
       t.textContent = txt;
     });
 
-    // Plot active peers scaled by RTT, evenly spaced in angle avoiding top-center (-22..+22 deg)
-    const rttVals = peers.map(p => p.rttMs).filter(v => v !== null && v !== undefined);
+    const plotPeers = peers.slice(0, 18);
+    const rttVals = plotPeers.map(p => p.rttMs).filter(v => v !== null && v !== undefined);
     const minRtt = rttVals.length ? Math.min(15, ...rttVals) : 15;
     const maxRtt = rttVals.length ? Math.max(140, ...rttVals) : 140;
     const rttR = ms => {
       const v = (ms === null || ms === undefined) ? (minRtt + maxRtt) / 2 : ms;
       const frac = (Math.max(minRtt, Math.min(maxRtt, v)) - minRtt) / Math.max(1, maxRtt - minRtt);
-      return rHotIn + frac * (rHotOut - rHotIn - 8);
+      return rHotIn + frac * (rHotOut - rHotIn - 10);
     };
 
-    const placedBoxes = [];
-    // Reserve center relay hub + YOUR RELAY pill
-    placedBoxes.push({rx: cx - 54, ry: cy - 82, w: 108, h: 120});
+    const gSpokes = el('g', {}, orbitSvg);
+    const gPulses = el('g', {}, orbitSvg);
+    const gNodes = el('g', {}, orbitSvg);
 
-    // Distribute angles cleanly around 315° arc (from 26° to 334°, leaving top clear for YOUR RELAY)
-    const plotPeers = peers.slice(0, 18);
     const peerNodes = plotPeers.map((peer, idx) => {
       const span = 304;
       const deg = plotPeers.length === 1 ? 65 : 28 + (idx / Math.max(1, plotPeers.length - 1)) * span;
@@ -764,183 +1333,322 @@ button,input{font-family:inherit;color:inherit}
       return {peer, deg, r, pos};
     });
 
-    // Draw spokes first
-    peerNodes.forEach(({peer, pos}) => {
+    peerNodes.forEach(({peer, deg, r, pos}, idx) => {
       const isIn = peer.direction === 'in';
-      el('line', {
+      const line = el('line', {
         x1: cx, y1: cy, x2: pos[0], y2: pos[1],
         stroke: isIn ? ALA : VERM,
-        'stroke-width': isIn ? 1.4 : 1.15,
-        'stroke-opacity': isIn ? 0.8 : 0.55,
-        'stroke-dasharray': isIn ? '6 4' : ''
-      }, svg);
+        'stroke-width': isIn ? 1.4 : 1.25,
+        'stroke-opacity': isIn ? 0.78 : 0.58,
+        'stroke-dasharray': isIn ? '5 4' : '',
+        'data-peer-id': peer.id
+      }, gSpokes);
+
+      // Mid-spoke subtle directional chevron
+      const mx = cx + (pos[0] - cx) * 0.55;
+      const my = cy + (pos[1] - cy) * 0.55;
+      const ang = Math.atan2(isIn ? cy - pos[1] : pos[1] - cy, isIn ? cx - pos[0] : pos[0] - cx) * 180 / Math.PI;
+      el('path', {
+        d: 'M4 0L-3 -2.6L-1.5 0L-3 2.6Z',
+        transform: 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')',
+        fill: isIn ? ALA : '#FF7B63',
+        'fill-opacity': isIn ? 0.85 : 0.82
+      }, gSpokes);
+
+      // Traveling directional pulse dot on spoke
+      const pulseDot = el('circle', {
+        cx: isIn ? pos[0] : cx,
+        cy: isIn ? pos[1] : cy,
+        r: isIn ? 2.7 : 2.6,
+        fill: isIn ? '#FFFFFF' : '#FFE8E0',
+        stroke: isIn ? ALA : VERM,
+        'stroke-width': 1.2,
+        opacity: reducedMotion ? 0 : 0.95
+      }, gPulses);
+      orbitPulseEls.push({
+        el: pulseDot,
+        lineEl: line,
+        peer,
+        isIn,
+        x0: isIn ? pos[0] : cx,
+        y0: isIn ? pos[1] : cy,
+        x1: isIn ? cx : pos[0],
+        y1: isIn ? cy : pos[1],
+        phase: (idx * 0.27) % 1
+      });
+
+      // Interactive peer node
+      const gN = el('g', {style: 'cursor:pointer', tabindex: '0', 'data-peer-id': peer.id}, gNodes);
+      el('circle', {cx: pos[0], cy: pos[1], r: 12, fill: 'transparent'}, gN);
+      el('circle', {
+        cx: pos[0], cy: pos[1], r: 6.5,
+        fill: isIn ? ALA : VERM,
+        'fill-opacity': isIn ? 0.16 : 0.22
+      }, gN);
+      el('circle', {
+        cx: pos[0], cy: pos[1], r: isIn ? 4.1 : 3.8,
+        fill: isIn ? '#0B0B0D' : VERM,
+        stroke: isIn ? ALA : '#FFF1EC',
+        'stroke-width': isIn ? 1.8 : 0.8,
+        filter: 'url(#orbGlow)'
+      }, gN);
+
+      // Subtle compact label outside node
+      const lp = pol(r + 16, peerNodes[idx].deg);
+      const anchor = lp[0] < cx - 10 ? 'end' : lp[0] > cx + 10 ? 'start' : 'middle';
+      const lbl = el('text', {
+        x: lp[0].toFixed(1), y: (lp[1] + 3.5).toFixed(1),
+        'text-anchor': anchor, 'font-size': 10, fill: isIn ? '#E4E4E7' : '#A1A1AA'
+      }, gN);
+      lbl.textContent = (peer.label || '').split('-')[0] + (peer.rttMs != null ? ' ' + Math.round(peer.rttMs) + 'ms' : '');
+
+      const onEnter = () => {
+        // Compute stage-relative coordinates from SVG viewBox
+        const svgRect = orbitSvg.getBoundingClientRect();
+        const scale = Math.min(svgRect.width / W, svgRect.height / H);
+        const offX = (svgRect.width - W * scale) / 2;
+        const offY = (svgRect.height - H * scale) / 2;
+        const sx = offX + pos[0] * scale;
+        const sy = offY + pos[1] * scale;
+        const rec = orbitPeerScreen.find(o => o.peer.id === peer.id);
+        if(rec){ rec.x = sx; rec.y = sy; }
+        setHoveredPeer(peer.id, 'orbit');
+      };
+      const onLeave = () => {
+        if(hoveredPeerId === peer.id && hoveredSource === 'orbit') setHoveredPeer(null, null);
+      };
+      gN.addEventListener('mouseenter', onEnter);
+      gN.addEventListener('mouseleave', onLeave);
+      gN.addEventListener('focus', onEnter);
+      gN.addEventListener('blur', onLeave);
+
+      orbitPeerScreen.push({peer, x: pos[0], y: pos[1], svgX: pos[0], svgY: pos[1]});
     });
 
-    // Live block adoption ripple on fastest/first peer
-    if(peerNodes.length > 0 && st && st.chain && st.chain.block != null){
+    // Live block adoption callout
+    if(peerNodes.length > 0 && block !== ''){
       const fp = peerNodes[0].pos;
-      [0, 1, 2].forEach(i => {
-        const f = 0.12 + i * 0.16;
-        const px = fp[0] + (cx - fp[0]) * f, py = fp[1] + (cy - fp[1]) * f;
-        el('circle', {cx: px, cy: py, r: 9 + i * 11, fill: 'none', stroke: VERM, 'stroke-width': 1.4 - i * 0.3, 'stroke-opacity': 0.8 - i * 0.22}, svg);
-      });
-      if(Date.now() < blockPulseUntil){
-        el('circle', {cx: fp[0], cy: fp[1], r: 10, fill: 'none', stroke: VERM, 'stroke-width': 1.6, class: 'ripple-ring'}, svg);
-      }
-      const delayTxt = st.chain.blockDelayMs != null ? ' · Adopted +' + Math.round(st.chain.blockDelayMs) + 'ms' : '';
-      const badgeTxt = 'Block #' + fmtInt(st.chain.block) + delayTxt;
-      const bw = badgeTxt.length * 7.2 + 30, bh = 28;
-      const bx = Math.min(W - bw - 18, cx + 128), by = 54;
-      el('line', {x1: fp[0] + 6, y1: fp[1] - 6, x2: bx + 6, y2: by + bh / 2, stroke: 'rgba(255,77,46,.55)', 'stroke-width': 1}, svg);
-      el('rect', {x: bx, y: by - bh / 2, width: bw, height: bh, rx: 8, fill: '#141416', stroke: VERM, 'stroke-width': 1.2}, svg);
-      el('circle', {cx: bx + 13, cy: by, r: 3.3, fill: VERM}, svg);
-      const bt = el('text', {x: bx + 23, y: by + 4, 'font-size': 11.5, fill: ALA}, svg);
-      bt.textContent = badgeTxt;
-      placedBoxes.push({rx: bx, ry: by - bh / 2, w: bw, h: bh});
+      el('circle', {cx: fp[0], cy: fp[1], r: 16, fill: 'none', stroke: VERM, 'stroke-width': 1.2, 'stroke-opacity': 0.55}, orbitSvg);
+      const bx = cx + 168, by = 78;
+      el('path', {d: 'M' + fp[0].toFixed(1) + ',' + fp[1].toFixed(1) + ' L' + bx + ',' + by + ' L' + (bx + 26) + ',' + by, fill: 'none', stroke: VERM, 'stroke-width': 1, 'stroke-opacity': 0.7}, orbitSvg);
+      const bText = 'Block #' + fmtInt(block) + (delay !== '' ? ' · +' + delay + 'ms' : '');
+      const bw = bText.length * 6.8 + 26;
+      el('rect', {x: bx + 26, y: by - 13, width: bw, height: 26, rx: 7, fill: '#0B0B0D', 'fill-opacity': 0.94, stroke: VERM, 'stroke-width': 1}, orbitSvg);
+      el('circle', {cx: bx + 38, cy: by, r: 3.2, fill: VERM}, orbitSvg);
+      const bt = el('text', {x: bx + 48, y: by + 4, 'font-size': 11, fill: ALA}, orbitSvg);
+      bt.textContent = bText;
     }
 
-    // Draw peer nodes + non-overlapping labels
-    peerNodes.forEach(({peer, deg, pos}) => {
-      const isIn = peer.direction === 'in';
-      if(isIn){
-        el('circle', {cx: pos[0], cy: pos[1], r: 4.5, fill: '#0B0B0D', stroke: ALA, 'stroke-width': 1.7}, svg);
-      } else {
-        el('circle', {cx: pos[0], cy: pos[1], r: 7.5, fill: VERM, 'fill-opacity': 0.18}, svg);
-        el('circle', {cx: pos[0], cy: pos[1], r: 3.9, fill: VERM, stroke: '#0B0B0D', 'stroke-width': 1}, svg);
+    // Center Relay Hub
+    el('circle', {cx, cy, r: 33, fill: '#0B0B0D', stroke: VERM, 'stroke-width': 1.8}, orbitSvg);
+    el('circle', {cx, cy, r: 26, fill: 'rgba(255,77,46,.11)', stroke: 'rgba(255,77,46,.38)', 'stroke-width': 1}, orbitSvg);
+    const mark = el('g', {transform: 'translate(' + (cx - 11) + ',' + (cy - 13) + ') scale(0.8)'}, orbitSvg);
+    el('path', {d: 'M2 2h24v6.5H18.2V23.5H26V30H2v-6.5h7.8V8.5H2V2z', fill: VERM}, mark);
+
+    const tagW = relayLbl.length * 6.7 + 18;
+    el('rect', {x: cx - tagW / 2, y: cy - 62, width: tagW, height: 21, rx: 6, fill: VERM}, orbitSvg);
+    const rt = el('text', {x: cx, y: cy - 48, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: '#0B0B0D'}, orbitSvg);
+    rt.textContent = relayLbl;
+
+    syncOrbitHighlight();
+  }
+
+  function syncOrbitHighlight(){
+    const anyHov = hoveredPeerId !== null;
+    for(let i = 0; i < orbitPulseEls.length; i++){
+      const o = orbitPulseEls[i];
+      const isHov = o.peer.id === hoveredPeerId;
+      o.lineEl.setAttribute('stroke-opacity', anyHov ? (isHov ? '1' : '0.18') : (o.isIn ? '0.78' : '0.58'));
+      o.lineEl.setAttribute('stroke-width', isHov ? '2.3' : (o.isIn ? '1.4' : '1.25'));
+    }
+  }
+
+  function animateOrbitPulses(nowMs){
+    const tSec = nowMs * 0.001;
+    for(let i = 0; i < orbitPulseEls.length; i++){
+      const o = orbitPulseEls[i];
+      if(reducedMotion){
+        o.el.setAttribute('opacity', '0');
+        continue;
       }
-      const txt = peer.code + (isIn ? ' IN' : '') + (peer.rttMs !== null ? ' ' + Math.round(peer.rttMs) + 'ms' : '');
-      const rightSide = deg < 180;
-      const anc = rightSide ? 'start' : 'end';
-      const rad = (deg - 90) * Math.PI / 180;
-      // Try radial push outward with small vertical nudges to guarantee zero overlap
-      const estW = txt.length * 6.9 + 14;
-      for(let attempt = 0; attempt < 9; attempt++){
-        const push = 16 + Math.floor(attempt / 3) * 24;
-        const dyNudge = (attempt % 3 === 0) ? 0 : (attempt % 3 === 1 ? -18 : 18);
-        const tx = pos[0] + Math.cos(rad) * push + (rightSide ? 6 : -6);
-        const ty = Math.max(22, Math.min(H - 22, pos[1] + Math.sin(rad) * push + dyNudge));
-        const rx = anc === 'end' ? tx - estW : tx;
-        const box = {rx, ry: ty - 10, w: estW, h: 20};
-        if(rx < 12 || rx + estW > W - 12) continue;
-        if(!placedBoxes.some(b => boxesOverlap(b, box, 4))){
-          const drawn = drawTag(svg, txt, tx, ty, anc, isIn ? ALA : '#E4E4E7', isIn ? 'rgba(247,247,245,.5)' : '#323238', 11);
-          if(Math.hypot(tx - pos[0], ty - pos[1]) > 24){
-            const ex = anc === 'end' ? drawn.rx + drawn.w : drawn.rx;
-            el('line', {x1: pos[0], y1: pos[1], x2: ex, y2: ty, stroke: '#3F3F46', 'stroke-width': 0.85}, svg);
+      const speed = o.isIn ? 0.30 : 0.26;
+      const u = (tSec * speed + o.phase) % 1;
+      const x = o.x0 + (o.x1 - o.x0) * u;
+      const y = o.y0 + (o.y1 - o.y0) * u;
+      o.el.setAttribute('cx', x.toFixed(1));
+      o.el.setAttribute('cy', y.toFixed(1));
+      const fade = Math.sin(u * Math.PI);
+      const anyHov = hoveredPeerId !== null;
+      const isHov = o.peer.id === hoveredPeerId;
+      o.el.setAttribute('opacity', ((anyHov && !isHov ? 0.25 : 0.95) * Math.min(1, fade * 2.2)).toFixed(2));
+    }
+  }
+
+  // ---------- Unified 60fps Animation Loop ----------
+  let lastFrameMs = performance.now();
+  function tick(nowMs){
+    const dt = Math.min(0.05, Math.max(0, (nowMs - lastFrameMs) / 1000));
+    lastFrameMs = nowMs;
+
+    if(currentView === 'globe'){
+      if(resetTween){
+        const u = Math.min(1, (nowMs - resetTween.start) / resetTween.dur);
+        const ease = 1 - Math.pow(1 - u, 3); // easeOutCubic
+        globeRot[0] = wrapLon(resetTween.fromLon + resetTween.dLon * ease);
+        globeRot[1] = resetTween.fromLat + resetTween.dLat * ease;
+        if(u >= 1){
+          globeRot = homeRot.slice();
+          resetTween = null;
+          updateResetVisibility();
+        }
+      } else if(!dragging){
+        // Apply light inertia after drag release
+        if(!reducedMotion && (Math.abs(velLon) > 0.08 || Math.abs(velLat) > 0.08)){
+          globeRot[0] = wrapLon(globeRot[0] + velLon * dt);
+          globeRot[1] = Math.max(-62, Math.min(62, globeRot[1] + velLat * dt));
+          const decay = Math.exp(-INERTIA_DECAY * dt);
+          velLon *= decay;
+          velLat *= decay;
+          if(Math.abs(velLon) <= 0.08 && Math.abs(velLat) <= 0.08){
+            velLon = 0; velLat = 0;
+            resumeAt = nowMs + RESUME_PAUSE_MS;
           }
-          placedBoxes.push(drawn);
-          break;
+          updateResetVisibility();
+        } else if(!reducedMotion && nowMs >= resumeAt){
+          // Smoothly ease back into calm ambient rotation
+          const ramp = resumeAt > 0 ? Math.min(1, (nowMs - resumeAt) / RESUME_RAMP_MS) : 1;
+          globeRot[0] = wrapLon(globeRot[0] + AUTO_ROT_DEG_PER_SEC * ramp * dt);
         }
       }
-    });
 
-    // Center IDEFY relay hub
-    el('circle', {cx, cy, r: 34, fill: '#0B0B0D', stroke: VERM, 'stroke-width': 1.5, 'stroke-opacity': 0.6}, svg);
-    el('circle', {cx, cy, r: 24, fill: '#141417', stroke: VERM, 'stroke-width': 1.8}, svg);
-    const hubG = el('g', {transform: 'translate(' + (cx - 7.5) + ',' + (cy - 16) + ') scale(0.095)'}, svg);
-    el('path', {fill: VERM, d: 'M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z'}, hubG);
-    el('path', {fill: VERM, d: 'M 0 247.89 L 149.89 98 L 149.89 167.29 L 118 199.18 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 247.89 Z'}, hubG);
-
-    // YOUR RELAY badge above hub
-    {
-      const text = (st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY').toUpperCase();
-      const w = text.length * 7.2 + 16, y = cy - 60;
-      el('rect', {x: cx - w / 2, y: y - 11, width: w, height: 22, rx: 6, fill: VERM}, svg);
-      const t = el('text', {x: cx, y: y + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: '#0B0B0D'}, svg);
-      t.textContent = text;
+      stage.dataset.rotLon = globeRot[0].toFixed(2);
+      stage.dataset.rotLat = globeRot[1].toFixed(2);
+      drawGlobeFrame(nowMs);
+    } else {
+      animateOrbitPulses(nowMs);
     }
 
-    const outC = st ? (st.socketOutbound || (st.peers && st.peers.outbound) || 0) : 0;
-    const inC = st ? (st.socketInbound || (st.peers && st.peers.inbound) || 0) : 0;
-    renderInfoPanel(svg, [
-      ['SCALE', 'Inner band radius = RTT'],
-      ['RINGS', 'Hot -> Warm -> Cold'],
-      ['LINKS', outC + ' outbound · ' + inC + ' inbound']
-    ]);
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- Live Peer Activity Panel ----------
+  function renderPeers(st){
+    const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
+    document.getElementById('peerCountBadge').textContent = peers.length + (peers.length === 1 ? ' active socket' : ' active sockets');
+
+    const sig = JSON.stringify([st && st.state, peers.map(p => [p.id, p.direction, Math.round(p.rttMs || 0), p.region])]);
+    if(sig === lastPeerListSig) return;
+    lastPeerListSig = sig;
 
     if(peers.length === 0){
-      const empty = document.createElement('div');
-      empty.className = 'stage-empty';
-      empty.innerHTML = '<div class="et">Waiting for active P2P peers</div><div class="es">Peers will orbit by kernel TCP RTT once cardano-node connects.</div>';
-      stage.appendChild(empty);
-    }
+      const state = st ? st.state : 'bootstrapping';
+      const title = state === 'reloading'
+        ? 'Reloading cardano-node'
+        : state === 'offline'
+        ? 'Connecting to cardano-node'
+        : 'Discovering Ouroboros P2P peers';
+      const sub = state === 'reloading'
+        ? 'Applying DiffusionMode & PeerSharing configuration gracefully.'
+        : state === 'offline'
+        ? 'Waiting for Prometheus telemetry on :12798 and socket snapshot.'
+        : 'Hot, warm, and cold peer slots will populate automatically as connections establish.';
 
-    legendEl.innerHTML =
-      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#FF4D2E" stroke-width="2"/></svg>Vermilion spoke: Outbound Hot Peer</div>' +
-      '<div class="li"><svg width="32" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#F7F7F5" stroke-width="2" stroke-dasharray="6 4"/></svg>Alabaster dashed: Inbound TCP 3001</div>' +
-      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="3.2" fill="#F7F7F5" fill-opacity=".35"/></svg>Warm Standby</div>' +
-      '<div class="li"><svg width="14" height="14"><circle cx="7" cy="7" r="2.5" fill="#A1A1AA" fill-opacity=".35"/></svg>Cold Known</div>' +
-      '<div class="li"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="none" stroke="#FF4D2E" stroke-opacity=".7"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#FF4D2E"/></svg>Ripple: Live Block Arrival</div>';
-  }
-
-  function renderStage(){
-    if(currentView === 'orbit') renderOrbit(latestStatus);
-    else renderGlobe(latestStatus);
-  }
-
-  function renderPeers(st){
-    const list = (st && Array.isArray(st.peerList)) ? st.peerList : [];
-    const peerBadge = document.getElementById('peerBadge');
-    peerBadge.textContent = list.length > 0 ? list.length + ' active sockets' : 'Top hot peers';
-
-    if(list.length === 0){
-      plistEl.innerHTML = '<div class="pempty">No active P2P sockets reported yet.<br>Waiting for cardano-node peer connections…</div>';
+      plistEl.innerHTML =
+        '<div class="pwarm-wrap">' +
+          '<div class="pwarm-note"><b>' + escHtml(title) + '</b><span>' + escHtml(sub) + '</span></div>' +
+          '<div class="pwarm-row"><span class="pwarm-sk" style="width:38%"></span><span class="pwarm-sk" style="width:22%"></span><span class="pwarm-sk" style="width:16%"></span></div>' +
+          '<div class="pwarm-row"><span class="pwarm-sk" style="width:46%"></span><span class="pwarm-sk" style="width:18%"></span><span class="pwarm-sk" style="width:14%"></span></div>' +
+          '<div class="pwarm-row"><span class="pwarm-sk" style="width:34%"></span><span class="pwarm-sk" style="width:24%"></span><span class="pwarm-sk" style="width:16%"></span></div>' +
+        '</div>';
       return;
     }
 
-    const delayMs = st && st.chain ? st.chain.blockDelayMs : null;
-    const rows = list.slice(0, 8).map((p, i) => {
-      const rk = String(i + 1).padStart(2, '0');
+    const blockDelay = (st && st.chain && st.chain.blockDelayMs != null) ? st.chain.blockDelayMs : null;
+    let html = '';
+    peers.slice(0, 14).forEach((p, i) => {
       const isIn = p.direction === 'in';
-      const sub = p.mapped
-        ? (p.region + (isIn ? ' · inbound 3001' : ''))
-        : (p.ip + ':' + p.port + (isIn ? ' · inbound' : ''));
-      const prop = delayMs != null ? Math.round(delayMs + (p.rttMs || 0) * 0.4) + ' ms' : (p.state || 'estab.');
-      return '<div class="prow">' +
-        '<div class="rk">' + rk + '</div>' +
-        '<div class="nm"><b>' + escHtml(p.id || p.ip) + '</b><i title="' + escHtml(p.ip + ':' + p.port) + '">' + escHtml(sub) + '</i></div>' +
-        '<div><span class="dir ' + (isIn ? 'in' : 'out') + '">' + (isIn ? 'IN' : 'OUT') + '</span></div>' +
-        '<div class="rtt">' + fmtMs(p.rttMs) + '</div>' +
-        '<div class="pp">' + escHtml(prop) + '</div>' +
+      const activeCls = hoveredPeerId === p.id ? ' active' : '';
+      const prop = (blockDelay != null && p.rttMs != null)
+        ? Math.round(blockDelay + (p.rttMs / 2)) + ' ms'
+        : (blockDelay != null ? Math.round(blockDelay) + ' ms' : '—');
+      html += '<div class="prow item' + (isIn ? ' is-in' : '') + activeCls + '" data-peer-id="' + escHtml(p.id) + '" tabindex="0">' +
+        '<span class="rk">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<div class="nm"><b>' + escHtml(p.label || p.ip) + '</b><i>' + escHtml(p.region || 'Unmapped') + '</i></div>' +
+        '<span><i class="dir ' + (isIn ? 'in' : 'out') + '">' + (isIn ? 'IN' : 'OUT') + '</i></span>' +
+        '<span class="rtt">' + fmtMs(p.rttMs) + '</span>' +
+        '<span class="pp">' + prop + '</span>' +
       '</div>';
-    }).join('');
-    plistEl.innerHTML = '<div class="prow hd"><div>#</div><div>Peer · Region</div><div>Dir</div><div class="rtt">RTT</div><div class="pp">Propag.</div></div>' + rows;
+    });
+    plistEl.innerHTML = html;
+
+    // Bind row hover & focus -> highlight on Globe / Orbit
+    const rows = plistEl.querySelectorAll('.prow.item');
+    for(let i = 0; i < rows.length; i++){
+      const row = rows[i];
+      const pid = row.dataset.peerId;
+      const enter = () => setHoveredPeer(pid, 'list');
+      const leave = () => { if(hoveredPeerId === pid && hoveredSource === 'list') setHoveredPeer(null, null); };
+      row.addEventListener('mouseenter', enter);
+      row.addEventListener('mouseleave', leave);
+      row.addEventListener('focus', enter);
+      row.addEventListener('blur', leave);
+    }
   }
 
+  // ---------- Status Application (Zero-Flicker In-Place Updates) ----------
   function applyStatus(st){
     latestStatus = st;
-    if(st.chain && st.chain.block != null){
-      if(lastBlockSeen !== null && st.chain.block > lastBlockSeen){
-        blockPulseUntil = Date.now() + 4500;
-      }
+    if(st && st.dashboardVersion){
+      const mv = document.getElementById('modalVer');
+      if(mv) mv.textContent = 'v' + st.dashboardVersion;
+    }
+
+    const newHome = computeHomeRot(st);
+    const homeChanged = Math.abs(angleDiff(newHome[0], homeRot[0])) > 0.2 || Math.abs(newHome[1] - homeRot[1]) > 0.2;
+    homeRot = newHome;
+    if(!hasInitializedHome){
+      globeRot = homeRot.slice();
+      hasInitializedHome = true;
+    } else if(homeChanged && !userMovedGlobe && !dragging){
+      globeRot = homeRot.slice();
+    }
+
+    if(st.chain && st.chain.block != null && st.chain.block !== lastBlockSeen){
+      if(lastBlockSeen !== null) blockPulseUntil = performance.now() + 2600;
       lastBlockSeen = st.chain.block;
     }
 
-    // Header status pill
-    const dot = document.getElementById('statusDot');
-    const stText = document.getElementById('statusText');
-    const stateLabels = {synced: 'Synced', syncing: 'Syncing', bootstrapping: 'Bootstrapping', reloading: 'Reloading', offline: 'Offline'};
+    // Header pills
+    const dot = document.getElementById('dotNode');
+    const txt = document.getElementById('txtNode');
+    const stateLabel = st.state === 'synced' ? 'Synced'
+      : st.state === 'syncing' ? 'Syncing'
+      : st.state === 'reloading' ? 'Reloading'
+      : st.state === 'bootstrapping' ? 'Warming'
+      : 'Offline';
     dot.className = 'dot ' + (st.state === 'synced' ? 'ok' : (st.state === 'offline' ? 'err' : 'warn'));
-    stText.textContent = 'cardano-node ' + (st.nodeVersion || '11.2.4') + ' · ' + (stateLabels[st.state] || st.state);
+    txt.textContent = 'cardano-node ' + (st.nodeVersion || '11.2.4') + ' · ' + stateLabel;
 
-    // P2P pill
-    const p2pPill = document.getElementById('p2pPill');
-    const inOn = st.inboundP2P === 'enabled';
-    p2pPill.classList.toggle('p2p-on', inOn);
-    p2pPill.textContent = inOn ? 'TCP 3001: Inbound Enabled' : 'TCP 3001: Outbound-Only';
+    const pillP2P = document.getElementById('pillP2P');
+    if(st.inboundP2P === 'enabled'){
+      pillP2P.className = 'pill p2p-on';
+      pillP2P.textContent = 'TCP 3001: Inbound Enabled';
+    } else {
+      pillP2P.className = 'pill';
+      pillP2P.textContent = 'TCP 3001: Outbound-Only';
+    }
 
     // KPI 1: Sync State
-    const syncPct = st.chain && st.chain.syncProgress != null ? st.chain.syncProgress : (st.state === 'synced' ? 100.0 : null);
-    document.getElementById('kpiSync').textContent = syncPct !== null ? syncPct.toFixed(1) + '%' : (st.state === 'bootstrapping' ? '0.0%' : '—');
-    document.getElementById('kpiSyncBar').style.width = (syncPct !== null ? Math.max(2, Math.min(100, syncPct)) : 0) + '%';
-    const epTxt = [];
-    if(st.chain && st.chain.epoch != null) epTxt.push('Epoch ' + fmtInt(st.chain.epoch));
-    if(st.chain && st.chain.slot != null) epTxt.push('Slot ' + fmtInt(st.chain.slot));
-    document.getElementById('kpiEpoch').textContent = epTxt.length ? epTxt.join(' · ') : (st.network || 'Preprod') + ' · ' + (st.ledgerBackend || 'UTxO-HD LSM');
+    const prog = (st.chain && st.chain.syncProgress != null) ? Number(st.chain.syncProgress) : null;
+    document.getElementById('kpiSync').textContent = prog != null ? prog.toFixed(1) + '%' : (st.state === 'offline' ? 'Offline' : '0.0%');
+    document.getElementById('kpiSyncBar').style.width = prog != null ? Math.max(2, Math.min(100, prog)) + '%' : '0%';
+    const ep = st.chain && st.chain.epoch != null ? 'Epoch ' + st.chain.epoch : '';
+    const sl = st.chain && st.chain.slot != null ? 'Slot ' + fmtInt(st.chain.slot) : '';
+    document.getElementById('kpiEpoch').textContent = [ep, sl].filter(Boolean).join(' · ') || (st.network || 'Preprod') + ' · warming up';
 
     // KPI 2: Chain Tip
     document.getElementById('kpiBlock').textContent = (st.chain && st.chain.block != null) ? 'Block #' + fmtInt(st.chain.block) : '—';
-    document.getElementById('kpiTipAge').textContent = (st.chain && st.chain.tipAgeSeconds != null) ? fmtAge(st.chain.tipAgeSeconds) : '';
+    document.getElementById('kpiAge').textContent = (st.chain && st.chain.tipAgeSec != null) ? fmtAge(st.chain.tipAgeSec) : '';
 
     // KPI 3: P2P Peers
     const hot = st.peers ? st.peers.hot : null;
@@ -959,8 +1667,9 @@ button,input{font-family:inherit;color:inherit}
     const inN = st.socketInbound || (st.peers && st.peers.inbound) || 0;
     document.getElementById('kpiDirCounts').textContent = outN + ' Out / ' + inN + ' In';
 
+    updateHUD(st);
     renderPeers(st);
-    renderStage();
+    buildOrbitIfNeeded(st, false);
   }
 
   async function poll(){
@@ -997,14 +1706,13 @@ button,input{font-family:inherit;color:inherit}
     try {
       const r = await fetch('/api/settings', {cache: 'no-store'});
       if(r.ok){
-        const s = await r.json();
-        optInbound.checked = !!s.inbound_p2p;
-        optLabel.value = s.relay_label || 'YOUR RELAY';
-        optRegion.value = s.relay_region || '';
-        optLat.value = s.relay_lat != null ? s.relay_lat : 33.45;
-        optLon.value = s.relay_lon != null ? s.relay_lon : -112.07;
-        document.getElementById('previewHostPort').textContent = 'TCP ' + (s.host_p2p_port || 30001);
-        document.getElementById('noteHostPort').textContent = String(s.host_p2p_port || 30001);
+        const d = await r.json();
+        optInbound.checked = !!d.inbound_p2p;
+        optLabel.value = d.relay_label || '';
+        optRegion.value = d.relay_region || '';
+        optLat.value = d.relay_lat != null ? d.relay_lat : 33.45;
+        optLon.value = d.relay_lon != null ? d.relay_lon : -112.07;
+        document.getElementById('previewHostPort').textContent = d.host_p2p_port || 30001;
         updateModalPreview();
       }
     } catch(_e){
@@ -1046,10 +1754,11 @@ button,input{font-family:inherit;color:inherit}
           ? 'Saved — cardano-node is reloading gracefully.'
           : 'Saved.';
         modalMsg.className = 'mmsg';
-        globeUserDragged = false;
+        userMovedGlobe = false;
+        updateResetVisibility();
         poll();
       }
-    } catch(e){
+    } catch(_e){
       modalMsg.textContent = 'Network error saving settings';
       modalMsg.className = 'mmsg err';
     } finally {
@@ -1062,6 +1771,7 @@ button,input{font-family:inherit;color:inherit}
   loadWorld();
   poll();
   setInterval(poll, 4000);
+  requestAnimationFrame(tick);
   if(qs.get('settings') === '1'){
     openSettings();
   }
