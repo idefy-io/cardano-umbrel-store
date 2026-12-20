@@ -1,4 +1,4 @@
-// IDEFY Cardano Relay Node - status dashboard (v0.1.1).
+// IDEFY Cardano Relay Node - status dashboard (v0.1.2).
 // Zero-dependency Go HTTP server: Concept 4 Sovereign Earth + P2P Orbit UI,
 // embedded self-hosted D3/TopoJSON/world atlas/fonts, live Prometheus metrics
 // from cardano-node 11.2.4, real kernel TCP socket RTT ingestion from
@@ -32,7 +32,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.1.1"
+const dashboardVersion = "0.1.2"
 
 var startedAt = time.Now()
 

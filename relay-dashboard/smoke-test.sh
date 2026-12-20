@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Relay Node dashboard (v0.1.1).
+# Smoke test for the IDEFY Cardano Relay Node dashboard (v0.1.2).
 # Spins up a mock Prometheus server + mock peers-snapshot.json + temp data dir
 # and tests: Prometheus parsing (including blockdelay), peer snapshot + RTT +
 # offline GeoIP, GET/POST /api/settings + reload trigger, HTML/vendor assets,
@@ -117,7 +117,7 @@ B="http://127.0.0.1:$D1"
 check "/healthz 200" 200 "$(code $B/healthz)"
 check "/api/health 200" 200 "$(code $B/api/health)"
 HJSON=$(curl -s $B/api/health)
-check "dashboardVersion 0.1.1" 0.1.1 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
+check "dashboardVersion 0.1.2" 0.1.2 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
 
 S=$(curl -s $B/api/status)
 check "state synced" synced "$(echo "$S" | j 'd["state"]')"
@@ -180,6 +180,14 @@ contains "Settings button" "$H" 'id="btnSettings"'
 contains "Live Peer Activity panel" "$H" "Live Peer Activity"
 contains "Concept 4 obsidian token" "$H" "#0B0B0D"
 contains "Concept 4 vermilion token" "$H" "#FF4D2E"
+contains "v0.1.2 Reset View button" "$H" 'id="btnResetView"'
+contains "v0.1.2 Peer Detail popover" "$H" 'id="peerPopover"'
+contains "v0.1.2 Warming status pill" "$H" 'id="warmingPill"'
+contains "v0.1.2 Globe canvas layer" "$H" 'id="globeCanvas"'
+contains "v0.1.2 Live Outbound legend count" "$H" 'id="legOutCount"'
+contains "v0.1.2 Live Inbound legend count" "$H" 'id="legInCount"'
+contains "v0.1.2 prefers-reduced-motion support" "$H" 'prefers-reduced-motion: reduce'
+contains "v0.1.2 touch-action none for drag" "$H" 'touch-action:none'
 not_contains "no MOCKUP pill in production UI" "$H" "EXAMPLE TELEMETRY"
 check "vendor d3.min.js served" 200 "$(code $B/assets/vendor/d3.min.js)"
 check "vendor topojson-client.min.js served" 200 "$(code $B/assets/vendor/topojson-client.min.js)"
