@@ -40,6 +40,50 @@ button,input{font-family:inherit;color:inherit}
 .btn-set:hover{border-color:var(--verm);background:#26262B}
 .btn-set svg{width:14px;height:14px;opacity:.85}
 
+/* Preprod safety banner — always visible, cannot be mistaken for Mainnet */
+.net-banner{
+  margin-top:12px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:12px;
+  border:1px solid rgba(245,158,11,.62);
+  border-left:5px solid var(--warn);
+  background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(245,158,11,.08) 42%,rgba(24,24,27,.65));
+  box-shadow:0 0 0 1px rgba(245,158,11,.12), inset 0 0 24px rgba(245,158,11,.04);
+  color:#FDE68A;
+}
+.net-banner .nb-mark{
+  flex-shrink:0;
+  width:30px;
+  height:30px;
+  margin-top:1px;
+  border-radius:9px;
+  border:1px solid rgba(245,158,11,.55);
+  background:rgba(245,158,11,.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#FBBF24;
+}
+.net-banner .nb-mark svg{width:16px;height:16px;display:block}
+.net-banner .nb-title{
+  font-family:'Outfit',sans-serif;
+  font-weight:700;
+  font-size:15.5px;
+  letter-spacing:.01em;
+  color:#FCD34D;
+  line-height:1.2;
+  text-transform:uppercase;
+}
+.net-banner .nb-note{
+  margin-top:4px;
+  font-size:13px;
+  line-height:1.4;
+  color:#FDE68A;
+}
+
 /* KPI Row */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
 .kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 18px 15px;position:relative;overflow:hidden;min-height:86px}
@@ -65,7 +109,7 @@ button,input{font-family:inherit;color:inherit}
 .toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
 
 /* Topology Stage */
-.topo{height:calc(100vh - 186px);min-height:620px;max-height:708px}
+.topo{height:calc(100vh - 248px);min-height:620px;max-height:708px}
 .stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden;touch-action:none}
 .stage.draggable{cursor:grab}
 .stage.dragging{cursor:grabbing}
@@ -122,7 +166,7 @@ button,input{font-family:inherit;color:inherit}
 .legend svg{display:block;flex-shrink:0}
 
 /* Right Peer Panel */
-.side{height:calc(100vh - 186px);min-height:620px;max-height:708px}
+.side{height:calc(100vh - 248px);min-height:620px;max-height:708px}
 .plist{flex:1;overflow-y:auto;padding:2px 0;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
 .plist::-webkit-scrollbar{width:6px}
 .plist::-webkit-scrollbar-track{background:transparent}
@@ -333,6 +377,9 @@ button,input{font-family:inherit;color:inherit}
 @media (max-width: 720px){
   .frame{padding:12px 12px 20px}
   .wm,.wm .sub{font-size:17px}
+  .net-banner{padding:11px 12px;gap:10px}
+  .net-banner .nb-title{font-size:13.5px}
+  .net-banner .nb-note{font-size:12.5px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .kpi{padding:11px 13px 14px;min-height:78px}
   .kpi .val{font-size:18px;flex-wrap:wrap;gap:4px}
@@ -366,6 +413,19 @@ button,input{font-family:inherit;color:inherit}
       </button>
     </div>
   </header>
+
+  <aside class="net-banner" role="note" aria-label="Preprod Testnet — Not Mainnet">
+    <span class="nb-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        <path d="M12 9v5"/><path d="M12 17h.01"/>
+      </svg>
+    </span>
+    <div>
+      <div class="nb-title">Preprod Testnet — Not Mainnet</div>
+      <p class="nb-note">This relay runs on Cardano’s Preprod test network, not Mainnet. Mainnet requires 24 GB+ RAM.</p>
+    </div>
+  </aside>
 
   <section class="kpis" aria-label="Relay key metrics">
     <div class="kpi">
@@ -566,7 +626,7 @@ button,input{font-family:inherit;color:inherit}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.2.0</span></h2>
+      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.2.1</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mbody">

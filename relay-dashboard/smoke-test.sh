@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Relay Node dashboard (v0.1.2).
+# Smoke test for the IDEFY Cardano Relay Node dashboard (v0.2.1).
 # Spins up a mock Prometheus server + mock peers-snapshot.json + temp data dir
 # and tests: Prometheus parsing (including blockdelay), peer snapshot + RTT +
 # offline GeoIP, GET/POST /api/settings + reload trigger, HTML/vendor assets,
@@ -117,7 +117,7 @@ B="http://127.0.0.1:$D1"
 check "/healthz 200" 200 "$(code $B/healthz)"
 check "/api/health 200" 200 "$(code $B/api/health)"
 HJSON=$(curl -s $B/api/health)
-check "dashboardVersion 0.2.0" 0.2.0 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
+check "dashboardVersion 0.2.1" 0.2.1 "$(echo "$HJSON" | j 'd["dashboardVersion"]')"
 
 S=$(curl -s $B/api/status)
 check "state synced" synced "$(echo "$S" | j 'd["state"]')"
@@ -205,6 +205,9 @@ contains "v0.2.0 Block Flow toggle button" "$H" 'id="btnBlocks"'
 contains "v0.2.0 Block Flow view panel" "$H" 'id="viewBlocks"'
 contains "v0.2.0 Block Activity Mix sidebar" "$H" 'id="sideBlockMix"'
 contains "v0.2.0 official IDEFY The Break SVG" "$H" 'viewBox="0 0 155 338"'
+contains "v0.2.1 Preprod safety banner title" "$H" "Preprod Testnet — Not Mainnet"
+contains "v0.2.1 Preprod safety banner note" "$H" "Mainnet requires 24 GB+ RAM"
+contains "v0.2.1 Preprod safety banner class" "$H" 'class="net-banner"'
 check "/api/blocks 200 (warming)" 200 "$(code $B/api/blocks)"
 BW=$(curl -s $B/api/blocks)
 check "warming blocks status" warming "$(echo "$BW" | j 'd["status"]')"
