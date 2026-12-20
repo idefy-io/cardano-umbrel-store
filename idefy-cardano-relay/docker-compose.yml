@@ -48,12 +48,11 @@ services:
       - ${APP_DATA_DIR}/config:/seed:ro
 
   dashboard:
-    # Relay dashboard v0.2.0 (Block Flow live LocalChainSync view, expandable
-    # decoded transaction inspector, Block Activity Mix, official IDEFY mark).
-    # Pins the verified 0.2.0 multi-arch GHCR index (linux/amd64 + linux/arm64)
-    # from .github/workflows/publish-relay-dashboard.yml
-    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50567974277)
-    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.2.0@sha256:b7000fb07faba2a480bb18ffb342c4560113eb92acf9d4d78d8f929b61f7d654
+    # Relay dashboard v0.2.1 (prominent "Preprod Testnet — Not Mainnet" safety
+    # banner). Pins the verified 0.2.1 multi-arch GHCR index (linux/amd64 +
+    # linux/arm64) from .github/workflows/publish-relay-dashboard.yml
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50644131815)
+    image: ghcr.io/idefy-io/cardano-relay-dashboard:0.2.1@sha256:a688e121820429c3763013f0f1ee0ac524e1b67df7ac9031c42ed71d68ae1214
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
