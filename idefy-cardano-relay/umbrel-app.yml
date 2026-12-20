@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-6"
+version: "11.2.4-7"
 tagline: Run your own Cardano node on your Umbrel. Early release on Preprod (test network, not Mainnet).
 description: >-
   Cardano Relay Node runs a full Cardano node on your home Umbrel box, so you
@@ -48,6 +48,9 @@ description: >-
   hold any keys, and it doesn't include the add-on services that wallets or apps
   use to look up Cardano data. It's an early release, so expect changes.
 releaseNotes: >-
+  - 11.2.4-7 updates the dashboard to v0.2.1 with a prominent "Preprod Testnet —
+  Not Mainnet" safety banner. Node behavior is unchanged.
+
   Version 11.2.4-6 is a plain-English store-listing refresh. Node behavior is
   unchanged. Dashboard v0.2.0 adds Block Flow, a live view of new blocks as they
   are made. A strip of the 6 latest blocks opens into a view of the transactions
