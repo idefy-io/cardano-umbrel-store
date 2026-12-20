@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Relay Node
-version: "11.2.4-3"
+version: "11.2.4-4"
 tagline: Full Cardano relay node (Haskell cardano-node) with P2P gossip
 description: >-
   Tier 2 Cardano relay node packaged by IDEFY for umbrelOS. It runs the full
@@ -25,9 +25,10 @@ description: >-
   included yet: there is no Ogmios, Kupo, Submit API, or Blockfrost-compatible
   API. This is a relay, not a stake pool, and it holds no signing keys.
 releaseNotes: >-
-  Fix setupURing permission denied crash: the LSM LedgerDB backend calls
-  Linux io_uring, which Docker's default seccomp profile on Umbrel blocks.
-  Default LedgerDB.Backend is now V2InMemory. Engine remains cardano-node 11.2.4.
+  Dashboard v0.1.2 topology polish: a 3x denser Sovereign Earth globe
+  (2,361 to 7,094 land dots), interactive drag with inertia, directional
+  Outbound and Inbound peer flows, and land-bounded peer jitter, plus a
+  cleaned-up live README. Engine remains cardano-node 11.2.4.
 developer: IDEFY
 website: https://github.com/IntersectMBO/cardano-node
 dependencies: []
