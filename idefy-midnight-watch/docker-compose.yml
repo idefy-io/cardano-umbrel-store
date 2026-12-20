@@ -7,11 +7,11 @@ services:
 
   # Midnight Network Watch v0.1.0 — lightweight public RPC network monitor
   # (zero local Midnight node, zero db-sync, zero chain storage; 128 MiB cap).
-  # NOTE: Placeholder digest for local v0.1 review; replace with the real
-  # multi-arch GHCR index digest printed by .github/workflows/publish-midnight-watch.yml
-  # immediately after merge (same two-step publish + digest-pin flow as idefy-cardano-relay).
+  # Pins the verified 0.1.0 multi-arch GHCR index (linux/amd64 + linux/arm64)
+  # from .github/workflows/publish-midnight-watch.yml
+  # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50631845447)
   web:
-    image: ghcr.io/idefy-io/midnight-watch:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/idefy-io/midnight-watch:0.1.0@sha256:9cc011cad97cc808f38327b220b6783c1bd3bf5dd3d442383e5d79302d3bf695
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
