@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Amaru Relay dashboard (v0.1.0).
+# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.2.0).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -61,7 +61,7 @@ JSON
 
 P1=$(freeport)
 PORT="$P1" CARDANO_NETWORK="mainnet" AMARU_DATA_DIR="$DATA1" NODE_P2P_ADDR="127.0.0.1:1" \
-  AMARU_VERSION="10.11.20261224" DASHBOARD_VERSION="0.1.0" \
+  AMARU_VERSION="10.11.20261224" \
   "$TMP/dashboard" >"$TMP/dash-$P1.log" 2>&1 &
 PIDS+=($!)
 wait_http "http://127.0.0.1:$P1/healthz"
@@ -82,11 +82,23 @@ check "peer outbound from logs" "11" "$(echo "$S" | j 'd["p2p"]["outbound"]')"
 check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
 check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
 check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
-contains "HTML has Amaru Relay title" "$HTML" "Amaru Relay"
+check "dashboard_version 0.2.0" "0.2.0" "$(echo "$S" | j 'd["dashboard_version"]')"
+contains "HTML title Cardano Node Relay" "$HTML" "Cardano Node Relay"
+contains "HTML has Powered by Amaru (Rust)" "$HTML" "Powered by Amaru (Rust)"
+contains "HTML has 2 GiB RAM Mainnet Relay" "$HTML" "2 GiB RAM Mainnet Relay"
 contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
+contains "Globe toggle button" "$HTML" 'id="btnGlobe"'
+contains "P2P Orbit toggle button" "$HTML" 'id="btnOrbit"'
+contains "Block Flow toggle button" "$HTML" 'id="btnBlocks"'
+contains "Settings button" "$HTML" 'id="btnSettings"'
+contains "Concept 4 obsidian token" "$HTML" "#0B0B0D"
+contains "Concept 4 vermilion token" "$HTML" "#FF4D2E"
+contains "v0.2.0 Preprod safety banner class" "$HTML" 'class="net-banner"'
+contains "v0.2.0 Preprod safety banner title" "$HTML" "Preprod Testnet — Not Mainnet"
 not_contains "Zero Google Fonts CDN" "$HTML" "fonts.googleapis.com"
 not_contains "Zero jsdelivr/unpkg CDN" "$HTML" "cdn.jsdelivr.net"
 not_contains "Zero external script src" "$HTML" '<script src="http'
+not_contains "no EXAMPLE TELEMETRY in production UI" "$HTML" "EXAMPLE TELEMETRY"
 
 # --- Preprod empty logs: must not invent a tip ---
 DATA2="$TMP/data2"
@@ -117,6 +129,11 @@ check "bootstrap in progress" "True" "$(echo "$S2" | j 'd["bootstrap"]["in_progr
 check "bootstrap percent 40" "40" "$(echo "$S2" | j 'int(d["bootstrap"]["percent"])')"
 contains "HTML JS has Mainnet copy" "$H2" "This relay follows Cardano Mainnet"
 contains "HTML JS has testnet warning path" "$H2" "This is not Mainnet."
+contains "honest node.socket callout" "$H2" "node.socket · not shipped yet"
+contains "honest Globe empty copy" "$H2" "Amaru does not expose a per-peer IP list"
+contains "engine line is network-aware" "$H2" "engineLine"
+contains "settings intro is network-aware" "$H2" 'id="mIntro"'
+contains "bootstrap percent row" "$H2" 'id="bootPct"'
 
 echo
 echo "Passed: $PASS  Failed: $FAIL"

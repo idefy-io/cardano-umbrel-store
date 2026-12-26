@@ -1,4 +1,5 @@
-// IDEFY Amaru Relay Node - status dashboard (v0.1.0).
+// IDEFY Cardano Node Relay - status dashboard (v0.2.0).
+// Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay.
 // Zero-dependency Go HTTP server: static UI, embedded brand assets and fonts,
 // /api/status JSON from real Amaru files + a TCP probe. No mock telemetry.
 package main
@@ -24,7 +25,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.1.0"
+const dashboardVersion = "0.2.0"
 
 var startedAt = time.Now()
 
@@ -396,7 +397,7 @@ func main() {
 		Handler:           withIndexFallback(mux, sub),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-	log.Printf("IDEFY Amaru dashboard v%s listening on :%s (dataDir=%s network=%s)", cfg.dashVer, cfg.port, cfg.dataDir, cfg.network)
+	log.Printf("IDEFY Cardano Node Relay dashboard v%s listening on :%s (dataDir=%s network=%s)", cfg.dashVer, cfg.port, cfg.dataDir, cfg.network)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("listen: %v", err)
 	}

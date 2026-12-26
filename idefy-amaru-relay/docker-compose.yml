@@ -66,10 +66,11 @@ services:
       start_period: 45m
 
   dashboard:
-    # Amaru status dashboard v0.1.0. Pins the verified 0.1.0 multi-arch GHCR
-    # index (linux/amd64 + linux/arm64) from
-    # .github/workflows/publish-amaru-dashboard.yml
-    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51869128545)
+    # Cardano Node Relay dashboard. This PR bumps source to v0.2.0; compose
+    # keeps the verified 0.1.0 multi-arch GHCR index until the follow-up
+    # digest-pin PR (same pattern as idefy-cardano-relay PR #31 → #32).
+    # Verified 0.1.0 index (linux/amd64 + linux/arm64):
+    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51869128545
     image: ghcr.io/idefy-io/amaru-dashboard:0.1.0@sha256:cca4add1d33f33324fa835cbcb2a1ac292570bb20940db20ced752bbdad2b5e2
     user: "1000:1000"
     restart: on-failure
@@ -81,7 +82,6 @@ services:
       AMARU_VERSION: "10.11.20261224"
       AMARU_IMAGE_TAG: v10.11.20261224
       AMARU_IMAGE_DIGEST: sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
-      DASHBOARD_VERSION: "0.1.0"
       AMARU_DATA_DIR: /amaru-data
       NODE_P2P_ADDR: node:3001
       HOST_P2P_PORT: "30002"

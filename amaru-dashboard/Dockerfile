@@ -1,5 +1,6 @@
-# IDEFY Amaru Relay Node - status dashboard (zero-dependency static Go binary).
-# Build from this directory: docker build -t idefy-amaru-dashboard:0.1.0 .
+# IDEFY Cardano Node Relay - status dashboard (zero-dependency static Go binary).
+# Powered by Amaru (Rust). Build from this directory:
+#   docker build -t idefy-amaru-dashboard:0.2.0 .
 FROM golang:1.27-alpine AS build
 WORKDIR /src
 COPY go.mod ./
