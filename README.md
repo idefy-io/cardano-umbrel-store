@@ -26,12 +26,12 @@ Community App Stores are not reviewed by the Umbrel team. Only add stores you tr
 
 | App | Directory | Umbrel UI | Host service port | Default network |
 | --- | --- | --- | --- | --- |
-| Cardano Relay Node (Haskell `cardano-node` 11.2.4) | [`idefy-cardano-relay/`](idefy-cardano-relay/) | **3202** | **30001** → 3001 (P2P) | Preprod |
 | Cardano Node Relay (Powered by Amaru (Rust), 2 GiB RAM Mainnet) | [`idefy-amaru-relay/`](idefy-amaru-relay/) | **3204** | **30002** → 3001 (P2P) | **Mainnet** |
-| Midnight Network Watch | [`idefy-midnight-watch/`](idefy-midnight-watch/) | **3203** | — | Midnight Preview |
 | Midnight Proof Server (`proof-server` 9.0.2, Ledger 9) | [`idefy-midnight-proof-server/`](idefy-midnight-proof-server/) | **3205** | **6300** → 6300 (HTTP API) | Ledger 9 (Mainnet / Preview / Preprod) |
 
-Ports 3201 (archived Dolos) and host 3001 (Umbrel Ride The Lightning) are left alone.
+Ports left unused so existing installs and common Umbrel apps are not disturbed:
+3201 (archived Dolos), 3202 / host 30001 (archived Haskell relay), 3203
+(archived Midnight Watch), and host 3001 (Umbrel Ride The Lightning).
 
 Cardano Node Relay (`idefy-amaru-relay`) is a ~2 GiB RAM Mainnet relay powered
 by Amaru (Rust). First boot runs Mithril-derived snapshot bootstrap; later
@@ -47,35 +47,30 @@ Umbrel. The dashboard is served at port **3205** behind Umbrel login. The provin
 HTTP API is on host **TCP 6300** (Lace’s default). Do not port-forward 6300 to
 the public internet.
 
-The Haskell relay dashboard is served at port **3202** behind Umbrel login.
-Cardano P2P on that node is outbound-only by default; host port **30001** maps
-to container TCP 3001. No API sidecars (Ogmios, Kupo, Submit API, Blockfrost)
-are included.
-
 ## Layout
 
 ```
 cardano-umbrel-store/                  https://github.com/idefy-io/cardano-umbrel-store
   umbrel-app-store.yml                 id: idefy, name: IDEFY
-  idefy-cardano-relay/                 Haskell cardano-node 11.2.4 (Umbrel port 3202)
   idefy-amaru-relay/                   Cardano Node Relay — Amaru Rust (Umbrel port 3204)
-  idefy-midnight-watch/                Midnight Network Watch (Umbrel port 3203)
   idefy-midnight-proof-server/         Midnight Proof Server 9.0.2 (Umbrel port 3205, API 6300)
-  relay-dashboard/                     Haskell relay status dashboard source (Go)
   amaru-dashboard/                     Cardano Node Relay dashboard source (Go)
-  midnight-watch/                      Midnight Watch source (Go)
   proof-server-dashboard/              Midnight Proof Server dashboard source (Go)
   scripts/validate-store.sh            Manifest, compose, and port uniqueness checks
   scripts/update-amaru.sh              Pin latest Amaru release + GHCR digest
   .github/workflows/validate.yml
   .github/workflows/update-amaru.yml   workflow_dispatch + weekly cron; opens a PR
   .github/workflows/publish-amaru-dashboard.yml
-  .github/workflows/publish-relay-dashboard.yml
-  .github/workflows/publish-midnight-watch.yml
   .github/workflows/publish-proof-server-dashboard.yml
-  archive/
+  archive/                             historical; not listed in the Umbrel store
+    README.md                          why these apps were archived
+    idefy-cardano-relay/               Haskell cardano-node 11.2.4 (26 Dec 2026)
+    relay-dashboard/                   Haskell relay dashboard source
+    idefy-midnight-watch/              Midnight Network Watch (26 Dec 2026)
+    midnight-watch/                    Midnight Watch source
     idefy-cardano-dolos/               archived 19 Dec 2026 (see ARCHIVED.md)
   dashboard/                           archived Dolos dashboard source (kept for GHCR rebuilds)
+  .github/workflows/publish-dashboard.yml
 ```
 
 ## Publish dashboard images
@@ -85,9 +80,7 @@ provenance/SBOM off so the index digest is pin-able):
 
 | Image | Workflow | Trigger |
 | --- | --- | --- |
-| `ghcr.io/idefy-io/cardano-relay-dashboard` | `publish-relay-dashboard.yml` | push to `main` on `relay-dashboard/**` |
 | `ghcr.io/idefy-io/amaru-dashboard` | `publish-amaru-dashboard.yml` | push to `main` on `amaru-dashboard/**` |
-| `ghcr.io/idefy-io/midnight-watch` | `publish-midnight-watch.yml` | push to `main` on `midnight-watch/**` |
 | `ghcr.io/idefy-io/proof-server-dashboard` | `publish-proof-server-dashboard.yml` | push to `main` on `proof-server-dashboard/**` |
 
 After a dashboard rebuild, copy `steps.build.outputs.digest` from the job
@@ -96,13 +89,16 @@ summary into the matching `docker-compose.yml`. Keep GHCR packages **public**.
 Amaru itself is **not** built here. `idefy-amaru-relay/docker-compose.yml` pins
 `ghcr.io/pragma-org/amaru:v10.11.20261224` by multi-arch index digest.
 
+Archived dashboard publish workflows (`publish-relay-dashboard.yml`,
+`publish-midnight-watch.yml`) are **workflow_dispatch-only**. See
+[`archive/README.md`](archive/README.md).
+
 ## Local checks
 
 ```sh
 ./scripts/validate-store.sh
 
 cd amaru-dashboard && go test ./... && ./smoke-test.sh
-cd ../relay-dashboard && go build -o /tmp/relay-dash . && ./smoke-test.sh
 cd ../proof-server-dashboard && go test ./...
 ```
 
@@ -112,10 +108,13 @@ without writing files.
 ## Archived
 
 Umbrel only installs apps from top-level directories, so anything under
-`archive/` is kept for history and is not offered in the IDEFY store.
+`archive/` is kept for history and is not offered in the IDEFY store. Index:
+[`archive/README.md`](archive/README.md).
 
 | App | Path | Notes |
 | --- | --- | --- |
+| Cardano Relay Node (Haskell `cardano-node` 11.2.4) | [`archive/idefy-cardano-relay/`](archive/idefy-cardano-relay/) | Superseded by Cardano Node Relay (`idefy-amaru-relay`). Archived 26 Dec 2026; see [`ARCHIVED.md`](archive/idefy-cardano-relay/ARCHIVED.md). Dashboard source: [`archive/relay-dashboard/`](archive/relay-dashboard/). |
+| Midnight Network Watch | [`archive/idefy-midnight-watch/`](archive/idefy-midnight-watch/) | Archived 26 Dec 2026; see [`ARCHIVED.md`](archive/idefy-midnight-watch/ARCHIVED.md). Source: [`archive/midnight-watch/`](archive/midnight-watch/). |
 | Cardano Node (Dolos) `1.6.6-4` | [`archive/idefy-cardano-dolos/`](archive/idefy-cardano-dolos/) | Lightweight TxPipe Dolos data node. Archived 19 Dec 2026; see [`ARCHIVED.md`](archive/idefy-cardano-dolos/ARCHIVED.md). |
 
 The Dolos dashboard image (`ghcr.io/idefy-io/cardano-dolos-dashboard`) is still

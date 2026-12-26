@@ -1,5 +1,8 @@
 # IDEFY Midnight Network Watch (`idefy-midnight-watch`)
 
+Status: **Archived** 26 December 2026. Not listed in the IDEFY Umbrel store.
+See [`ARCHIVED.md`](ARCHIVED.md) and [`../README.md`](../README.md).
+
 Midnight Network Watch lets you watch live activity on the Midnight Network from your home Umbrel box. It works out of the box on Midnight Preview (the practice network). To watch Preprod (the dress rehearsal) or Mainnet (the real network), add a free Blockfrost key in Network Settings. It watches the network from outside; it does not run a Midnight node on your Umbrel.
 
 ## Features

@@ -1,11 +1,11 @@
+# Publishes ghcr.io/idefy-io/midnight-watch for the archived Midnight Network
+# Watch app at archive/idefy-midnight-watch/. Source lives at
+# archive/midnight-watch/. Automatic push triggers are disabled so the
+# archived image is not rebuilt on every main push; use workflow_dispatch
+# if a historical pin must be rebuilt.
 name: Publish midnight watch
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "midnight-watch/**"
-      - ".github/workflows/publish-midnight-watch.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          context: ./midnight-watch
+          context: ./archive/midnight-watch
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
@@ -60,15 +60,15 @@ jobs:
           {
             echo "## Midnight Network Watch image published"
             echo
-            echo "Multi-arch manifest index digest (`steps.build.outputs.digest`):"
+            echo "Multi-arch manifest index digest (\`steps.build.outputs.digest\`):"
             echo
-            echo "```"
+            echo "\`\`\`"
             echo "${DIGEST}"
-            echo "```"
+            echo "\`\`\`"
             echo
-            echo "Pin in `idefy-midnight-watch/docker-compose.yml`:"
+            echo "Pin in \`archive/idefy-midnight-watch/docker-compose.yml\`:"
             echo
-            echo "```yaml"
+            echo "\`\`\`yaml"
             echo "image: ghcr.io/idefy-io/midnight-watch:0.1.2@${DIGEST}"
-            echo "```"
+            echo "\`\`\`"
           } >> "${GITHUB_STEP_SUMMARY}"

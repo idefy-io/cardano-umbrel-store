@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Validate IDEFY Umbrel community store apps in this repository.
+# Only top-level idefy-* directories are installable Umbrel apps. Nested
+# copies under archive/ are historical and must not be treated as catalog apps.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 exec python3 - "$ROOT" <<'PY'
 import os, re, sys, json
 
 root = sys.argv[1]
+skip_dirs = {".git", "archive"}
 required_manifest = [
     "manifestVersion", "id", "category", "name", "version", "tagline",
     "description", "developer", "website", "repo", "support", "port",
@@ -23,6 +26,8 @@ apps, ports, host_ports = [], {}, {}
 errors, oks = [], []
 
 for name in sorted(os.listdir(root)):
+    if name in skip_dirs or name.startswith("."):
+        continue
     appdir = os.path.join(root, name)
     if not os.path.isdir(appdir) or not name.startswith("idefy-"):
         continue

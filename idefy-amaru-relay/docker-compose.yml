@@ -46,7 +46,8 @@ services:
       AMARU_IMAGE_DIGEST: sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
     ports:
       # Host port 30002 maps to container TCP 3001 (Amaru node-to-node P2P).
-      # Host 3001 is Ride The Lightning; host 30001 is idefy-cardano-relay.
+      # Host 3001 is Ride The Lightning; host 30001 is archived
+      # idefy-cardano-relay (left unused so existing installs keep that port).
       - "30002:3001/tcp"
     volumes:
       - ${APP_DATA_DIR}/data/amaru:/var/lib/amaru
