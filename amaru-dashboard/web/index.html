@@ -290,7 +290,7 @@ button{cursor:pointer}
               <div class="li"><span>Outgoing</span><span class="lc out" id="legOutCount">0</span></div>
               <div class="li"><span>Incoming</span><span class="lc in" id="legInCount">0</span></div>
               <div class="li"><span>Not known yet</span><span class="lc" id="legUnknownCount">0</span></div>
-              <p class="note">Vermilion lines are connections you opened. White dashed lines are peers that reached you. Drag the globe to look around.</p>
+              <p class="note">Vermilion lines are connections you opened. White dashed lines are peers that reached you. Pulses travel with block flow, not who dialed. Drag the globe to look around.</p>
             </div>
           </div>
         </div>
@@ -313,7 +313,7 @@ button{cursor:pointer}
           </div>
           <div class="pp-reg" id="ppReg">—</div>
           <div class="pp-meta">
-            <span class="pp-dir out" id="ppDir">Outgoing · you reached them</span>
+            <span class="pp-dir out" id="ppDir">Outgoing · they feed you</span>
             <span class="pp-st" id="ppState"><i></i>Connected</span>
           </div>
         </div>
@@ -356,7 +356,7 @@ button{cursor:pointer}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.4.0</span></h2>
+      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.4.1</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mlayout">
@@ -377,7 +377,7 @@ button{cursor:pointer}
             <div class="kv"><span>Amaru</span><b id="mEngine">—</b></div>
             <div class="kv"><span>Image</span><b id="mImage">—</b></div>
             <div class="kv"><span>Digest</span><b id="mDigest">—</b></div>
-            <div class="kv"><span>Dashboard</span><b id="mDash">v0.4.0</b></div>
+            <div class="kv"><span>Dashboard</span><b id="mDash">v0.4.1</b></div>
             <div class="kv"><span>Network</span><b id="mNet">—</b></div>
             <div class="kv"><span>Uptime</span><b id="mUp">—</b></div>
             <div class="kv"><span>Node state</span><b id="mState">—</b></div>
@@ -709,7 +709,7 @@ function render(d) {
   const tip = d.tip || {};
   const b = d.bootstrap || {};
   const disk = d.disk || {};
-  const ver = d.dashboard_version || "0.4.0";
+  const ver = d.dashboard_version || "0.4.1";
   const peers = Array.isArray(d.peerList) ? d.peerList : [];
 
   $("modalVer").textContent = "v" + ver;

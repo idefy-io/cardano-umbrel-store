@@ -27,7 +27,7 @@ dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.1` (tag-only until the follow-up digest pin) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -125,13 +125,16 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **v0.4.0** (calm Bitcoin Node / Bassin-style Home, Latest Blocks strip, tabbed Settings with Logs & Diagnostic Bundle, handshake-based outgoing/incoming peer direction) is published and digest-pinned. Verified from [Publish Amaru dashboard run 51957826955](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51957826955) (`success` on `2d74714`):
+Dashboard **v0.4.1** is tag-only in `docker-compose.yml` until it is published
+on `main`. After publish, copy `steps.build.outputs.digest` from the job
+summary into `docker-compose.yml` and bump `umbrel-app.yml` to **10.11.20261224-5**.
+Keep the GHCR package **public**.
+
+v0.4.0 (superseded) was pinned from [Publish Amaru dashboard run 51957826955](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51957826955):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.4.0@sha256:fd6d72dd592a5a4cedc17b78f351752039d252de5799fa24a0c57e7be6bc62a3
 ```
-
-Keep the GHCR package **public**.
 
 Local checks:
 

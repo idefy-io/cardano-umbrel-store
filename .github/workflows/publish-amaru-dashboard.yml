@@ -45,13 +45,13 @@ jobs:
           provenance: false
           sbom: false
           tags: |
-            ghcr.io/idefy-io/amaru-dashboard:0.4.0
+            ghcr.io/idefy-io/amaru-dashboard:0.4.1
             ghcr.io/idefy-io/amaru-dashboard:latest
           labels: |
             org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
             org.opencontainers.image.title=IDEFY Cardano Node Relay dashboard
             org.opencontainers.image.description=Status dashboard for the IDEFY Cardano Node Relay (PRAGMA Amaru, Rust) Umbrel app
-            org.opencontainers.image.version=0.4.0
+            org.opencontainers.image.version=0.4.1
 
       - name: Write digest to job summary
         env:
@@ -71,6 +71,6 @@ jobs:
             echo "Pin in \`idefy-amaru-relay/docker-compose.yml\`:"
             echo
             echo "\`\`\`yaml"
-            echo "image: ghcr.io/idefy-io/amaru-dashboard:0.4.0@${DIGEST}"
+            echo "image: ghcr.io/idefy-io/amaru-dashboard:0.4.1@${DIGEST}"
             echo "\`\`\`"
           } >> "${GITHUB_STEP_SUMMARY}"

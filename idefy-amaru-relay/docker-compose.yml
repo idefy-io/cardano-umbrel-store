@@ -67,16 +67,11 @@ services:
       start_period: 45m
 
   dashboard:
-    # Cardano Node Relay dashboard v0.4.0 (calm Bitcoin Node / Bassin-style
-    # Home, Latest Blocks strip, tabbed Settings with Logs & Diagnostic
-    # Bundle, handshake-based outgoing/incoming peer direction). Pins the
-    # verified 0.4.0 multi-arch GHCR index (linux/amd64 + linux/arm64) from
-    # .github/workflows/publish-amaru-dashboard.yml
-    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51957826955
-    # index sha256:fd6d72dd592a5a4cedc17b78f351752039d252de5799fa24a0c57e7be6bc62a3
-    #   linux/amd64 sha256:de13be0426af4881f209732ec50d51e9b39d6bbb1854cc1226ad87da12e6d8c8
-    #   linux/arm64 sha256:838ba196dd061dd7344aa007e52388e3f57a40082a0668b328c867bfd9674f8c
-    image: ghcr.io/idefy-io/amaru-dashboard:0.4.0@sha256:fd6d72dd592a5a4cedc17b78f351752039d252de5799fa24a0c57e7be6bc62a3
+    # Cardano Node Relay dashboard v0.4.1 (globe/orbit pulses follow block
+    # data flow, not who dialed). Tag-only until the 0.4.1 multi-arch GHCR
+    # index is published on main, then pin steps.build.outputs.digest here
+    # and bump umbrel-app.yml to 10.11.20261224-5. Amaru node pin is unchanged.
+    image: ghcr.io/idefy-io/amaru-dashboard:0.4.1
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
