@@ -131,8 +131,8 @@
     return 'Connected';
   }
   function dirLabel(dir){
-    if(dir === 'in') return 'Incoming · they reached you';
-    if(dir === 'out') return 'Outgoing · you reached them';
+    if(dir === 'in') return 'Incoming · you serve them';
+    if(dir === 'out') return 'Outgoing · they feed you';
     return 'Direction not known yet';
   }
 
@@ -580,10 +580,12 @@
       const isHov = hoveredPeerId === peer.id;
       const anyHov = hoveredPeerId !== null;
 
-      // Direction: Outgoing travels relay -> peer; Incoming travels peer -> relay.
-      // Unknown is drawn muted, without guessing inbound.
-      const startLL = isIn ? peerLL : relayLL;
-      const endLL = isIn ? relayLL : peerLL;
+      // Block data flow (not who dialed): outgoing/upstream travels peer ->
+      // relay (you pull blocks); incoming/downstream travels relay -> peer
+      // (you serve them). Unknown is muted, peer -> relay, without claiming
+      // inbound or outbound.
+      const startLL = isIn ? relayLL : peerLL;
+      const endLL = isIn ? peerLL : relayLL;
       const interp = d3.geoInterpolate(startLL, endLL);
       const distRad = d3.geoDistance(startLL, endLL);
 
@@ -716,6 +718,16 @@
           ctx.strokeStyle = ALA;
           ctx.lineWidth = isHov ? 2.1 : 1.7;
           ctx.stroke();
+        } else if(!isOut){
+          // Unknown direction: muted gray, no inbound/outbound claim
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 8 : 5.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(161,161,170,0.16)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 3.6 : 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = GRAY;
+          ctx.fill();
         } else {
           // Outbound: solid Vermilion beacon + soft halo
           ctx.beginPath();
@@ -942,10 +954,11 @@
         'data-peer-id': peer.id
       }, gSpokes);
 
-      // Mid-spoke subtle directional chevron
+      // Mid-spoke chevron follows block flow: inbound hub -> peer,
+      // outbound/unknown peer -> hub.
       const mx = cx + (pos[0] - cx) * 0.55;
       const my = cy + (pos[1] - cy) * 0.55;
-      const ang = Math.atan2(isIn ? cy - pos[1] : pos[1] - cy, isIn ? cx - pos[0] : pos[0] - cx) * 180 / Math.PI;
+      const ang = Math.atan2(isIn ? pos[1] - cy : cy - pos[1], isIn ? pos[0] - cx : cx - pos[0]) * 180 / Math.PI;
       el('path', {
         d: 'M4 0L-3 -2.6L-1.5 0L-3 2.6Z',
         transform: 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')',
@@ -953,10 +966,11 @@
         'fill-opacity': isIn ? 0.85 : 0.82
       }, gSpokes);
 
-      // Traveling directional pulse dot on spoke
+      // Traveling pulse on spoke: inbound hub -> peer (you serve them);
+      // outbound/unknown peer -> hub (blocks coming in).
       const pulseDot = el('circle', {
-        cx: isIn ? pos[0] : cx,
-        cy: isIn ? pos[1] : cy,
+        cx: isIn ? cx : pos[0],
+        cy: isIn ? cy : pos[1],
         r: isIn ? 2.7 : 2.6,
         fill: isIn ? '#FFFFFF' : (isOut ? '#FFE8E0' : '#E4E4E7'),
         stroke: isIn ? ALA : (isOut ? VERM : GRAY),
@@ -968,10 +982,10 @@
         lineEl: line,
         peer,
         isIn,
-        x0: isIn ? pos[0] : cx,
-        y0: isIn ? pos[1] : cy,
-        x1: isIn ? cx : pos[0],
-        y1: isIn ? cy : pos[1],
+        x0: isIn ? cx : pos[0],
+        y0: isIn ? cy : pos[1],
+        x1: isIn ? pos[0] : cx,
+        y1: isIn ? pos[1] : cy,
         phase: (idx * 0.27) % 1
       });
 

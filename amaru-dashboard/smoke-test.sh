@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.4.0).
+# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.4.1).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -100,7 +100,7 @@ check "p2p outbound from live sockets" "2" "$(echo "$S" | j 'd["p2p"]["outbound"
 check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
 check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
 check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
-check "dashboard_version 0.4.0" "0.4.0" "$(echo "$S" | j 'd["dashboard_version"]')"
+check "dashboard_version 0.4.1" "0.4.1" "$(echo "$S" | j 'd["dashboard_version"]')"
 contains "HTML title Cardano Node Relay" "$HTML" "Cardano Node Relay"
 contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
 contains "Globe toggle button" "$HTML" 'id="btnGlobe"'
@@ -111,6 +111,7 @@ contains "P2P Orbit SVG" "$HTML" 'id="orbitSvg"'
 contains "self-hosted d3" "$HTML" 'src="/vendor/d3.min.js"'
 contains "self-hosted topojson" "$HTML" 'src="/vendor/topojson-client.min.js"'
 contains "globe.js bundle" "$HTML" 'src="/globe.js"'
+contains "legend mentions block-flow pulses" "$HTML" "Pulses travel with block flow"
 contains "Latest Blocks strip" "$HTML" "Latest Blocks"
 contains "Settings Overview tab" "$HTML" 'data-tab="overview"'
 contains "Settings Connections tab" "$HTML" 'data-tab="connections"'
@@ -128,6 +129,9 @@ check "kept real ss RTT" "28" "$(echo "$S" | j 'int(next(p["rttMs"] for p in d["
 check "recent_blocks present" "True" "$(echo "$S" | j 'len(d.get("recent_blocks") or [])>=1')"
 check "vendor countries atlas 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/vendor/countries-110m.json")"
 check "globe.js 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/globe.js")"
+GLOBE=$(curl -s "http://127.0.0.1:$P1/globe.js")
+contains "globe inbound interpolates relay to peer" "$GLOBE" "const startLL = isIn ? relayLL : peerLL"
+contains "orbit inbound pulse starts at hub" "$GLOBE" "x0: isIn ? cx : pos[0]"
 check "/api/logs 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/api/logs")"
 check "/api/diagnostics 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/api/diagnostics")"
 DIAG=$(curl -s "http://127.0.0.1:$P1/api/diagnostics")

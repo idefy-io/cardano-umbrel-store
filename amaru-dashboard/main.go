@@ -1,4 +1,4 @@
-// IDEFY Cardano Node Relay - status dashboard (v0.4.0).
+// IDEFY Cardano Node Relay - status dashboard (v0.4.1).
 // Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay:
 // Sovereign Earth globe + P2P Orbit, 100% offline GeoIP, live kernel TCP
 // peer sockets (zero fake peers), Amaru JSON logs, and a TCP probe.
@@ -27,7 +27,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.4.0"
+const dashboardVersion = "0.4.1"
 
 var startedAt = time.Now()
 

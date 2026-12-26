@@ -24,7 +24,7 @@ func TestDiagnosticsBundleOmitsEnvAndIncludesFiles(t *testing.T) {
 		cfg: config{
 			port:       "0",
 			network:    "mainnet",
-			dashVer:    "0.4.0",
+			dashVer:    "0.4.1",
 			dataDir:    dir,
 			peersPath:  filepath.Join(dir, "peers-snapshot.json"),
 			listenPort: 3001,
@@ -57,7 +57,7 @@ func TestDiagnosticsBundleOmitsEnvAndIncludesFiles(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &bundle); err != nil {
 		t.Fatal(err)
 	}
-	if bundle["dashboard_version"] != "0.4.0" {
+	if bundle["dashboard_version"] != "0.4.1" {
 		t.Fatalf("version %+v", bundle["dashboard_version"])
 	}
 	files, _ := bundle["files"].(map[string]any)
@@ -76,7 +76,7 @@ func TestLogsEndpointReturnsTail(t *testing.T) {
 	_ = os.MkdirAll(filepath.Join(dir, "logs"), 0o755)
 	_ = os.WriteFile(filepath.Join(dir, "logs", "amaru.ndjson"), []byte("one\ntwo\nthree\n"), 0o644)
 	s := &server{
-		cfg:  config{dataDir: dir, dashVer: "0.4.0"},
+		cfg:  config{dataDir: dir, dashVer: "0.4.1"},
 		logs: newLogTailer(filepath.Join(dir, "logs", "amaru.ndjson")),
 		disk: newDiskCache(dir, 30),
 	}
