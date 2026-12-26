@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Midnight Proof Server
-version: "9.0.2-2"
+version: "9.0.2-3"
 tagline: Local ZK proofs for Midnight.js, scripts, and home labs.
 description: >-
   Midnight Proof Server is a local proving HTTP API for Midnight.js
@@ -52,6 +52,12 @@ description: >-
   public internet. This app generates proofs locally. It is not a Midnight
   node, not a wallet, and it holds no keys.
 releaseNotes: >-
+  - 9.0.2-3 pins dashboard v0.1.2: Settings → Connections one-click Copy
+  buttons for the LAN endpoint, Midnight.js provider snippet, curl /ready
+  check, and Lace SSH / Windows netsh local bridges, plus updated
+  Midnight.js developer and home-lab store positioning and the verified
+  0.1.2 digest pin. Proof-server pin is unchanged.
+
   Midnight Proof Server 9.0.2 store update 9.0.2-2.
 
   - Repositions the store listing for Midnight.js developers, headless

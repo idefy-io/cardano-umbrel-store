@@ -52,10 +52,14 @@ services:
   dashboard:
     # Proof Server dashboard v0.1.2 (Settings → Connections: LAN endpoint,
     # Midnight.js snippet, health curl, Lace SSH tunnel, Windows netsh).
-    # Tag-only until the 0.1.2 multi-arch GHCR index is published on main,
-    # then pin steps.build.outputs.digest here and bump umbrel-app.yml
-    # to 9.0.2-3. Do not invent a digest.
-    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.2
+    # Pins the verified 0.1.2 multi-arch GHCR index (linux/amd64 +
+    # linux/arm64) from
+    # .github/workflows/publish-proof-server-dashboard.yml
+    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51968489496
+    # index sha256:c711dceb51dc68a6285f753a8c728d6671c94421ca5e21bbff3388d1aaed1d9b
+    #   linux/amd64 sha256:2ac3f7126788511571cf941a1c7b58d7d1f83c098bded21500e281970a775681
+    #   linux/arm64 sha256:24d173080a49fb348a27d918e5ef2f80702c56bdb78f51968e41c36e433d7fc0
+    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.2@sha256:c711dceb51dc68a6285f753a8c728d6671c94421ca5e21bbff3388d1aaed1d9b
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
