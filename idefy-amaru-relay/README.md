@@ -27,7 +27,7 @@ dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.2.0` (digest-pinned until 0.3.0 follow-up) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.3.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -125,13 +125,13 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **source** is v0.3.0 (Sovereign Earth globe + live Amaru peer sockets). Compose still pins the verified **0.2.0** multi-arch index until the follow-up digest-pin PR after `Publish Amaru dashboard` tags `0.3.0` (same pattern as Haskell relay PR #31 → #32):
+Dashboard **v0.3.0** (Sovereign Earth globe + P2P Orbit + live Amaru peer discovery) is published and digest-pinned. Verified from [Publish Amaru dashboard run 51884808282](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51884808282) (`success` on `454d9bb`):
 
 ```
-ghcr.io/idefy-io/amaru-dashboard:0.2.0@sha256:59cd43568582beac08aabf97a993c2cbd100a0e154d7bd9d679a35ac4990d4fa
+ghcr.io/idefy-io/amaru-dashboard:0.3.0@sha256:2c4d89863b5708717b5188187c240657dc7a9d9744d279e500242b7f85f444af
 ```
 
-After that publish, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` as `:0.3.0@sha256:…` and bump `umbrel-app.yml` to `10.11.20261224-3`. Keep the GHCR package **public**.
+Keep the GHCR package **public**.
 
 Local checks:
 
