@@ -1,6 +1,6 @@
 # IDEFY Amaru Relay Node
 
-Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md) once this revision is on `main` and the dashboard image has been published.
+Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md). The dashboard image is published and digest-pinned.
 
 This app runs [PRAGMA Amaru](https://github.com/pragma-org/amaru) (`v10.11.20261224`, `10.11.20261224^beta`) as a **Mainnet-first** P2P Cardano relay on Umbrel port **3204**. Amaru is a Cardano node written in Rust. Typical RAM is about **2 GiB**.
 
@@ -26,7 +26,7 @@ dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.1.0` | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.1.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -123,7 +123,13 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-After the first publish on `main`, copy `steps.build.outputs.digest` into `docker-compose.yml` (same pattern as the Haskell relay dashboard). Keep the GHCR package **public**.
+Pinned to the verified 0.1.0 multi-arch index (`linux/amd64` + `linux/arm64`) from [Publish Amaru dashboard run 51869128545](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51869128545):
+
+```
+ghcr.io/idefy-io/amaru-dashboard:0.1.0@sha256:cca4add1d33f33324fa835cbcb2a1ac292570bb20940db20ced752bbdad2b5e2
+```
+
+After a later dashboard rebuild, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` (same pattern as the Haskell relay dashboard). Keep the GHCR package **public**.
 
 Local checks:
 
