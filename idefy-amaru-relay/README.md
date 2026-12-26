@@ -12,7 +12,8 @@ umbrel app_proxy (port 3204, Umbrel login required)
         ▼
 dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 (amaru-dashboard, Go,        /amaru-data/.idefy-bootstrap.log
- Concept 4 UI, :3204)        /amaru-data/logs/amaru.ndjson
+ Concept 4 globe, :3204)     /amaru-data/logs/amaru.ndjson
+                             /amaru-data/peers-snapshot.json (ss /proc/net/tcp)
                              + TCP probe node:3001
                                   │
                                   ▼
@@ -26,7 +27,7 @@ dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.2.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.2.0` (digest-pinned until 0.3.0 follow-up) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -40,6 +41,7 @@ data/amaru/
   ledger.mainnet.db/            RocksDB ledger store
   snapshots/                    Mithril-derived snapshot cache
   logs/amaru.ndjson             JSON traces for the dashboard (`AMARU_LOG_EXPORT`)
+  peers-snapshot.json           live kernel TCP peers (globe / P2P Orbit)
   .idefy-bootstrap-complete     written only after a successful first bootstrap
   .idefy-bootstrap.log          first-boot bootstrap capture
   .idefy-node-info.json         network + binary/image identity
@@ -55,8 +57,8 @@ Preprod (if you switch `AMARU_NETWORK`) uses `chain.preprod.db` and `ledger.prep
    - **Empty chain/ledger:** runs `amaru node bootstrap --network=$AMARU_NETWORK` (Mithril-derived snapshots from Amaru's snapshot bucket), then writes `.idefy-bootstrap-complete`.
    - **Complete stores already on disk:** skips bootstrap, even if the Amaru image tag changed.
    - **Partial dirs (no RocksDB `CURRENT`):** deletes only the incomplete chain/ledger dirs (keeps `snapshots/`) and bootstraps again.
-3. `exec amaru node run --network=$AMARU_NETWORK --tui=false`.
-4. The Go dashboard serves the UI on `:3204` behind the Umbrel proxy. It shows **only** values it can read from the files and TCP probe above. It never invents a tip, peer count, or RAM figure.
+3. `exec amaru node run --network=$AMARU_NETWORK --tui=false`, with a 5s kernel TCP collector writing `peers-snapshot.json` (ss if present, else `/proc/net/tcp`).
+4. The Go dashboard serves the UI on `:3204` behind the Umbrel proxy. Sovereign Earth and P2P Orbit plot **live** remote peer IPs from that snapshot (and Amaru `manager.peer.connect` log lines if the snapshot is not yet available). It never invents a tip, peer IP, RTT, or RAM figure.
 
 Amaru does not expose a native Prometheus HTTP port. Metrics go out over OpenTelemetry/OTLP when `AMARU_LOG_OTLP` is set (off here, to avoid a collector sidecar on a 16 GB Umbrel). The dashboard therefore tails JSON logs.
 
@@ -123,13 +125,13 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **v0.2.0** (Concept 4 chrome, Cardano Node Relay naming) is published and digest-pinned. Verified from [Publish Amaru dashboard run 51874187524](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51874187524) (`success` on `734d9c3`):
+Dashboard **source** is v0.3.0 (Sovereign Earth globe + live Amaru peer sockets). Compose still pins the verified **0.2.0** multi-arch index until the follow-up digest-pin PR after `Publish Amaru dashboard` tags `0.3.0` (same pattern as Haskell relay PR #31 → #32):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.2.0@sha256:59cd43568582beac08aabf97a993c2cbd100a0e154d7bd9d679a35ac4990d4fa
 ```
 
-Keep the GHCR package **public**.
+After that publish, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` as `:0.3.0@sha256:…` and bump `umbrel-app.yml` to `10.11.20261224-3`. Keep the GHCR package **public**.
 
 Local checks:
 

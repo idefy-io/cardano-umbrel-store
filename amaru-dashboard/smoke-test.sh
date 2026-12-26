@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.2.0).
+# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.3.0).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -57,6 +57,20 @@ cat > "$DATA1/logs/amaru.ndjson" <<'JSON'
 {"timestamp":"2026-12-25T12:00:00.000000Z","level":"INFO","fields":{"message":"node.run"},"target":"amaru::cli"}
 {"timestamp":"2026-12-25T12:00:01.000000Z","level":"INFO","fields":{"message":"tip.adopt","slot":141850432,"block_height":12840122,"adopt_kind":"roll_forward","epoch":651},"target":"amaru::node"}
 {"timestamp":"2026-12-25T12:00:02.000000Z","level":"INFO","fields":{"message":"peers","inbound":3,"outbound":11},"target":"amaru::network"}
+{"timestamp":"2026-12-25T12:00:03.000000Z","level":"INFO","fields":{"message":"manager.peer.connect","peer":"138.201.10.22:3001"},"target":"amaru::protocols"}
+JSON
+cat > "$DATA1/peers-snapshot.json" <<JSON
+{
+  "collectedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "source": "proc_net_tcp",
+  "peers": [
+    {"ip": "138.201.10.22", "port": 3001, "localPort": 45001, "direction": "out", "rttMs": null, "state": "established"},
+    {"ip": "54.81.20.11", "port": 3001, "localPort": 45002, "direction": "out", "rttMs": 28.0, "state": "established"},
+    {"ip": "65.21.99.4", "port": 51200, "localPort": 3001, "direction": "in", "state": "established"},
+    {"ip": "127.0.0.1", "port": 3001, "localPort": 45003, "direction": "out"},
+    {"ip": "172.18.0.6", "port": 44112, "localPort": 3001, "direction": "in"}
+  ]
+}
 JSON
 
 P1=$(freeport)
@@ -77,12 +91,12 @@ check "tip slot from logs" "141850432" "$(echo "$S" | j 'd["tip"]["slot"]')"
 check "tip height from logs" "12840122" "$(echo "$S" | j 'd["tip"]["height"]')"
 check "tip epoch from logs" "651" "$(echo "$S" | j 'd["tip"]["epoch"]')"
 check "bootstrap complete" "True" "$(echo "$S" | j 'd["bootstrap"]["complete"]')"
-check "peer inbound from logs" "3" "$(echo "$S" | j 'd["p2p"]["inbound"]')"
-check "peer outbound from logs" "11" "$(echo "$S" | j 'd["p2p"]["outbound"]')"
+check "p2p inbound from live sockets" "1" "$(echo "$S" | j 'd["p2p"]["inbound"]')"
+check "p2p outbound from live sockets" "2" "$(echo "$S" | j 'd["p2p"]["outbound"]')"
 check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
 check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
 check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
-check "dashboard_version 0.2.0" "0.2.0" "$(echo "$S" | j 'd["dashboard_version"]')"
+check "dashboard_version 0.3.0" "0.3.0" "$(echo "$S" | j 'd["dashboard_version"]')"
 contains "HTML title Cardano Node Relay" "$HTML" "Cardano Node Relay"
 contains "HTML has Powered by Amaru (Rust)" "$HTML" "Powered by Amaru (Rust)"
 contains "HTML has 2 GiB RAM Mainnet Relay" "$HTML" "2 GiB RAM Mainnet Relay"
@@ -90,6 +104,21 @@ contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
 contains "Globe toggle button" "$HTML" 'id="btnGlobe"'
 contains "P2P Orbit toggle button" "$HTML" 'id="btnOrbit"'
 contains "Block Flow toggle button" "$HTML" 'id="btnBlocks"'
+contains "Sovereign Earth canvas" "$HTML" 'id="globeCanvas"'
+contains "P2P Orbit SVG" "$HTML" 'id="orbitSvg"'
+contains "self-hosted d3" "$HTML" 'src="/vendor/d3.min.js"'
+contains "self-hosted topojson" "$HTML" 'src="/vendor/topojson-client.min.js"'
+contains "globe.js bundle" "$HTML" 'src="/globe.js"'
+check "peerList length 3 (loopback/docker filtered)" "3" "$(echo "$S" | j 'len(d["peerList"])')"
+check "socketOutbound 2" "2" "$(echo "$S" | j 'd["socketOutbound"]')"
+check "socketInbound 1" "1" "$(echo "$S" | j 'd["socketInbound"]')"
+check "peersSource proc_net_tcp" "proc_net_tcp" "$(echo "$S" | j 'd["peersSource"]')"
+check "Hetzner peer mapped FRA" "FRA" "$(echo "$S" | j 'next(p["code"] for p in d["peerList"] if p["ip"]=="138.201.10.22")')"
+check "inbound HEL peer" "in" "$(echo "$S" | j 'next(p["direction"] for p in d["peerList"] if p["ip"]=="65.21.99.4")')"
+check "no invented RTT on proc snapshot peer" "None" "$(echo "$S" | j 'next(p["rttMs"] for p in d["peerList"] if p["ip"]=="138.201.10.22")')"
+check "kept real ss RTT" "28" "$(echo "$S" | j 'int(next(p["rttMs"] for p in d["peerList"] if p["ip"]=="54.81.20.11"))')"
+check "vendor countries atlas 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/vendor/countries-110m.json")"
+check "globe.js 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/globe.js")"
 contains "Settings button" "$HTML" 'id="btnSettings"'
 contains "Concept 4 obsidian token" "$HTML" "#0B0B0D"
 contains "Concept 4 vermilion token" "$HTML" "#FF4D2E"
@@ -127,10 +156,15 @@ check "tip unavailable" "True" "$(echo "$S2" | j 'd["tip"]["unavailable"]')"
 check "tip slot is null" "None" "$(echo "$S2" | j 'd["tip"]["slot"]')"
 check "bootstrap in progress" "True" "$(echo "$S2" | j 'd["bootstrap"]["in_progress"]')"
 check "bootstrap percent 40" "40" "$(echo "$S2" | j 'int(d["bootstrap"]["percent"])')"
+check "empty peerList during bootstrap" "0" "$(echo "$S2" | j 'len(d["peerList"])')"
+check "socketOutbound 0" "0" "$(echo "$S2" | j 'd["socketOutbound"]')"
 contains "HTML JS has Mainnet copy" "$H2" "This relay follows Cardano Mainnet"
 contains "HTML JS has testnet warning path" "$H2" "This is not Mainnet."
 contains "honest node.socket callout" "$H2" "node.socket · not shipped yet"
-contains "honest Globe empty copy" "$H2" "Amaru does not expose a per-peer IP list"
+contains "Sovereign Earth canvas" "$H2" 'id="globeCanvas"'
+contains "P2P Orbit SVG" "$H2" 'id="orbitSvg"'
+contains "warming pill on empty globe" "$H2" 'id="warmingPill"'
+contains "live peer list" "$H2" 'id="plist"'
 contains "engine line is network-aware" "$H2" "engineLine"
 contains "settings intro is network-aware" "$H2" 'id="mIntro"'
 contains "bootstrap percent row" "$H2" 'id="bootPct"'

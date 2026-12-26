@@ -39,7 +39,7 @@ services:
       AMARU_TUI: "false"
       AMARU_COLOR: "never"
       AMARU_LOG_JSON: "true"
-      AMARU_LOG_EXPORT: "/var/lib/amaru/logs/amaru.ndjson:amaru=info"
+      AMARU_LOG_EXPORT: "/var/lib/amaru/logs/amaru.ndjson:amaru=info,amaru::network=info,amaru::protocols=info"
       AMARU_DB_CHAIN_AUTOMATIC_MIGRATION: "true"
       AMARU_PEERS_LISTEN_ON: "0.0.0.0:3001"
       AMARU_IMAGE_TAG: v10.11.20261224
@@ -66,13 +66,13 @@ services:
       start_period: 45m
 
   dashboard:
-    # Cardano Node Relay dashboard v0.2.0 (Concept 4 chrome). Pins the
-    # verified 0.2.0 multi-arch GHCR index (linux/amd64 + linux/arm64) from
-    # .github/workflows/publish-amaru-dashboard.yml
+    # Cardano Node Relay dashboard. This PR bumps source to v0.3.0 (Sovereign
+    # Earth globe + live Amaru peer sockets). Compose keeps the verified 0.2.0
+    # multi-arch GHCR index until the follow-up digest-pin PR (same pattern as
+    # Haskell relay PR #31 → #32 and Amaru look-and-feel PR #35 → #36).
+    # Verified 0.2.0 index (linux/amd64 + linux/arm64):
     # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51874187524
     # index sha256:59cd43568582beac08aabf97a993c2cbd100a0e154d7bd9d679a35ac4990d4fa
-    #   linux/amd64 sha256:9f35ac28fa1083928a1ef83a2749a66d00e673cf16e1ac7999af0a9a73554894
-    #   linux/arm64 sha256:516be0681f8a2da856066b1b3351a6f8854e54b0a4d6f662a2f3194878353c59
     image: ghcr.io/idefy-io/amaru-dashboard:0.2.0@sha256:59cd43568582beac08aabf97a993c2cbd100a0e154d7bd9d679a35ac4990d4fa
     user: "1000:1000"
     restart: on-failure
@@ -85,9 +85,14 @@ services:
       AMARU_IMAGE_TAG: v10.11.20261224
       AMARU_IMAGE_DIGEST: sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
       AMARU_DATA_DIR: /amaru-data
+      DASHBOARD_DATA_DIR: /dashboard-data
+      PEERS_SNAPSHOT_PATH: /amaru-data/peers-snapshot.json
       NODE_P2P_ADDR: node:3001
+      NODE_P2P_LISTEN_PORT: "3001"
       HOST_P2P_PORT: "30002"
       DISK_BUDGET_GB: "30"
     volumes:
-      # Amaru chain/ledger/logs: read-only. The node owns writes.
+      # Amaru chain/ledger/logs/peer snapshot: read-only. The node owns writes.
       - ${APP_DATA_DIR}/data/amaru:/amaru-data:ro
+      # Beacon location (relay-settings.json). Created by hooks/pre-start.
+      - ${APP_DATA_DIR}/data/dashboard:/dashboard-data

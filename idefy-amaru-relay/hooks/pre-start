@@ -144,6 +144,132 @@ fi
 
 log "starting amaru node run --network=${NETWORK} (P2P ${AMARU_PEERS_LISTEN_ON:-0.0.0.0:3001})"
 touch "${READY_FILE}"
+
+# Live P2P peer snapshot for the dashboard globe. Runs in this container so
+# /proc/net/tcp sees Amaru's sockets. Dashboard mounts the data volume read-only.
+# Pure bash JSON: the Amaru image does not ship jq. init:true reaps this loop
+# after exec replaces the shell.
+LISTEN_PORT="${AMARU_PEERS_LISTEN_ON##*:}"
+LISTEN_PORT="${LISTEN_PORT:-3001}"
+PEERS_FILE="${DATA_DIR}/peers-snapshot.json"
+
+strip_addr() {
+  local raw="$1" host port
+  raw="${raw//%*/}"
+  if [[ "${raw}" == \[*\]:* ]]; then
+    host="${raw#\[}"; host="${host%\]:*}"
+    port="${raw##*:}"
+  else
+    host="${raw%:*}"
+    port="${raw##*:}"
+  fi
+  host="${host#::ffff:}"
+  printf '%s %s' "${host}" "${port}"
+}
+
+is_skippable_ip() {
+  local ip="$1"
+  case "${ip}" in
+    ""|127.*|::1|0.0.0.0|::) return 0 ;;
+    10.*|192.168.*|169.254.*) return 0 ;;
+    172.1[6-9].*|172.2[0-9].*|172.3[0-1].*) return 0 ;;
+    fc*|fd*|fe80:*) return 0 ;;
+  esac
+  return 1
+}
+
+emit_peer_json() {
+  local loc="$1" rem="$2" rtt="$3"
+  local lhost lport rhost rport dir="out"
+  read -r lhost lport <<< "$(strip_addr "${loc}")"
+  read -r rhost rport <<< "$(strip_addr "${rem}")"
+  [[ -z "${rhost}" || -z "${rport}" ]] && return 0
+  [[ "${rport}" =~ ^[0-9]+$ ]] || return 0
+  [[ "${lport}" =~ ^[0-9]+$ ]] || lport=0
+  is_skippable_ip "${rhost}" && return 0
+  case "${rport}" in
+    53|80|443) return 0 ;;
+  esac
+  if [[ "${lport}" == "${LISTEN_PORT}" ]]; then
+    dir="in"
+  fi
+  if [[ -n "${rtt}" && "${rtt}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    printf '{"ip":"%s","port":%s,"localPort":%s,"direction":"%s","rttMs":%s,"state":"established"}' \
+      "${rhost}" "${rport}" "${lport}" "${dir}" "${rtt}"
+  else
+    printf '{"ip":"%s","port":%s,"localPort":%s,"direction":"%s","rttMs":null,"state":"established"}' \
+      "${rhost}" "${rport}" "${lport}" "${dir}"
+  fi
+}
+
+collect_peers_once() {
+  local ts source="ss" tmp="${DATA_DIR}/.peers-snapshot.json.tmp"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "")"
+  local parts=() json
+
+  if command -v ss >/dev/null 2>&1; then
+    local line cur_local="" cur_peer="" rtt=""
+    while IFS= read -r line; do
+      [[ -z "${line}" ]] && continue
+      if [[ "${line}" != [[:space:]]* ]]; then
+        if [[ -n "${cur_peer}" ]]; then
+          json="$(emit_peer_json "${cur_local}" "${cur_peer}" "${rtt}" || true)"
+          [[ -n "${json}" ]] && parts+=("${json}")
+        fi
+        # shellcheck disable=SC2086
+        set -- ${line}
+        cur_local="${3:-}"
+        cur_peer="${4:-}"
+        rtt=""
+      else
+        if [[ "${line}" =~ rtt:([0-9]+(\.[0-9]+)?) ]]; then
+          rtt="${BASH_REMATCH[1]}"
+        fi
+      fi
+    done < <(ss -tinH state established 2>/dev/null || true)
+    if [[ -n "${cur_peer}" ]]; then
+      json="$(emit_peer_json "${cur_local}" "${cur_peer}" "${rtt}" || true)"
+      [[ -n "${json}" ]] && parts+=("${json}")
+    fi
+  elif [[ -r /proc/net/tcp ]]; then
+    source="proc_net_tcp"
+    local sl local_hex rem_hex st rest lip lport_hex rip rport_hex lport_dec rport_dec
+    while read -r sl local_hex rem_hex st rest; do
+      [[ "${sl}" == "sl" ]] && continue
+      [[ "${st}" != "01" ]] && continue
+      lip="${local_hex%:*}"; lport_hex="${local_hex#*:}"
+      rip="${rem_hex%:*}"; rport_hex="${rem_hex#*:}"
+      [[ "${lport_hex}" =~ ^[0-9a-fA-F]+$ ]] || continue
+      [[ "${rport_hex}" =~ ^[0-9a-fA-F]+$ ]] || continue
+      lport_dec="$((16#${lport_hex}))"
+      rport_dec="$((16#${rport_hex}))"
+      local ip4="$((16#${rip:6:2})).$((16#${rip:4:2})).$((16#${rip:2:2})).$((16#${rip:0:2}))"
+      local lip4="$((16#${lip:6:2})).$((16#${lip:4:2})).$((16#${lip:2:2})).$((16#${lip:0:2}))"
+      json="$(emit_peer_json "${lip4}:${lport_dec}" "${ip4}:${rport_dec}" "" || true)"
+      [[ -n "${json}" ]] && parts+=("${json}")
+    done < /proc/net/tcp
+  fi
+
+  {
+    echo -n "{\"collectedAt\":\"${ts}\",\"source\":\"${source}\",\"peers\":["
+    local i
+    for i in "${!parts[@]}"; do
+      [[ "${i}" -gt 0 ]] && echo -n ","
+      echo -n "${parts[$i]}"
+    done
+    echo "]}"
+  } > "${tmp}" && mv -f "${tmp}" "${PEERS_FILE}" || true
+}
+
+collect_peers_loop() {
+  while true; do
+    collect_peers_once || true
+    sleep 5
+  done
+}
+
+collect_peers_loop &
+
 # TUI is off (AMARU_TUI=false / --tui=false): stdout is not a terminal under Docker.
 exec /usr/local/bin/amaru node run --network="${NETWORK}" --tui=false
 IDEFY_AMARU_ENTRYPOINT
