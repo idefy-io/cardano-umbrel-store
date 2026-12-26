@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Cardano Node Relay
-version: "10.11.20261224-3"
+version: "10.11.20261224-4"
 tagline: Powered by Amaru (Rust). 2 GiB RAM Mainnet relay on your Umbrel.
 description: >-
   Cardano Node Relay runs a Cardano node on your home Umbrel box so you can
@@ -63,6 +63,11 @@ description: >-
   app is a relay, not a stake pool. It holds no signing keys. Block production
   and Node-to-Client node.socket support will be added when Amaru ships them.
 releaseNotes: >-
+  - 10.11.20261224-4 pins dashboard v0.4.0: calm Bitcoin Node / Bassin-style
+  Home, Latest Blocks strip, tabbed Settings with Logs & Diagnostic Bundle,
+  and fixed outgoing/incoming peer direction from Amaru handshake logs. Node
+  pin is unchanged.
+
   - 10.11.20261224-3 pins dashboard v0.3.0 (Sovereign Earth globe + P2P Orbit
   + live Amaru peer discovery). Node pin is unchanged.
 

@@ -66,15 +66,16 @@ services:
       start_period: 45m
 
   dashboard:
-    # Cardano Node Relay dashboard v0.3.0 (Sovereign Earth globe + P2P Orbit
-    # + live Amaru peer discovery). Pins the verified 0.3.0 multi-arch GHCR
-    # index (linux/amd64 + linux/arm64) from
+    # Cardano Node Relay dashboard v0.4.0 (calm Bitcoin Node / Bassin-style
+    # Home, Latest Blocks strip, tabbed Settings with Logs & Diagnostic
+    # Bundle, handshake-based outgoing/incoming peer direction). Pins the
+    # verified 0.4.0 multi-arch GHCR index (linux/amd64 + linux/arm64) from
     # .github/workflows/publish-amaru-dashboard.yml
-    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51884808282
-    # index sha256:2c4d89863b5708717b5188187c240657dc7a9d9744d279e500242b7f85f444af
-    #   linux/amd64 sha256:4ad2ccca2ef02605b14a61ce6916b86e8d3eef674ae889bb27bfaf6ce04658b8
-    #   linux/arm64 sha256:eb01bf49120563945562481f8fb6c57e5100fb898323d07da6a3800d112747fa
-    image: ghcr.io/idefy-io/amaru-dashboard:0.3.0@sha256:2c4d89863b5708717b5188187c240657dc7a9d9744d279e500242b7f85f444af
+    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51957826955
+    # index sha256:fd6d72dd592a5a4cedc17b78f351752039d252de5799fa24a0c57e7be6bc62a3
+    #   linux/amd64 sha256:de13be0426af4881f209732ec50d51e9b39d6bbb1854cc1226ad87da12e6d8c8
+    #   linux/arm64 sha256:838ba196dd061dd7344aa007e52388e3f57a40082a0668b328c867bfd9674f8c
+    image: ghcr.io/idefy-io/amaru-dashboard:0.4.0@sha256:fd6d72dd592a5a4cedc17b78f351752039d252de5799fa24a0c57e7be6bc62a3
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
