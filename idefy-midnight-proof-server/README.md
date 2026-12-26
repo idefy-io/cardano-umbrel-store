@@ -25,7 +25,7 @@ dashboard  ── GET ──►  proof-server:6300 /version
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `proof-server` | `midnightntwrk/proof-server:9.0.2` (digest-pinned in `docker-compose.yml`) | 4 GiB RAM, 2 CPU | `data/zk-params` → `/var/cache/midnight/zk-params` |
-| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.1` (tag-only until the follow-up digest pin) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
+| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.1` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
 
 The upstream proof-server entrypoint is unchanged. The dashboard polls the public telemetry endpoints and tails its own probe log. It never wraps the proving process and never reads request bodies.
 
@@ -86,10 +86,22 @@ Verified anonymously from `registry-1.docker.io` on 26 Dec 2026
 
 Also published as `ghcr.io/midnight-ntwrk/proof-server:9.0.2` with the same index digest (Midnight Ledger `proof-server-9.0.2` release).
 
-Dashboard **v0.1.1** is tag-only in `docker-compose.yml` until it is published
-on `main`. After publish, copy `steps.build.outputs.digest` from the job
-summary into `docker-compose.yml` and bump `umbrel-app.yml` to **9.0.2-2**.
-Keep the GHCR package **public**.
+Dashboard **v0.1.1** is published and digest-pinned. Verified from
+[Publish proof-server dashboard run 51961243918](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51961243918)
+(`success` on `69d397e`) and an anonymous GHCR OCI index fetch
+(`Accept: application/vnd.oci.image.index.v1+json`):
+
+| | Digest |
+| --- | --- |
+| index | `sha256:b01c4ad859e6fcf55224ea6f9c0d71f8cd0cd428d7c4c2177fc54627e0392639` |
+| linux/amd64 | `sha256:59f1517a38fef5b94ffd7e12c9715727d344ec74aba9a094bf75e3a60e8d86ed` |
+| linux/arm64 | `sha256:1a958039d06d66173d7c9b0e0e25383cda216d6e628f36ec6d7791cfe4746b3b` |
+
+```
+ghcr.io/idefy-io/proof-server-dashboard:0.1.1@sha256:b01c4ad859e6fcf55224ea6f9c0d71f8cd0cd428d7c4c2177fc54627e0392639
+```
+
+Index digest matches `steps.build.outputs.digest`. Keep the GHCR package **public**.
 
 v0.1.0 (superseded) was pinned from [Publish proof-server dashboard run 51959802088](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51959802088):
 

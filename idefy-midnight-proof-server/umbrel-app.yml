@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Midnight Proof Server
-version: "9.0.2-1"
+version: "9.0.2-2"
 tagline: Prove Midnight transactions on your Umbrel. Private data stays at home.
 description: >-
   Midnight Proof Server builds the zero-knowledge proofs that Midnight wallets
@@ -47,17 +47,16 @@ description: >-
   public internet. This app generates proofs locally. It is not a Midnight
   node, not a wallet, and it holds no keys.
 releaseNotes: >-
-  First IDEFY store release of Midnight Proof Server 9.0.2 (Ledger 9).
+  Midnight Proof Server 9.0.2 store update 9.0.2-2.
 
-  - Pins docker.io/midnightntwrk/proof-server:9.0.2 by multi-arch index digest
-  (linux/amd64 + linux/arm64).
-
-  - Persists public ZK parameters at data/zk-params (MIDNIGHT_PP).
-
-  - Host HTTP API on TCP 6300; dashboard on Umbrel port 3205 behind login.
-
-  - Companion dashboard v0.1.0, pinned by verified multi-arch GHCR index
+  - Companion dashboard v0.1.1, pinned by verified multi-arch GHCR index
   digest (linux/amd64 + linux/arm64).
+
+  - Simplified Home: proving readiness plus the three metric cards. The
+  duplicate Connect card is gone; LAN URL and Lace SSH tunnel Copy buttons
+  live in Settings → Connections.
+
+  - Proof-server 9.0.2 digest pin is unchanged.
 developer: IDEFY
 website: https://docs.midnight.network/guides/local-proving
 dependencies: []
