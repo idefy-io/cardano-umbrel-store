@@ -27,14 +27,15 @@ Community App Stores are not reviewed by the Umbrel team. Only add stores you tr
 | App | Directory | Umbrel UI | P2P host port | Default network |
 | --- | --- | --- | --- | --- |
 | Cardano Relay Node (Haskell `cardano-node` 11.2.4) | [`idefy-cardano-relay/`](idefy-cardano-relay/) | **3202** | **30001** → 3001 | Preprod |
-| Amaru Relay Node (PRAGMA Amaru, Rust) | [`idefy-amaru-relay/`](idefy-amaru-relay/) | **3204** | **30002** → 3001 | **Mainnet** |
+| Cardano Node Relay (Powered by Amaru (Rust), 2 GiB RAM Mainnet) | [`idefy-amaru-relay/`](idefy-amaru-relay/) | **3204** | **30002** → 3001 | **Mainnet** |
 | Midnight Network Watch | [`idefy-midnight-watch/`](idefy-midnight-watch/) | **3203** | — | Midnight Preview |
 
 Ports 3201 (archived Dolos) and host 3001 (Umbrel Ride The Lightning) are left alone.
 
-Amaru is a ~2 GiB RAM Mainnet relay. First boot runs Mithril-derived snapshot
-bootstrap; later restarts and image upgrades keep `data/amaru`. Weekly beta
-pins are opened as pull requests by
+Cardano Node Relay (`idefy-amaru-relay`) is a ~2 GiB RAM Mainnet relay powered
+by Amaru (Rust). First boot runs Mithril-derived snapshot bootstrap; later
+restarts and image upgrades keep `data/amaru`. Weekly beta pins are opened as
+pull requests by
 [`.github/workflows/update-amaru.yml`](.github/workflows/update-amaru.yml)
 (Actions → **Update Amaru pin** → Run workflow). Details:
 [`idefy-amaru-relay/README.md`](idefy-amaru-relay/README.md).
@@ -50,10 +51,10 @@ are included.
 cardano-umbrel-store/                  https://github.com/idefy-io/cardano-umbrel-store
   umbrel-app-store.yml                 id: idefy, name: IDEFY
   idefy-cardano-relay/                 Haskell cardano-node 11.2.4 (Umbrel port 3202)
-  idefy-amaru-relay/                   PRAGMA Amaru Rust relay (Umbrel port 3204)
+  idefy-amaru-relay/                   Cardano Node Relay — Amaru Rust (Umbrel port 3204)
   idefy-midnight-watch/                Midnight Network Watch (Umbrel port 3203)
   relay-dashboard/                     Haskell relay status dashboard source (Go)
-  amaru-dashboard/                     Amaru status dashboard source (Go)
+  amaru-dashboard/                     Cardano Node Relay dashboard source (Go)
   midnight-watch/                      Midnight Watch source (Go)
   scripts/validate-store.sh            Manifest, compose, and port uniqueness checks
   scripts/update-amaru.sh              Pin latest Amaru release + GHCR digest

@@ -1,8 +1,8 @@
-# IDEFY Amaru Relay Node
+# IDEFY Cardano Node Relay
 
-Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md). The dashboard image is published and digest-pinned.
+Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md). Store id stays `idefy-amaru-relay`. The dashboard image is published and digest-pinned.
 
-This app runs [PRAGMA Amaru](https://github.com/pragma-org/amaru) (`v10.11.20261224`, `10.11.20261224^beta`) as a **Mainnet-first** P2P Cardano relay on Umbrel port **3204**. Amaru is a Cardano node written in Rust. Typical RAM is about **2 GiB**.
+This app runs [PRAGMA Amaru](https://github.com/pragma-org/amaru) (`v10.11.20261224`, `10.11.20261224^beta`) as a **Mainnet-first** P2P Cardano Node Relay on Umbrel port **3204**. **Powered by Amaru (Rust).** Typical RAM is about **2 GiB**.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ umbrel app_proxy (port 3204, Umbrel login required)
         ▼
 dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 (amaru-dashboard, Go,        /amaru-data/.idefy-bootstrap.log
- :3204)                      /amaru-data/logs/amaru.ndjson
+ Concept 4 UI, :3204)        /amaru-data/logs/amaru.ndjson
                              + TCP probe node:3001
                                   │
                                   ▼
@@ -90,7 +90,7 @@ Mainnet is the default. Preprod is a public **test** network.
 1. Stop the app.
 2. In `docker-compose.yml`, set `AMARU_NETWORK: preprod` on `node` and `CARDANO_NETWORK: preprod` on `dashboard`.
 3. Start the app. Amaru will bootstrap `chain.preprod.db` / `ledger.preprod.db` if they are empty.
-4. The dashboard shows **PREPROD (Testnet — Not Mainnet)** and will not look like Mainnet.
+4. The dashboard shows the same amber **Preprod Testnet — Not Mainnet** safety banner as the Haskell relay, and will not look like Mainnet.
 
 Do not point both networks at the same db folders.
 
@@ -123,13 +123,13 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Pinned to the verified 0.1.0 multi-arch index (`linux/amd64` + `linux/arm64`) from [Publish Amaru dashboard run 51869128545](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51869128545):
+Dashboard **source** is v0.2.0 (Concept 4 chrome, Cardano Node Relay naming). Compose still pins the verified **0.1.0** multi-arch index until the follow-up digest-pin PR after `Publish Amaru dashboard` tags `0.2.0` (same pattern as Haskell relay PR #31 → #32):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.1.0@sha256:cca4add1d33f33324fa835cbcb2a1ac292570bb20940db20ced752bbdad2b5e2
 ```
 
-After a later dashboard rebuild, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` (same pattern as the Haskell relay dashboard). Keep the GHCR package **public**.
+After that publish, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` as `:0.2.0@sha256:…`. Keep the GHCR package **public**.
 
 Local checks:
 

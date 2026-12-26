@@ -1,4 +1,4 @@
-# IDEFY Amaru Relay Node - values exported to other Umbrel apps.
+# IDEFY Cardano Node Relay (idefy-amaru-relay) - values exported to other Umbrel apps.
 # exports.sh is sourced by umbrelOS: no shebang, no exit, no cd, no set.
 #
 # Everything here stays on the internal umbrel_main_network unless a host

@@ -1,368 +1,639 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0B0B0D" />
-  <title>Amaru Relay · IDEFY</title>
-  <link rel="icon" type="image/svg+xml" href="/brand/idefy-favicon.svg" />
-  <style>
-    @font-face { font-family: "Outfit"; src: url("/fonts/outfit.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-    @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0B0D">
+<title>IDEFY · Cardano Node Relay</title>
+<link rel="icon" type="image/svg+xml" href="/brand/idefy-favicon.svg">
+<style>
+@font-face{font-family:'Outfit';src:url('/fonts/outfit.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/fonts/geist-mono.woff2') format('woff2');font-weight:400 600;font-display:swap}
+:root{
+  --obs:#0B0B0D;--char:#18181B;--verm:#FF4D2E;--ala:#F7F7F5;
+  --gray:#A1A1AA;--muted:#71717A;--bd:#27272A;--raised:#202024;
+  --ok:#5EEAD4;--warn:#F59E0B;--err:#EF4444;--sub:#111114;--hair:rgba(255,255,255,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--obs);color:var(--ala);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font-family:inherit;color:inherit}
 
-    :root {
-      --bg: #0B0B0D;
-      --card: #18181B;
-      --raised: #202024;
-      --border: #27272A;
-      --border-strong: #3F3F46;
-      --text: #F7F7F5;
-      --muted: #A1A1AA;
-      --subtle: #71717A;
-      --verm: #FF4D2E;
-      --verm-soft: rgba(255, 77, 46, 0.14);
-      --ok: #5EEAD4;
-      --ok-soft: rgba(94, 234, 212, 0.12);
-      --warn: #F59E0B;
-      --warn-soft: rgba(245, 158, 11, 0.16);
-      --err: #F87171;
-      --font-display: "Outfit", system-ui, sans-serif;
-      --font-sans: "Inter", system-ui, sans-serif;
-      --font-mono: "Geist Mono", ui-monospace, monospace;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background:
-        radial-gradient(ellipse 80% 50% at 28% -12%, rgba(255,77,46,.07), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      font: 14.5px/1.5 var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 22px 72px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 14px; flex-wrap: wrap; padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
-    .brand svg { height: 34px; width: auto; display: block; flex: none; }
-    .titles h1 {
-      font-family: var(--font-display); font-size: 20px; font-weight: 650;
-      letter-spacing: -0.02em; margin: 0; line-height: 1.15;
-    }
-    .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-    .mono { font-family: var(--font-mono); font-size: 12px; }
-    .net-banner {
-      margin-top: 16px;
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 14px 16px; border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-    }
-    .net-banner.mainnet {
-      border-color: rgba(94,234,212,.45);
-      background: linear-gradient(90deg, rgba(94,234,212,.16), rgba(24,24,27,.7));
-    }
-    .net-banner.testnet {
-      border-color: rgba(245,158,11,.62);
-      border-left: 5px solid var(--warn);
-      background: linear-gradient(90deg, rgba(245,158,11,.22), rgba(245,158,11,.08) 42%, rgba(24,24,27,.65));
-    }
-    .nb-mark {
-      flex: none; width: 34px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-    }
-    .mainnet .nb-mark { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(94,234,212,.4); }
-    .testnet .nb-mark { background: var(--warn-soft); color: #FCD34D; border: 1px solid rgba(245,158,11,.5); }
-    .nb-title {
-      font-family: var(--font-display); font-weight: 700; font-size: 16px;
-      letter-spacing: .02em; text-transform: uppercase; line-height: 1.2;
-    }
-    .mainnet .nb-title { color: var(--ok); }
-    .testnet .nb-title { color: #FCD34D; }
-    .nb-note { color: var(--muted); font-size: 13px; margin-top: 3px; }
-    .testnet .nb-note { color: #FDE68A; }
+.frame{max-width:1600px;margin:0 auto;padding:14px 22px 16px}
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-top: 18px;
-    }
-    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; min-height: 108px;
-    }
-    .card.wide { grid-column: span 2; }
-    @media (max-width: 560px) { .card.wide { grid-column: span 1; } }
-    .label {
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em;
-      text-transform: uppercase; color: var(--muted);
-    }
-    .value {
-      font-family: var(--font-display); font-size: 22px; font-weight: 650;
-      letter-spacing: -0.03em; margin-top: 6px; line-height: 1.15; word-break: break-word;
-    }
-    .value.sm { font-size: 15px; font-weight: 600; }
-    .hint { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
-    .dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--subtle); margin-right: 7px; vertical-align: 1px;
-    }
-    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(94,234,212,.65); }
-    .dot.warn { background: var(--warn); }
-    .dot.err { background: var(--err); }
-    .progress {
-      height: 8px; border-radius: 99px; background: #111114; border: 1px solid var(--border);
-      overflow: hidden; margin-top: 10px;
-    }
-    .progress > span {
-      display: block; height: 100%; width: 0%; background: var(--verm);
-      transition: width .4s ease;
-    }
-    .cap {
-      margin-top: 18px; padding: 16px 18px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--card);
-    }
-    .cap h2 {
-      font-family: var(--font-display); font-size: 15px; font-weight: 650;
-      margin: 0 0 8px; letter-spacing: -0.02em;
-    }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
-    .pill {
-      font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em;
-      text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border-strong); color: var(--muted);
-    }
-    .pill.on { border-color: rgba(94,234,212,.4); color: var(--ok); background: var(--ok-soft); }
-    .pill.off { border-color: var(--border); color: var(--subtle); }
-    .logs {
-      margin-top: 14px; background: #111114; border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; max-height: 220px; overflow: auto;
-    }
-    .logs pre {
-      margin: 0; font-family: var(--font-mono); font-size: 11.5px;
-      color: #D4D4D8; white-space: pre-wrap; word-break: break-word;
-    }
-    footer {
-      margin-top: 28px; color: var(--subtle); font-size: 12px;
-      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    a { color: var(--verm); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .empty { color: var(--subtle); font-style: italic; }
-  </style>
+/* Header — same chrome as idefy-cardano-relay */
+.hdr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand svg{height:26px;width:auto;display:block;flex-shrink:0}
+.wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.wm .sep{color:#3F3F46;margin:0 10px;font-weight:400;letter-spacing:0}
+.wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:21px}
+.engine{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.02em;color:var(--gray);margin-top:3px}
+
+.badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.025em;height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.65)}
+.pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.55)}
+.pill .dot.err{background:var(--err);box-shadow:0 0 8px rgba(239,68,68,.5)}
+.pill.net-main{border-color:rgba(94,234,212,.45);color:var(--ok);background:rgba(94,234,212,.08)}
+.pill.net-test{border-color:rgba(245,158,11,.5);color:#FCD34D;background:rgba(245,158,11,.1)}
+.btn-set{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.btn-set:hover{border-color:var(--verm);background:#26262B}
+.btn-set svg{width:14px;height:14px;opacity:.85}
+
+/* Preprod safety banner — same visual treatment as idefy-cardano-relay */
+.net-banner{
+  margin-top:12px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:12px;
+  border:1px solid rgba(245,158,11,.62);
+  border-left:5px solid var(--warn);
+  background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(245,158,11,.08) 42%,rgba(24,24,27,.65));
+  box-shadow:0 0 0 1px rgba(245,158,11,.12), inset 0 0 24px rgba(245,158,11,.04);
+  color:#FDE68A;
+}
+.net-banner[hidden]{display:none !important}
+.net-banner .nb-mark{
+  flex-shrink:0;
+  width:30px;
+  height:30px;
+  margin-top:1px;
+  border-radius:9px;
+  border:1px solid rgba(245,158,11,.55);
+  background:rgba(245,158,11,.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#FBBF24;
+}
+.net-banner .nb-mark svg{width:16px;height:16px;display:block}
+.net-banner .nb-title{
+  font-family:'Outfit',sans-serif;
+  font-weight:700;
+  font-size:15.5px;
+  letter-spacing:.01em;
+  color:#FCD34D;
+  line-height:1.2;
+  text-transform:uppercase;
+}
+.net-banner .nb-note{
+  margin-top:4px;
+  font-size:13px;
+  line-height:1.4;
+  color:#FDE68A;
+}
+
+/* KPI Row */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 18px 15px;position:relative;overflow:hidden;min-height:86px}
+.kpi .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;color:var(--gray);text-transform:uppercase}
+.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .val .n{font-family:'Geist Mono',monospace;font-weight:500;letter-spacing:-.01em}
+.kpi .bar{position:absolute;left:18px;right:18px;bottom:11px;height:3px;border-radius:2px;background:#27272A;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm);transition:width .4s ease}
+
+/* Main Grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px;margin-top:12px;align-items:stretch}
+.card{background:var(--char);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.chdr{min-height:54px;padding:10px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.ctitle{display:flex;align-items:baseline;gap:11px;min-width:0}
+.ctitle h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.ctitle span{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbadge{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--obs);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.toggle{display:inline-flex;background:var(--obs);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px}
+.toggle button{font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:6px 14px;border-radius:7px;color:var(--gray);background:transparent;border:none;cursor:pointer;transition:background .18s ease,color .18s ease}
+.toggle button:hover{color:var(--ala)}
+.toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
+
+.topo{height:calc(100vh - 248px);min-height:620px;max-height:708px}
+.stage{position:relative;flex:1;min-height:480px;background:var(--obs);overflow:hidden}
+.view-layer{position:absolute;inset:0;opacity:0;transform:scale(.988);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;padding:16px;overflow:auto}
+.view-layer.active{opacity:1;transform:scale(1);pointer-events:auto}
+
+/* Honest empty / warming panels (Block Flow treatment, no fake telemetry) */
+.bf-warm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 24px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;gap:14px}
+.bf-warm-badge{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,77,46,.35);background:rgba(255,77,46,.07);font-family:'Geist Mono',monospace;font-size:11.5px;color:#FFD6CE}
+.bf-warm h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:20px;color:var(--ala);letter-spacing:-.01em}
+.bf-warm p{max-width:520px;font-size:13.5px;line-height:1.55;color:var(--gray)}
+.bf-warm-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.bf-warm-chip{font-family:'Geist Mono',monospace;font-size:11px;color:var(--gray);background:var(--char);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+
+.bf-pulse{position:relative;width:9px;height:9px;border-radius:50%;background:var(--verm);box-shadow:0 0 10px rgba(255,77,46,.9);flex-shrink:0}
+.bf-pulse::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(255,77,46,.45);animation:bfRing 2.2s ease-out infinite}
+@keyframes bfRing{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+.bf-hlabel{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+
+.bf-hero{flex-shrink:0;min-height:116px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;display:flex;align-items:center;padding:14px 20px;gap:20px}
+.bf-hero .l{flex:1;min-width:0}
+.bf-hero .big{font-family:'Outfit',sans-serif;font-weight:600;font-size:32px;letter-spacing:-.025em;line-height:1.05;margin-top:7px;font-variant-numeric:tabular-nums}
+.bf-hero .big em{font-style:normal;font-size:16px;color:var(--gray);font-weight:500;margin-left:4px}
+.bf-hero .subt{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);margin-top:6px;line-height:1.45}
+
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.status-block{background:var(--sub);border:1px solid var(--hair);border-radius:12px;padding:14px 16px}
+.status-block h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;margin-bottom:8px}
+.status-block p{font-size:13px;color:var(--gray);line-height:1.5}
+.kv{display:flex;justify-content:space-between;gap:10px;font-family:'Geist Mono',monospace;font-size:11.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.kv:last-child{border-bottom:none;padding-bottom:0}
+.kv span{color:var(--muted);flex-shrink:0}
+.kv b{font-weight:400;color:#D4D4D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+
+.progress{height:8px;border-radius:99px;background:#111114;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
+.progress > span{display:block;height:100%;width:0%;background:var(--verm);transition:width .4s ease}
+
+.logs{margin-top:10px;background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;max-height:220px;overflow:auto;flex:1}
+.logs pre{margin:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:pre-wrap;word-break:break-word}
+.empty{color:var(--muted);font-style:italic}
+
+.legend{min-height:50px;border-top:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:10px 18px;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;flex-shrink:0}
+.legend .li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend .lc{padding:1px 6px;border-radius:999px;font-size:10.5px;font-variant-numeric:tabular-nums;border:1px solid var(--bd);background:var(--obs);color:var(--ala)}
+.legend .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
+.legend .lc.in{border-color:rgba(247,247,245,.32);color:var(--ala)}
+.legend .lc.off{color:var(--muted)}
+#viewBlocks{flex:1;min-height:0;flex-direction:column;gap:12px;overflow-y:auto}
+
+/* Right panel */
+.side{height:calc(100vh - 248px);min-height:620px;max-height:708px}
+.sbody{flex:1;overflow-y:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
+.cap-pills{display:flex;flex-wrap:wrap;gap:8px}
+.cap-pill{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--muted)}
+.cap-pill.on{border-color:rgba(94,234,212,.4);color:var(--ok);background:rgba(94,234,212,.12)}
+.cap-pill.off{border-color:var(--bd);color:var(--muted)}
+.sfoot{border-top:1px solid var(--bd);padding:13px 16px 15px;background:var(--char);flex-shrink:0}
+.sfoot .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tier{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--obs)}
+.tier .k{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:var(--gray);white-space:nowrap}
+.tier .v{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;margin-top:3px;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.tier .v i{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* Settings Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:540px;background:var(--char);border:1px solid #303036;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+.mhdr{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.mhdr h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px}
+.mhdr .mver{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;font-weight:400}
+.mclose{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--obs);color:var(--gray);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.mclose:hover{color:var(--ala);border-color:#52525B}
+.mbody{padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-height:76vh;overflow-y:auto}
+.mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.mrow h3{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
+.mrow p{font-size:12.5px;color:var(--gray);margin-top:4px;line-height:1.5}
+.mcode{margin-top:11px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;line-height:1.55}
+.mcode b{color:var(--ala);font-weight:500}
+.mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:flex-end}
+.btn-pri{height:34px;padding:0 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
+
+@media (prefers-reduced-motion: reduce){
+  .view-layer,.kpi .bar i{transition:none}
+  .bf-pulse::after{animation:none}
+}
+@media (max-width: 1120px){
+  .main{grid-template-columns:1fr}
+  .topo,.side{height:auto;max-height:none;min-height:0}
+  .stage{min-height:420px}
+}
+@media (max-width: 720px){
+  .frame{padding:12px 12px 20px}
+  .wm,.wm .sub{font-size:17px}
+  .engine{white-space:normal;max-width:min(420px,80vw)}
+  .net-banner{padding:11px 12px;gap:10px}
+  .net-banner .nb-title{font-size:13.5px}
+  .net-banner .nb-note{font-size:12.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .kpi{padding:11px 13px 14px;min-height:78px}
+  .kpi .val{font-size:18px;flex-wrap:wrap;gap:4px}
+  .status-grid{grid-template-columns:1fr}
+  .chdr{padding:10px 14px}
+  .tiers{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 338" width="18" height="39" aria-hidden="true">
-          <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
-          <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
-        </svg>
-        <div class="titles">
-          <h1>Amaru Relay</h1>
-          <div class="sub">PRAGMA Rust Cardano node · packaged by IDEFY</div>
+<div class="frame">
+  <header class="hdr">
+    <div class="brand">
+      <svg viewBox="0 0 155 338" aria-label="IDEFY" role="img">
+        <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
+        <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
+      </svg>
+      <div>
+        <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Node Relay</span></div>
+        <div class="engine" id="engineLine">Powered by Amaru (Rust) · 2 GiB RAM Mainnet Relay</div>
+      </div>
+    </div>
+    <div class="badges">
+      <div class="pill" id="pillNode"><i class="dot" id="dotNode"></i><span id="txtNode">amaru · connecting</span></div>
+      <div class="pill net-main" id="pillNet">MAINNET</div>
+      <div class="pill" id="pillPort">:</div>
+      <div class="pill" id="pillP2P">TCP 30002</div>
+      <button class="btn-set" id="btnSettings" type="button" aria-label="Relay Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+  </header>
+
+  <aside class="net-banner" id="netBanner" hidden role="note" aria-label="Preprod Testnet — Not Mainnet">
+    <span class="nb-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        <path d="M12 9v5"/><path d="M12 17h.01"/>
+      </svg>
+    </span>
+    <div>
+      <div class="nb-title" id="netTitle">Preprod Testnet — Not Mainnet</div>
+      <p class="nb-note" id="netNote">This relay runs on Cardano’s Preprod test network, not Mainnet. This is not Mainnet.</p>
+    </div>
+  </aside>
+
+  <section class="kpis" aria-label="Relay key metrics">
+    <div class="kpi">
+      <div class="lbl">Sync State</div>
+      <div class="val"><span id="kpiSync">—</span><small id="kpiEpoch">Waiting for node…</small></div>
+      <div class="bar"><i id="kpiSyncBar" style="width:0%"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Chain Tip</div>
+      <div class="val"><span id="kpiBlock">—</span><small id="kpiAge"></small></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">P2P Probe</div>
+      <div class="val">
+        <span class="n" id="kpiHot">—</span><small style="color:var(--verm)">In</small>
+        <span class="n" id="kpiWarm">—</span><small>Out</small>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Disk</div>
+      <div class="val"><span id="kpiDisk">—</span><small id="kpiDiskHint"></small></div>
+      <div class="bar"><i id="kpiDiskBar" style="width:0%"></i></div>
+    </div>
+  </section>
+
+  <main class="main">
+    <section class="card topo">
+      <div class="chdr">
+        <div class="ctitle">
+          <h2 id="topoTitle">Network Status</h2>
+          <span id="viewName">LIVE TELEMETRY · AMARU LOGS</span>
+        </div>
+        <div class="toggle" role="tablist" aria-label="Dashboard view">
+          <button id="btnGlobe" class="on" role="tab" aria-selected="true" type="button">Globe</button>
+          <button id="btnOrbit" role="tab" aria-selected="false" type="button">P2P Orbit</button>
+          <button id="btnBlocks" role="tab" aria-selected="false" type="button">Block Flow</button>
         </div>
       </div>
-      <div class="sub mono" id="stamp">Connecting…</div>
-    </header>
 
-    <div id="netBanner" class="net-banner" hidden>
-      <div class="nb-mark" id="netMark">NET</div>
-      <div>
-        <div class="nb-title" id="netTitle">NETWORK</div>
-        <div class="nb-note" id="netNote"></div>
-      </div>
-    </div>
+      <div class="stage" id="stage" data-view="globe">
+        <div class="view-layer active" id="viewGlobe">
+          <div class="status-grid">
+            <div class="status-block">
+              <h3>Node health</h3>
+              <div class="kv"><span>State</span><b id="stState">—</b></div>
+              <div class="kv"><span>Phase</span><b id="stPhase">—</b></div>
+              <div class="kv"><span>P2P TCP</span><b id="stP2P">—</b></div>
+              <div class="kv"><span>Uptime</span><b id="stUp">—</b></div>
+              <p id="stateDetail" style="margin-top:10px">Waiting for /api/status</p>
+            </div>
+            <div class="status-block">
+              <h3>Mithril bootstrap</h3>
+              <div class="kv"><span>Phase</span><b id="bootPhase">—</b></div>
+              <div class="kv"><span>Marker</span><b id="bootMark">—</b></div>
+              <div class="kv"><span>Percent</span><b id="bootPct">—</b></div>
+              <div class="progress" id="bootBarWrap"><span id="bootBar"></span></div>
+              <p id="bootHint" style="margin-top:10px"></p>
+            </div>
+          </div>
+          <div class="status-block" style="margin-top:12px">
+            <h3>Sovereign Earth</h3>
+            <p>The Haskell Cardano Relay Node draws a globe from live peer IPs. Amaru does not expose a per-peer IP list in this release, so this view is not faked. Live values are the KPI row, the TCP probe of <span style="font-family:'Geist Mono',monospace">node:3001</span>, and JSON logs.</p>
+          </div>
+        </div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="label">Node state</div>
-        <div class="value sm" id="state"><span class="dot"></span>—</div>
-        <div class="hint" id="stateDetail">Waiting for /api/status</div>
+        <div class="view-layer" id="viewOrbit">
+          <div class="bf-warm" id="orbitWarm">
+            <div class="bf-warm-badge"><span class="bf-pulse"></span><span>P2P Orbit · TCP probe</span></div>
+            <h3 id="orbitTitle">Listening on node-to-node P2P</h3>
+            <p id="orbitDesc">Amaru does not publish a per-peer breakdown (IP, RTT, region) for a radar. This panel reports a live TCP probe of the P2P port plus inbound/outbound counts only when they appear in JSON logs.</p>
+            <div class="bf-warm-meta">
+              <span class="bf-warm-chip" id="orbitListen">Listen: 0.0.0.0:3001</span>
+              <span class="bf-warm-chip" id="orbitHost">Host: TCP 30002</span>
+              <span class="bf-warm-chip" id="orbitReach">Probe: —</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <div class="label">Amaru image</div>
-        <div class="value sm mono" id="image">—</div>
-        <div class="hint mono" id="digest"></div>
-      </div>
-      <div class="card">
-        <div class="label">Dashboard uptime</div>
-        <div class="value" id="uptime">—</div>
-        <div class="hint" id="binVer"></div>
-      </div>
-      <div class="card">
-        <div class="label">P2P port</div>
-        <div class="value sm" id="p2p"><span class="dot"></span>—</div>
-        <div class="hint" id="p2pHint">Host 30002 → container 3001</div>
-      </div>
-      <div class="card wide">
-        <div class="label">Chain tip</div>
-        <div class="value" id="tip">—</div>
-        <div class="hint" id="tipHint">Live values only. Empty means not yet observed in Amaru logs.</div>
-      </div>
-      <div class="card wide">
-        <div class="label">Mithril bootstrap</div>
-        <div class="value sm" id="boot">—</div>
-        <div class="progress" id="bootBarWrap" hidden><span id="bootBar"></span></div>
-        <div class="hint" id="bootHint"></div>
-      </div>
-      <div class="card">
-        <div class="label">Disk (data volume)</div>
-        <div class="value" id="disk">—</div>
-        <div class="hint" id="diskHint"></div>
-      </div>
-      <div class="card">
-        <div class="label">Peers (if logged)</div>
-        <div class="value sm" id="peers">—</div>
-        <div class="hint" id="peerHint">No fabricated counts.</div>
-      </div>
-    </div>
 
-    <section class="cap">
-      <h2>What this node is</h2>
-      <div class="pills">
-        <span class="pill on">P2P relay</span>
-        <span class="pill off" id="pillBP">Block producer · not in this app</span>
-        <span class="pill off" id="pillN2C">node.socket · not shipped yet</span>
-        <span class="pill off">Submit API · off</span>
+      <div class="legend" id="legend">
+        <div class="li">Outbound (logged)<span class="lc out" id="legOutCount">—</span></div>
+        <div class="li">Inbound (logged)<span class="lc in" id="legInCount">—</span></div>
+        <div class="li">Per-peer GeoIP<span class="lc off">not exposed</span></div>
+        <div class="li">Median RTT<span class="lc off">not exposed</span></div>
       </div>
-      <p class="hint" id="capSummary" style="margin:0;color:var(--text)">
-        Pure P2P Cardano relay. Not a stake pool. No signing keys on this box.
-      </p>
-      <p class="hint" id="capNotes"></p>
+
+      <div class="bf-view view-layer" id="viewBlocks" aria-label="Block Flow" style="position:relative;inset:auto;opacity:1;transform:none;display:none;padding:14px 16px 16px">
+        <div class="bf-hero" id="bfHero" hidden>
+          <div class="l">
+            <div class="bf-hlabel"><span class="bf-pulse"></span>Live log pulse</div>
+            <div class="big"><span id="bfHeight">—</span> <em>block height</em></div>
+            <div class="subt" id="bfSubt">Tip from Amaru JSON logs · no LocalChainSync yet</div>
+          </div>
+        </div>
+        <div class="bf-warm" id="bfWarming">
+          <div class="bf-warm-badge"><span class="bf-pulse"></span><span>Ouroboros LocalChainSync</span></div>
+          <h3 id="bfWarmTitle">Node-to-Client socket not shipped</h3>
+          <p id="bfWarmDesc">Block Flow on the Haskell relay decodes sealed blocks from <code>node.socket</code>. Amaru does not expose Node-to-Client <code>node.socket</code> in this release, so transaction mix and per-block CBOR are not invented here. When a tip line appears in JSON logs, the pulse above shows that live value only.</p>
+          <div class="bf-warm-meta">
+            <span class="bf-warm-chip">Socket: not shipped</span>
+            <span class="bf-warm-chip">Window: n/a until N2C</span>
+            <span class="bf-warm-chip">External APIs: 0</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="cap">
-      <h2>Recent Amaru log lines</h2>
-      <p class="hint" style="margin-top:0">Copied from <span class="mono">logs/amaru.ndjson</span> or the bootstrap capture. Truncated.</p>
-      <div class="logs"><pre id="logs" class="empty">No log lines observed yet.</pre></div>
-    </section>
+    <aside class="card side">
+      <div class="chdr">
+        <div class="ctitle"><h2>What this node is</h2></div>
+        <div class="cbadge" id="peerCountBadge">P2P relay</div>
+      </div>
+      <div class="sbody">
+        <div class="cap-pills">
+          <span class="cap-pill on">P2P relay</span>
+          <span class="cap-pill off">Block producer · not in this app</span>
+          <span class="cap-pill off">node.socket · not shipped yet</span>
+          <span class="cap-pill off">Submit API · off</span>
+        </div>
+        <p id="capSummary" style="font-size:13.5px;line-height:1.55;color:var(--ala)">Pure P2P Cardano relay. Not a stake pool. No signing keys on this box.</p>
+        <p id="capNotes" style="font-size:12.5px;line-height:1.5;color:var(--gray)"></p>
+        <div>
+          <div class="bf-hlabel">Recent Amaru log lines</div>
+          <div class="logs"><pre id="logs" class="empty">No log lines observed yet.</pre></div>
+        </div>
+      </div>
+      <div class="sfoot">
+        <div class="lbl">Observed peers · logs + TCP probe</div>
+        <div class="tiers">
+          <div class="tier"><div class="k">TCP PROBE</div><div class="v"><i id="tierProbeDot" style="background:var(--muted)"></i><span id="tierProbe">—</span></div></div>
+          <div class="tier"><div class="k">IN · LOGGED</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierIn">—</span></div></div>
+          <div class="tier"><div class="k">OUT · LOGGED</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierOut">—</span></div></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
 
-    <footer>
-      <span>IDEFY · Amaru dashboard <span id="dashVer">v0.1.0</span></span>
-      <span><a href="https://github.com/pragma-org/amaru" target="_blank" rel="noopener">pragma-org/amaru</a></span>
-    </footer>
+<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="mhdr">
+      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.2.0</span></h2>
+      <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="mbody">
+      <div class="mblock">
+        <div class="mrow">
+          <h3>Cardano Node Relay</h3>
+          <p id="mIntro">Powered by Amaru (Rust). About 2 GiB RAM on Mainnet. This relay follows Cardano Mainnet. Treat it as the real network. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.</p>
+        </div>
+        <div class="mcode">
+          <div>Engine: <b id="mEngine">PRAGMA Amaru</b> · Dashboard <b id="mDash">v0.2.0</b></div>
+          <div>Image: <b id="mImage">—</b></div>
+          <div>Digest: <b id="mDigest">—</b></div>
+          <div>Network: <b id="mNet">—</b></div>
+        </div>
+      </div>
+      <div class="mblock">
+        <div class="mrow">
+          <h3>Inbound P2P</h3>
+          <p>Amaru listens on container TCP 3001 (host 30002) with peer-sharing on by default. There is no in-dashboard diffusion toggle yet — changing listen behaviour is a compose env change, documented in the app README.</p>
+        </div>
+        <div class="mcode">
+          <div>Listen: <b>0.0.0.0:3001</b> · Host: <b>TCP 30002</b></div>
+          <div>Router port-forward (optional): External TCP 3001 → &lt;umbrel-ip&gt;:30002</div>
+        </div>
+      </div>
+      <div class="mblock">
+        <div class="mrow">
+          <h3>Telemetry honesty</h3>
+          <p id="mNotes">Empty fields mean the value has not been observed, not zero. RAM is not published on an HTTP endpoint in this Amaru release, so it is not shown. OpenTelemetry scraping is off (no collector sidecar).</p>
+        </div>
+      </div>
+    </div>
+    <div class="mftr">
+      <button class="btn-pri" id="btnCloseModal2" type="button">Close</button>
+    </div>
   </div>
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const fmtN = (n) => (n == null ? null : Number(n).toLocaleString("en-US"));
-    const fmtDur = (s) => {
-      s = Math.max(0, Number(s) || 0);
-      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-      if (h) return h + "h " + m + "m";
-      if (m) return m + "m " + sec + "s";
-      return sec + "s";
-    };
-    const stateDot = (st) => {
-      if (st === "live") return "ok";
-      if (st === "syncing" || st === "running" || st === "bootstrapping") return "warn";
-      if (st === "bootstrap_failed" || st === "unreachable") return "err";
-      return "";
-    };
-    async function tick() {
-      try {
-        const r = await fetch("/api/status", { cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const d = await r.json();
-        render(d);
-      } catch (e) {
-        $("stamp").textContent = "Dashboard unreachable · " + e.message;
-      }
-    }
-    function render(d) {
-      $("stamp").textContent = (d.generated_at || "") + " · poll 2s";
-      $("dashVer").textContent = "v" + (d.dashboard_version || "0.1.0");
-      const net = d.network || {};
-      const banner = $("netBanner");
-      banner.hidden = false;
-      banner.className = "net-banner " + (net.kind === "mainnet" ? "mainnet" : "testnet");
-      $("netMark").textContent = net.kind === "mainnet" ? "MN" : "TN";
-      $("netTitle").textContent = net.label || "NETWORK";
-      $("netNote").textContent = net.kind === "mainnet"
-        ? "This relay follows Cardano Mainnet. Treat it as the real network."
-        : (net.warning || "This is not Mainnet.");
+</div>
 
-      const st = d.state || "unknown";
-      $("state").innerHTML = '<span class="dot ' + stateDot(st) + '"></span>' + st;
-      $("stateDetail").textContent = d.state_detail || "";
-      $("image").textContent = (d.image || "—").replace("ghcr.io/pragma-org/", "");
-      $("digest").textContent = d.image_digest ? d.image_digest.slice(0, 19) + "…" : "";
-      $("uptime").textContent = fmtDur(d.dashboard_uptime_seconds);
-      $("binVer").textContent = d.amaru_bin_version ? ("Binary: " + d.amaru_bin_version) : ("Release " + (d.amaru_version || ""));
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtN = (n) => (n == null ? null : Number(n).toLocaleString("en-US"));
+const fmtDur = (s) => {
+  s = Math.max(0, Number(s) || 0);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+  if (h) return h + "h " + m + "m";
+  if (m) return m + "m " + sec + "s";
+  return sec + "s";
+};
+const stateDot = (st) => {
+  if (st === "live") return "ok";
+  if (st === "syncing" || st === "running" || st === "bootstrapping") return "warn";
+  if (st === "bootstrap_failed" || st === "unreachable") return "err";
+  return "";
+};
+const dash = (v) => (v == null || v === "" ? "—" : v);
 
-      const p2p = d.p2p || {};
-      $("p2p").innerHTML = '<span class="dot ' + (p2p.reachable ? "ok" : "err") + '"></span>' +
-        (p2p.reachable ? "Reachable" : "Not reachable");
-      $("p2pHint").textContent = "Host TCP " + (p2p.host_port || 30002) + " → container " + (p2p.listen_addr || "0.0.0.0:3001");
+let view = "globe";
+function setView(next) {
+  view = next;
+  const map = {globe: "btnGlobe", orbit: "btnOrbit", blocks: "btnBlocks"};
+  ["btnGlobe","btnOrbit","btnBlocks"].forEach((id) => {
+    const on = id === map[next];
+    $(id).classList.toggle("on", on);
+    $(id).setAttribute("aria-selected", on ? "true" : "false");
+  });
+  $("viewGlobe").classList.toggle("active", next === "globe");
+  $("viewOrbit").classList.toggle("active", next === "orbit");
+  $("viewBlocks").style.display = next === "blocks" ? "flex" : "none";
+  $("stage").style.display = next === "blocks" ? "none" : "";
+  $("legend").style.display = next === "blocks" ? "none" : "flex";
+  $("viewName").textContent =
+    next === "globe" ? "LIVE TELEMETRY · AMARU LOGS" :
+    next === "orbit" ? "P2P ORBIT · TCP PROBE" :
+    "BLOCK FLOW · LOG PULSE";
+  $("topoTitle").textContent =
+    next === "blocks" ? "Block Flow" :
+    next === "orbit" ? "P2P Orbit" : "Network Status";
+}
+$("btnGlobe").addEventListener("click", () => setView("globe"));
+$("btnOrbit").addEventListener("click", () => setView("orbit"));
+$("btnBlocks").addEventListener("click", () => setView("blocks"));
 
-      const tip = d.tip || {};
-      if (tip.unavailable || (tip.slot == null && tip.height == null)) {
-        $("tip").innerHTML = '<span class="empty">Not yet observed</span>';
-        $("tipHint").textContent = tip.unavailable_reason || "The dashboard does not invent a tip.";
-      } else {
-        const bits = [];
-        if (tip.height != null) bits.push("block " + fmtN(tip.height));
-        if (tip.slot != null) bits.push("slot " + fmtN(tip.slot));
-        if (tip.epoch != null) bits.push("epoch " + fmtN(tip.epoch));
-        $("tip").textContent = bits.join(" · ");
-        const age = tip.age_seconds != null ? ("last log " + fmtDur(tip.age_seconds) + " ago") : "";
-        $("tipHint").textContent = [age, tip.adopt_kind, tip.source].filter(Boolean).join(" · ");
-      }
+function openModal(){ $("settingsModal").classList.add("open"); }
+function closeModal(){ $("settingsModal").classList.remove("open"); }
+$("btnSettings").addEventListener("click", openModal);
+$("btnCloseModal").addEventListener("click", closeModal);
+$("btnCloseModal2").addEventListener("click", closeModal);
+$("settingsModal").addEventListener("click", (e) => { if (e.target.id === "settingsModal") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-      const b = d.bootstrap || {};
-      $("boot").textContent = b.in_progress ? (b.phase || "in progress") : (b.complete ? "Complete · skipped on restart" : (b.phase || "—"));
-      if (b.percent != null) {
-        $("bootBarWrap").hidden = false;
-        $("bootBar").style.width = Math.max(0, Math.min(100, b.percent)) + "%";
-      } else {
-        $("bootBarWrap").hidden = !b.in_progress;
-        if (b.in_progress) $("bootBar").style.width = "8%";
-      }
-      $("bootHint").textContent = b.detail || b.measurement_note || "";
+async function tick() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  } catch (e) {
+    $("txtNode").textContent = "amaru · unreachable";
+    $("dotNode").className = "dot err";
+    $("kpiEpoch").textContent = e.message;
+  }
+}
 
-      const disk = d.disk || {};
-      $("disk").textContent = disk.used_human || (disk.available ? "0 B" : "—");
-      const extra = [];
-      if (disk.percent_of_budget != null) extra.push(disk.percent_of_budget.toFixed(1) + "% of " + disk.budget_gb + " GiB budget");
-      if (disk.filesystem_free_human) extra.push(disk.filesystem_free_human + " free on volume");
-      $("diskHint").textContent = extra.join(" · ") || (disk.error || "");
+function render(d) {
+  const net = d.network || {};
+  const st = d.state || "unknown";
+  const p2p = d.p2p || {};
+  const tip = d.tip || {};
+  const b = d.bootstrap || {};
+  const disk = d.disk || {};
+  const cap = d.capabilities || {};
+  const ver = d.dashboard_version || "0.2.0";
 
-      if (p2p.inbound == null && p2p.outbound == null) {
-        $("peers").innerHTML = '<span class="empty">Not in logs</span>';
-      } else {
-        $("peers").textContent =
-          (p2p.inbound != null ? ("in " + p2p.inbound) : "in —") +
-          " · " +
-          (p2p.outbound != null ? ("out " + p2p.outbound) : "out —");
-      }
-      $("peerHint").textContent = p2p.peer_note || "";
+  $("modalVer").textContent = "v" + ver;
+  $("mDash").textContent = "v" + ver;
+  $("mEngine").textContent = d.engine || "PRAGMA Amaru";
+  $("mImage").textContent = (d.image || "—").replace("ghcr.io/pragma-org/", "");
+  $("mDigest").textContent = d.image_digest ? d.image_digest.slice(0, 19) + "…" : "—";
+  $("mNet").textContent = net.label || net.id || "—";
+  if (Array.isArray(d.notes) && d.notes.length) {
+    $("mNotes").textContent = d.notes.join(" ");
+  }
 
-      const cap = d.capabilities || {};
-      $("capSummary").textContent = cap.summary || "";
-      $("capNotes").textContent = [cap.block_producer_note, cap.node_socket_note].filter(Boolean).join(" ");
+  $("txtNode").textContent = "amaru · " + st;
+  $("dotNode").className = "dot " + stateDot(st);
+  $("pillPort").textContent = ":" + (window.location.port || "3204");
+  $("pillP2P").textContent = p2p.reachable ? ("TCP " + (p2p.host_port || 30002) + ": up") : ("TCP " + (p2p.host_port || 30002) + ": wait");
 
-      const lines = d.recent_log_lines || [];
-      if (!lines.length) {
-        $("logs").className = "empty";
-        $("logs").textContent = "No log lines observed yet.";
-      } else {
-        $("logs").className = "";
-        $("logs").textContent = lines.join("\n");
-      }
-    }
-    tick();
-    setInterval(tick, 2000);
-  </script>
+  const banner = $("netBanner");
+  const pillNet = $("pillNet");
+  if (net.kind === "mainnet") {
+    banner.hidden = true;
+    pillNet.textContent = "MAINNET";
+    pillNet.className = "pill net-main";
+    $("engineLine").textContent = "Powered by Amaru (Rust) · 2 GiB RAM Mainnet Relay";
+    $("mIntro").textContent = "Powered by Amaru (Rust). About 2 GiB RAM on Mainnet. This relay follows Cardano Mainnet. Treat it as the real network. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.";
+  } else {
+    banner.hidden = false;
+    pillNet.textContent = (net.id || "testnet").toUpperCase();
+    pillNet.className = "pill net-test";
+    $("netTitle").textContent = net.label || "PREPROD (Testnet — Not Mainnet)";
+    $("netNote").textContent = net.warning || "This is not Mainnet.";
+    $("engineLine").textContent = "Powered by Amaru (Rust) · 2 GiB RAM · " + (net.id || "testnet") + " (not Mainnet)";
+    $("mIntro").textContent = "Powered by Amaru (Rust). About 2 GiB RAM. This node is on Cardano Preprod, a public test network. This is not Mainnet. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.";
+  }
+
+  $("kpiSync").textContent = st;
+  let syncSmall = d.state_detail || "";
+  if (b.in_progress && b.percent != null) syncSmall = "Mithril " + Math.round(b.percent) + "%";
+  else if (tip.epoch != null) syncSmall = "epoch " + fmtN(tip.epoch);
+  $("kpiEpoch").textContent = syncSmall;
+  $("kpiEpoch").title = d.state_detail || "";
+  let bar = 0;
+  if (b.percent != null) bar = Math.max(0, Math.min(100, b.percent));
+  else if (st === "live") bar = 100;
+  $("kpiSyncBar").style.width = bar + "%";
+
+  $("stState").textContent = st;
+  $("stPhase").textContent = d.node_phase || dash(b.phase);
+  $("stP2P").textContent = p2p.reachable ? "reachable" : "not reachable";
+  $("stUp").textContent = fmtDur(d.dashboard_uptime_seconds);
+  $("stateDetail").textContent = d.state_detail || "";
+
+  if (tip.unavailable || (tip.slot == null && tip.height == null)) {
+    $("kpiBlock").textContent = "—";
+    $("kpiAge").textContent = "Not yet observed";
+    $("bfHero").hidden = true;
+  } else {
+    $("kpiBlock").textContent = tip.height != null ? fmtN(tip.height) : ("slot " + fmtN(tip.slot));
+    $("kpiAge").textContent = [
+      tip.slot != null ? ("slot " + fmtN(tip.slot)) : null,
+      tip.epoch != null ? ("epoch " + fmtN(tip.epoch)) : null,
+      tip.age_seconds != null ? (fmtDur(tip.age_seconds) + " ago") : null
+    ].filter(Boolean).join(" · ");
+    $("bfHero").hidden = false;
+    $("bfHeight").textContent = tip.height != null ? fmtN(tip.height) : "—";
+    $("bfSubt").textContent = [
+      tip.slot != null ? ("slot " + fmtN(tip.slot)) : null,
+      tip.epoch != null ? ("epoch " + fmtN(tip.epoch)) : null,
+      tip.adopt_kind,
+      tip.source,
+      "Tip from Amaru JSON logs · no LocalChainSync yet"
+    ].filter(Boolean).join(" · ");
+  }
+
+  const inC = p2p.inbound;
+  const outC = p2p.outbound;
+  $("kpiHot").textContent = inC == null ? "—" : fmtN(inC);
+  $("kpiWarm").textContent = outC == null ? "—" : fmtN(outC);
+  $("legInCount").textContent = inC == null ? "—" : fmtN(inC);
+  $("legOutCount").textContent = outC == null ? "—" : fmtN(outC);
+  $("tierIn").textContent = inC == null ? "—" : fmtN(inC);
+  $("tierOut").textContent = outC == null ? "—" : fmtN(outC);
+  $("tierProbe").textContent = p2p.reachable ? "up" : "down";
+  $("tierProbeDot").style.background = p2p.reachable ? "var(--ok)" : "var(--err)";
+  $("peerCountBadge").textContent = p2p.reachable ? "P2P reachable" : "P2P waiting";
+
+  $("orbitListen").textContent = "Listen: " + (p2p.listen_addr || "0.0.0.0:3001");
+  $("orbitHost").textContent = "Host: TCP " + (p2p.host_port || 30002);
+  $("orbitReach").textContent = "Probe: " + (p2p.reachable ? "reachable" : "not reachable");
+  $("orbitTitle").textContent = p2p.reachable ? "Node-to-node port is accepting TCP" : "Waiting for the P2P listener";
+  $("orbitDesc").textContent = p2p.peer_note ||
+    "Amaru does not publish a per-peer breakdown (IP, RTT, region) for a radar. This panel reports a live TCP probe of the P2P port plus inbound/outbound counts only when they appear in JSON logs.";
+
+  $("bootPhase").textContent = b.phase || "—";
+  $("bootMark").textContent = b.complete ? "present (skip on restart)" : (b.in_progress ? "in progress" : "absent");
+  $("bootPct").textContent = b.percent != null ? (Math.round(b.percent) + "% (from bootstrap log)") : "not in log";
+  if (b.percent != null) {
+    $("bootBar").style.width = Math.max(0, Math.min(100, b.percent)) + "%";
+  } else if (b.complete) {
+    $("bootBar").style.width = "100%";
+  } else {
+    $("bootBar").style.width = "0%";
+  }
+  $("bootHint").textContent = b.detail || b.measurement_note || "";
+
+  $("kpiDisk").textContent = disk.used_human || (disk.available ? "0 B" : "—");
+  const extra = [];
+  if (disk.percent_of_budget != null) extra.push(disk.percent_of_budget.toFixed(1) + "% of " + disk.budget_gb + " GiB");
+  if (disk.filesystem_free_human) extra.push(disk.filesystem_free_human + " free");
+  $("kpiDiskHint").textContent = extra[0] || disk.error || "";
+  $("kpiDiskBar").style.width = disk.percent_of_budget != null ? Math.max(0, Math.min(100, disk.percent_of_budget)) + "%" : "0%";
+
+  $("capSummary").textContent = cap.summary || "";
+  $("capNotes").textContent = [cap.block_producer_note, cap.node_socket_note].filter(Boolean).join(" ");
+
+  const lines = d.recent_log_lines || [];
+  if (!lines.length) {
+    $("logs").className = "empty";
+    $("logs").textContent = "No log lines observed yet.";
+  } else {
+    $("logs").className = "";
+    $("logs").textContent = lines.join("\n");
+  }
+}
+
+tick();
+setInterval(tick, 2000);
+</script>
 </body>
 </html>

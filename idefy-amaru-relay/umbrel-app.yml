@@ -3,21 +3,25 @@ id: idefy-amaru-relay
 storage:
   dataRoot: data
 category: crypto
-name: Amaru Relay Node
+name: Cardano Node Relay
 version: "10.11.20261224-1"
-tagline: Run PRAGMA's Rust Cardano node as a Mainnet P2P relay on your Umbrel. About 2 GiB of RAM.
+tagline: Powered by Amaru (Rust). 2 GiB RAM Mainnet relay on your Umbrel.
 description: >-
-  Amaru Relay Node runs PRAGMA's Amaru client — a Cardano node written in Rust —
-  on your home Umbrel box. This release follows Cardano Mainnet. It checks
-  blocks for itself instead of relying on someone else's service, and it is
-  built to stay light: about 2 GiB of RAM in normal use.
+  Cardano Node Relay runs a Cardano node on your home Umbrel box so you can
+  follow the network and check its blocks yourself instead of relying on
+  someone else's service. Powered by Amaru (Rust). This release follows
+  Cardano Mainnet and is built to stay light: about 2 GiB of RAM in normal
+  use.
 
 
   What you get:
 
-  - A status dashboard that shows which network you are on (Mainnet vs Preprod),
-  whether the node is healthy, how far it has synced, and Mithril bootstrap
-  progress on first run.
+  - A dashboard with the same look as the Haskell Cardano Relay Node: header
+  status pills, a Mainnet pill (or a Preprod safety banner), and live
+  telemetry from Amaru.
+
+  - A status view of node health, Mithril bootstrap progress on first run,
+  chain tip from Amaru logs, and a live P2P TCP probe.
 
   - A pure P2P Cardano relay. Other Cardano nodes can talk to it on the
   node-to-node protocol. It does not produce blocks and does not yet expose a
@@ -51,14 +55,16 @@ description: >-
 
   Switching to Preprod (Cardano's public test network) is a compose environment
   change (AMARU_NETWORK=preprod). The dashboard will then show a clear
-  "PREPROD (Testnet — Not Mainnet)" badge. Preprod uses its own data folders, so
-  Mainnet state is not overwritten.
+  "PREPROD (Testnet — Not Mainnet)" safety banner. Preprod uses its own data
+  folders, so Mainnet state is not overwritten.
 
 
   Good to know: Amaru is still in weekly beta. Expect frequent releases. This
   app is a relay, not a stake pool. It holds no signing keys. Block production
   and Node-to-Client node.socket support will be added when Amaru ships them.
 releaseNotes: >-
+  Listed as Cardano Node Relay — Powered by Amaru (Rust), 2 GiB RAM Mainnet.
+
   First IDEFY store release of Amaru as a Mainnet-first Umbrel relay.
 
   - Pins PRAGMA Amaru v10.11.20261224 (10.11.20261224^beta), multi-arch
@@ -67,8 +73,9 @@ releaseNotes: >-
   - First boot runs `amaru node bootstrap` (Mithril-derived snapshots) only
   when chain/ledger data is empty; later restarts skip bootstrap.
 
-  - Status dashboard v0.1.0 with a prominent network badge, live tip/bootstrap
-  telemetry from Amaru logs, and honest capability notes.
+  - Status dashboard with a prominent MAINNET pill or PREPROD (Testnet — Not
+  Mainnet) safety banner, live tip/bootstrap telemetry from Amaru logs, and
+  honest capability notes.
 
   - Host P2P port 30002 (container 3001) and dashboard port 3204, chosen to
   avoid this store's other apps and common Umbrel ports.
