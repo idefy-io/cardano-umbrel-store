@@ -1,0 +1,83 @@
+name: Update Amaru pin
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Amaru release tag (empty = GitHub latest). Example: v10.11.20261224"
+        required: false
+        type: string
+      force:
+        description: "Rewrite files even if the digest is already current"
+        required: false
+        type: boolean
+        default: false
+  # Amaru ships a calendar beta about once a week. This opens a PR; it never
+  # pushes to main. Disable the schedule in the GitHub UI if you only want
+  # one-click workflow_dispatch.
+  schedule:
+    - cron: "0 15 * * 3"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Pin latest Amaru release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Resolve pin
+        id: pin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+          FORCE_FLAG: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/update-amaru.sh scripts/validate-store.sh
+          extra=()
+          if [[ -n "${REQUESTED_TAG:-}" ]]; then
+            extra+=(--tag "$REQUESTED_TAG")
+          fi
+          if [[ "${FORCE_FLAG:-false}" == "true" ]]; then
+            extra+=(--force)
+          fi
+          scripts/update-amaru.sh "${extra[@]}"
+
+      - name: Dashboard Go tests
+        working-directory: amaru-dashboard
+        run: |
+          go test ./...
+          bash smoke-test.sh
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(amaru): pin latest weekly beta"
+          branch: idefy/update-amaru-pin
+          base: main
+          delete-branch: true
+          title: "chore: pin latest Amaru weekly beta"
+          body: |
+            Automated Amaru pin update from `.github/workflows/update-amaru.yml`.
+
+            - Queries the latest `pragma-org/amaru` GitHub release
+            - Resolves the `ghcr.io/pragma-org/amaru` multi-arch index digest (`linux/amd64` + `linux/arm64`)
+            - Updates `idefy-amaru-relay/docker-compose.yml` and `umbrel-app.yml`
+            - Runs `scripts/validate-store.sh` and Amaru dashboard tests
+
+            This workflow never pushes to `main`. Review the digest and release notes, then merge.
+
+            Trigger: `${{ github.event_name }}`.

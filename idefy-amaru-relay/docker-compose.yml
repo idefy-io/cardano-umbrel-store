@@ -1,0 +1,92 @@
+services:
+  app_proxy:
+    environment:
+      # Umbrel login protection is on by default (no PROXY_AUTH_ADD override).
+      APP_HOST: idefy-amaru-relay_dashboard_1
+      APP_PORT: 3204
+
+  # PRAGMA Amaru v10.11.20261224 (10.11.20261224^beta). Official multi-arch
+  # image from ghcr.io/pragma-org/amaru (linux/amd64 + linux/arm64).
+  # Verified anonymously on GHCR 25 Dec 2026:
+  # index sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
+  #   linux/amd64 sha256:108c38565418bb007b16603009e7346dd58ca2c4618d433669d0c23c62dfc4fe
+  #   linux/arm64 sha256:613b50af8e17f0f7c41077927bd5e96fc8e4f6f0eb7d7ce624e627d0588313c8
+  # The index also lists OCI attestation manifests (os/arch unknown); Docker
+  # selects the matching linux platform and ignores those.
+  #
+  # hooks/pre-start writes amaru-entrypoint.sh into config/ (mounted read-only
+  # at /seed). The entrypoint runs `amaru node bootstrap` on first start when
+  # chain/ledger dirs are empty, then `amaru node run`. Synced state lives on
+  # the data volume, so image upgrades do not re-bootstrap.
+  node:
+    image: ghcr.io/pragma-org/amaru:v10.11.20261224@sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
+    # Image default user is uid 10000 (amaru). Umbrel app data is uid 1000.
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    # Amaru's own notes: ~1 GiB RSS typical, 2 GiB recommended. 3 GiB cap
+    # leaves headroom for bootstrap spikes on a 16 GB Umbrel that also runs
+    # Bitcoin Core, Bassin, and Electrs.
+    mem_limit: 3g
+    cpus: 1.5
+    working_dir: /var/lib/amaru
+    entrypoint: ["/bin/bash", "/seed/amaru-entrypoint.sh"]
+    environment:
+      # Mainnet default. To follow Preprod instead, set AMARU_NETWORK=preprod
+      # (and CARDANO_NETWORK on the dashboard) — see README.md.
+      AMARU_NETWORK: mainnet
+      AMARU_TUI: "false"
+      AMARU_COLOR: "never"
+      AMARU_LOG_JSON: "true"
+      AMARU_LOG_EXPORT: "/var/lib/amaru/logs/amaru.ndjson:amaru=info"
+      AMARU_DB_CHAIN_AUTOMATIC_MIGRATION: "true"
+      AMARU_PEERS_LISTEN_ON: "0.0.0.0:3001"
+      AMARU_IMAGE_TAG: v10.11.20261224
+      AMARU_IMAGE_DIGEST: sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
+    ports:
+      # Host port 30002 maps to container TCP 3001 (Amaru node-to-node P2P).
+      # Host 3001 is Ride The Lightning; host 30001 is idefy-cardano-relay.
+      - "30002:3001/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/amaru:/var/lib/amaru
+      - ${APP_DATA_DIR}/config:/seed:ro
+    healthcheck:
+      # Pass while Mithril bootstrap is still running so Compose does not
+      # kill a healthy first-boot. After .idefy-run-ready exists, require
+      # the P2P listener. start_period covers a slow snapshot download.
+      test:
+        [
+          "CMD-SHELL",
+          "if [ ! -f /var/lib/amaru/.idefy-run-ready ]; then test -x /usr/local/bin/amaru; else bash -c 'exec 3<>/dev/tcp/127.0.0.1/3001'; fi",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 8
+      start_period: 45m
+
+  dashboard:
+    # Amaru status dashboard v0.1.0. Built by
+    # .github/workflows/publish-amaru-dashboard.yml
+    # Pin the verified multi-arch index digest from that workflow's job
+    # summary after the first publish on main (scripts/update-amaru.sh can
+    # also refresh this pin).
+    image: ghcr.io/idefy-io/amaru-dashboard:0.1.0
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      PORT: "3204"
+      CARDANO_NETWORK: mainnet
+      AMARU_VERSION: "10.11.20261224"
+      AMARU_IMAGE_TAG: v10.11.20261224
+      AMARU_IMAGE_DIGEST: sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f
+      DASHBOARD_VERSION: "0.1.0"
+      AMARU_DATA_DIR: /amaru-data
+      NODE_P2P_ADDR: node:3001
+      HOST_P2P_PORT: "30002"
+      DISK_BUDGET_GB: "30"
+    volumes:
+      # Amaru chain/ledger/logs: read-only. The node owns writes.
+      - ${APP_DATA_DIR}/data/amaru:/amaru-data:ro

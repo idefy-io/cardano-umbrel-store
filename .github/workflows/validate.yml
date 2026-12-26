@@ -1,0 +1,35 @@
+name: Validate store
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint store apps + Amaru dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Validate store manifests
+        run: |
+          chmod +x scripts/validate-store.sh
+          scripts/validate-store.sh
+
+      - name: Amaru dashboard tests
+        working-directory: amaru-dashboard
+        run: |
+          go test ./...
+          chmod +x smoke-test.sh
+          ./smoke-test.sh

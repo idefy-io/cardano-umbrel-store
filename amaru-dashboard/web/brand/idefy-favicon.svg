@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="IDEFY favicon">
+  <title>IDEFY favicon</title>
+  <path fill="#0B0B0D" d="M 96 0 H 416 A 96 96 0 0 1 512 96 V 416 A 96 96 0 0 1 416 512 H 96 A 96 96 0 0 1 0 416 V 96 A 96 96 0 0 1 96 0 Z"/>
+  <g transform="translate(157.387 40.960) scale(1.27243)">
+  <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 79.24 L 37 160.24 L 37 50 L 0 50 Z"/>
+  <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
+  </g>
+</svg>

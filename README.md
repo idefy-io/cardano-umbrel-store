@@ -1,11 +1,10 @@
 # IDEFY Community App Store
 
-Umbrel Community App Store for **Cardano Relay Node**, the active Cardano app
-in this store (`idefy-cardano-relay`, Haskell cardano-node 11.2.4).
+Umbrel Community App Store for Cardano (and related) home-node apps, packaged
+by IDEFY.
 
 - Store repo: <https://github.com/idefy-io/cardano-umbrel-store>
 - Issues: <https://github.com/idefy-io/cardano-umbrel-store/issues>
-- Relay dashboard image: `ghcr.io/idefy-io/cardano-relay-dashboard`
 
 ## Add this store on umbrelOS
 
@@ -19,68 +18,83 @@ Only the Umbrel owner account can add community stores and install apps.
    https://github.com/idefy-io/cardano-umbrel-store
    ```
 
-4. Open the **IDEFY** store and install **Cardano Relay Node**.
-
-The relay dashboard is served at port **3202** behind Umbrel login. Cardano P2P
-on the node is outbound-only by default; host port **30001** maps to container
-TCP 3001. No API sidecars (Ogmios, Kupo, Submit API, Blockfrost) are included.
+4. Open the **IDEFY** store and install an app.
 
 Community App Stores are not reviewed by the Umbrel team. Only add stores you trust.
+
+## Apps
+
+| App | Directory | Umbrel UI | P2P host port | Default network |
+| --- | --- | --- | --- | --- |
+| Cardano Relay Node (Haskell `cardano-node` 11.2.4) | [`idefy-cardano-relay/`](idefy-cardano-relay/) | **3202** | **30001** → 3001 | Preprod |
+| Amaru Relay Node (PRAGMA Amaru, Rust) | [`idefy-amaru-relay/`](idefy-amaru-relay/) | **3204** | **30002** → 3001 | **Mainnet** |
+| Midnight Network Watch | [`idefy-midnight-watch/`](idefy-midnight-watch/) | **3203** | — | Midnight Preview |
+
+Ports 3201 (archived Dolos) and host 3001 (Umbrel Ride The Lightning) are left alone.
+
+Amaru is a ~2 GiB RAM Mainnet relay. First boot runs Mithril-derived snapshot
+bootstrap; later restarts and image upgrades keep `data/amaru`. Weekly beta
+pins are opened as pull requests by
+[`.github/workflows/update-amaru.yml`](.github/workflows/update-amaru.yml)
+(Actions → **Update Amaru pin** → Run workflow). Details:
+[`idefy-amaru-relay/README.md`](idefy-amaru-relay/README.md).
+
+The Haskell relay dashboard is served at port **3202** behind Umbrel login.
+Cardano P2P on that node is outbound-only by default; host port **30001** maps
+to container TCP 3001. No API sidecars (Ogmios, Kupo, Submit API, Blockfrost)
+are included.
 
 ## Layout
 
 ```
 cardano-umbrel-store/                  https://github.com/idefy-io/cardano-umbrel-store
   umbrel-app-store.yml                 id: idefy, name: IDEFY
-  idefy-cardano-relay/                 active app (Umbrel port 3202)
-    umbrel-app.yml                     manifest v1, category crypto, submitter IDEFY
-    docker-compose.yml                 app_proxy -> idefy-cardano-relay_dashboard_1:3202, node, dashboard
-    hooks/pre-start                    writes config/ and relay-entrypoint.sh
-    topology.preprod.json.template     P2P topology (Preprod default)
-    topology.mainnet.json.template
-    config.lsm.overlay.json.template   cardano-node 11.2.4 overlay (V2InMemory)
-  relay-dashboard/                     relay status dashboard source (Go)
+  idefy-cardano-relay/                 Haskell cardano-node 11.2.4 (Umbrel port 3202)
+  idefy-amaru-relay/                   PRAGMA Amaru Rust relay (Umbrel port 3204)
+  idefy-midnight-watch/                Midnight Network Watch (Umbrel port 3203)
+  relay-dashboard/                     Haskell relay status dashboard source (Go)
+  amaru-dashboard/                     Amaru status dashboard source (Go)
+  midnight-watch/                      Midnight Watch source (Go)
+  scripts/validate-store.sh            Manifest, compose, and port uniqueness checks
+  scripts/update-amaru.sh              Pin latest Amaru release + GHCR digest
+  .github/workflows/validate.yml
+  .github/workflows/update-amaru.yml   workflow_dispatch + weekly cron; opens a PR
+  .github/workflows/publish-amaru-dashboard.yml
   .github/workflows/publish-relay-dashboard.yml
+  .github/workflows/publish-midnight-watch.yml
   archive/
     idefy-cardano-dolos/               archived 19 Dec 2026 (see ARCHIVED.md)
   dashboard/                           archived Dolos dashboard source (kept for GHCR rebuilds)
-  .github/workflows/publish-dashboard.yml
 ```
 
-App details, hardware notes, and inbound P2P opt-in live in
-[`idefy-cardano-relay/README.md`](idefy-cardano-relay/README.md).
+## Publish dashboard images
 
-## Publish the relay dashboard image
+Each dashboard image is built and pushed to GHCR (`linux/amd64` + `linux/arm64`,
+provenance/SBOM off so the index digest is pin-able):
 
-The relay dashboard image is built and pushed to GHCR by
-[`.github/workflows/publish-relay-dashboard.yml`](.github/workflows/publish-relay-dashboard.yml).
+| Image | Workflow | Trigger |
+| --- | --- | --- |
+| `ghcr.io/idefy-io/cardano-relay-dashboard` | `publish-relay-dashboard.yml` | push to `main` on `relay-dashboard/**` |
+| `ghcr.io/idefy-io/amaru-dashboard` | `publish-amaru-dashboard.yml` | push to `main` on `amaru-dashboard/**` |
+| `ghcr.io/idefy-io/midnight-watch` | `publish-midnight-watch.yml` | push to `main` on `midnight-watch/**` |
 
-- **Triggers:** `push` to `main` when `relay-dashboard/**` or the workflow file changes, and `workflow_dispatch`.
-- **Platforms:** `linux/amd64` and `linux/arm64`.
-- **Tags:**
-  - `ghcr.io/idefy-io/cardano-relay-dashboard:0.1.1`
-  - `ghcr.io/idefy-io/cardano-relay-dashboard:latest`
+After a dashboard rebuild, copy `steps.build.outputs.digest` from the job
+summary into the matching `docker-compose.yml`. Keep GHCR packages **public**.
 
-`idefy-cardano-relay/docker-compose.yml` pins the dashboard to the verified
-`0.1.1` multi-arch index from [this publish run](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/50541927661):
+Amaru itself is **not** built here. `idefy-amaru-relay/docker-compose.yml` pins
+`ghcr.io/pragma-org/amaru:v10.11.20261224` by multi-arch index digest.
 
-```yaml
-image: ghcr.io/idefy-io/cardano-relay-dashboard:0.1.1@sha256:1c1a098c6fa862123f259315f95e6792c2b7512de28bb58ebcaa5fef1f216b55
-```
-
-After a later dashboard rebuild, copy the new digest from the job summary
-(`steps.build.outputs.digest`) and update that pin.
-
-In GitHub **Packages**, keep `cardano-relay-dashboard` **public** so Umbrel
-devices can pull it without a GHCR login.
-
-## Local relay dashboard checks
+## Local checks
 
 ```sh
-cd relay-dashboard
-go build -o /tmp/relay-dash .
-./smoke-test.sh
+./scripts/validate-store.sh
+
+cd amaru-dashboard && go test ./... && ./smoke-test.sh
+cd ../relay-dashboard && go build -o /tmp/relay-dash . && ./smoke-test.sh
 ```
+
+`./scripts/update-amaru.sh --dry-run` prints the latest Amaru tag and digest
+without writing files.
 
 ## Archived
 

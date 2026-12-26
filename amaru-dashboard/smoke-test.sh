@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Smoke test for the IDEFY Amaru Relay dashboard (v0.1.0).
+set -euo pipefail
+
+cd "$(dirname "$0")"
+TMP=$(mktemp -d)
+PIDS=()
+cleanup() { for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$TMP"; }
+trap cleanup EXIT
+
+echo "== build static Go binary"
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$TMP/dashboard" .
+ls -lh "$TMP/dashboard"
+
+freeport() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
+
+PASS=0; FAIL=0
+check() {
+  local name=$1 want=$2 got=$3
+  if [[ "$want" == "$got" ]]; then echo "  PASS  $name ($got)"; PASS=$((PASS+1))
+  else echo "  FAIL  $name: want '$want', got '$got'"; FAIL=$((FAIL+1)); fi
+}
+contains() {
+  local name=$1 hay=$2 needle=$3
+  if [[ "$hay" == *"$needle"* ]]; then echo "  PASS  $name"; PASS=$((PASS+1))
+  else echo "  FAIL  $name: missing '$needle'"; FAIL=$((FAIL+1)); fi
+}
+not_contains() {
+  local name=$1 hay=$2 needle=$3
+  if [[ "$hay" != *"$needle"* ]]; then echo "  PASS  $name"; PASS=$((PASS+1))
+  else echo "  FAIL  $name: unexpectedly found '$needle'"; FAIL=$((FAIL+1)); fi
+}
+
+j() { python3 -c "import sys,json; d=json.load(sys.stdin); print($1)"; }
+
+wait_http() {
+  local url=$1
+  for _ in $(seq 1 40); do
+    curl -sf "$url" >/dev/null && return 0
+    sleep 0.1
+  done
+  echo "timeout waiting for $url" >&2
+  return 1
+}
+
+# --- Mainnet fixture with a real tip line ---
+DATA1="$TMP/data1"
+mkdir -p "$DATA1/logs" "$DATA1/chain.mainnet.db" "$DATA1/ledger.mainnet.db"
+echo ready > "$DATA1/chain.mainnet.db/CURRENT"
+echo ready > "$DATA1/ledger.mainnet.db/CURRENT"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$DATA1/.idefy-bootstrap-complete"
+touch "$DATA1/.idefy-run-ready"
+cat > "$DATA1/.idefy-node-info.json" <<'JSON'
+{"network":"mainnet","amaru_bin_version":"amaru 10.11.20261224","image_tag":"v10.11.20261224","image_digest":"sha256:e4a2a238f8d70ce78fc58c00142ec5d089a69e1c8745cfcfd0604a2dbf56f24f","phase":"running","written_at":"2026-12-25T00:00:00Z"}
+JSON
+cat > "$DATA1/logs/amaru.ndjson" <<'JSON'
+{"timestamp":"2026-12-25T12:00:00.000000Z","level":"INFO","fields":{"message":"node.run"},"target":"amaru::cli"}
+{"timestamp":"2026-12-25T12:00:01.000000Z","level":"INFO","fields":{"message":"tip.adopt","slot":141850432,"block_height":12840122,"adopt_kind":"roll_forward","epoch":651},"target":"amaru::node"}
+{"timestamp":"2026-12-25T12:00:02.000000Z","level":"INFO","fields":{"message":"peers","inbound":3,"outbound":11},"target":"amaru::network"}
+JSON
+
+P1=$(freeport)
+PORT="$P1" CARDANO_NETWORK="mainnet" AMARU_DATA_DIR="$DATA1" NODE_P2P_ADDR="127.0.0.1:1" \
+  AMARU_VERSION="10.11.20261224" DASHBOARD_VERSION="0.1.0" \
+  "$TMP/dashboard" >"$TMP/dash-$P1.log" 2>&1 &
+PIDS+=($!)
+wait_http "http://127.0.0.1:$P1/healthz"
+
+HTML=$(curl -s "http://127.0.0.1:$P1/")
+S=$(curl -s "http://127.0.0.1:$P1/api/status")
+
+echo "== Mainnet live-log fixture"
+check "/healthz 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/healthz")"
+check "network id mainnet" "mainnet" "$(echo "$S" | j 'd["network"]["id"]')"
+check "network kind mainnet" "mainnet" "$(echo "$S" | j 'd["network"]["kind"]')"
+check "tip slot from logs" "141850432" "$(echo "$S" | j 'd["tip"]["slot"]')"
+check "tip height from logs" "12840122" "$(echo "$S" | j 'd["tip"]["height"]')"
+check "tip epoch from logs" "651" "$(echo "$S" | j 'd["tip"]["epoch"]')"
+check "bootstrap complete" "True" "$(echo "$S" | j 'd["bootstrap"]["complete"]')"
+check "peer inbound from logs" "3" "$(echo "$S" | j 'd["p2p"]["inbound"]')"
+check "peer outbound from logs" "11" "$(echo "$S" | j 'd["p2p"]["outbound"]')"
+check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
+check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
+check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
+contains "HTML has Amaru Relay title" "$HTML" "Amaru Relay"
+contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
+not_contains "Zero Google Fonts CDN" "$HTML" "fonts.googleapis.com"
+not_contains "Zero jsdelivr/unpkg CDN" "$HTML" "cdn.jsdelivr.net"
+not_contains "Zero external script src" "$HTML" '<script src="http'
+
+# --- Preprod empty logs: must not invent a tip ---
+DATA2="$TMP/data2"
+mkdir -p "$DATA2/logs"
+cat > "$DATA2/.idefy-node-info.json" <<'JSON'
+{"network":"preprod","amaru_bin_version":"amaru 10.11.20261224","image_tag":"v10.11.20261224","phase":"bootstrapping","written_at":"2026-12-25T00:00:00Z"}
+JSON
+cat > "$DATA2/.idefy-bootstrap.log" <<'LOG'
+Downloading snapshots
+  40.0%  200MiB / 500MiB
+LOG
+
+P2=$(freeport)
+PORT="$P2" CARDANO_NETWORK="preprod" AMARU_DATA_DIR="$DATA2" NODE_P2P_ADDR="127.0.0.1:1" \
+  "$TMP/dashboard" >"$TMP/dash-$P2.log" 2>&1 &
+PIDS+=($!)
+wait_http "http://127.0.0.1:$P2/healthz"
+S2=$(curl -s "http://127.0.0.1:$P2/api/status")
+H2=$(curl -s "http://127.0.0.1:$P2/")
+
+echo "== Preprod bootstrap / honest empty tip"
+check "network id preprod" "preprod" "$(echo "$S2" | j 'd["network"]["id"]')"
+check "network kind testnet" "testnet" "$(echo "$S2" | j 'd["network"]["kind"]')"
+contains "preprod label is unmistakable" "$(echo "$S2" | j 'd["network"]["label"]')" "Not Mainnet"
+check "tip unavailable" "True" "$(echo "$S2" | j 'd["tip"]["unavailable"]')"
+check "tip slot is null" "None" "$(echo "$S2" | j 'd["tip"]["slot"]')"
+check "bootstrap in progress" "True" "$(echo "$S2" | j 'd["bootstrap"]["in_progress"]')"
+check "bootstrap percent 40" "40" "$(echo "$S2" | j 'int(d["bootstrap"]["percent"])')"
+contains "HTML JS has Mainnet copy" "$H2" "This relay follows Cardano Mainnet"
+contains "HTML JS has testnet warning path" "$H2" "This is not Mainnet."
+
+echo
+echo "Passed: $PASS  Failed: $FAIL"
+if [[ "$FAIL" -ne 0 ]]; then
+  echo "---- dashboard logs ----"
+  cat "$TMP"/dash-*.log || true
+  exit 1
+fi
