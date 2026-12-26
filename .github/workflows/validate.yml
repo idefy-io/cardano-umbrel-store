@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Lint store apps + Amaru dashboard
+    name: Lint store apps + dashboards
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,3 +33,7 @@ jobs:
           go test ./...
           chmod +x smoke-test.sh
           ./smoke-test.sh
+
+      - name: Proof-server dashboard tests
+        working-directory: proof-server-dashboard
+        run: go test ./...

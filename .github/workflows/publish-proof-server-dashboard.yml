@@ -1,0 +1,76 @@
+name: Publish proof-server dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "proof-server-dashboard/**"
+      - ".github/workflows/publish-proof-server-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build and push multi-arch proof-server dashboard image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./proof-server-dashboard
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # Clean multi-arch image index (no attestation wrapper) so the
+          # printed digest can be pinned in docker-compose.yml for Umbrel.
+          provenance: false
+          sbom: false
+          tags: |
+            ghcr.io/idefy-io/proof-server-dashboard:0.1.0
+            ghcr.io/idefy-io/proof-server-dashboard:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
+            org.opencontainers.image.title=IDEFY Midnight Proof Server dashboard
+            org.opencontainers.image.description=Status dashboard for the IDEFY Midnight Proof Server Umbrel app
+            org.opencontainers.image.version=0.1.0
+
+      - name: Write digest to job summary
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          echo "Pushed multi-arch manifest index digest: ${DIGEST}"
+          {
+            echo "## Proof-server dashboard image published"
+            echo
+            echo "Multi-arch manifest index digest (\`steps.build.outputs.digest\`):"
+            echo
+            echo "\`\`\`"
+            echo "${DIGEST}"
+            echo "\`\`\`"
+            echo
+            echo "Pin in \`idefy-midnight-proof-server/docker-compose.yml\`:"
+            echo
+            echo "\`\`\`yaml"
+            echo "image: ghcr.io/idefy-io/proof-server-dashboard:0.1.0@${DIGEST}"
+            echo "\`\`\`"
+          } >> "${GITHUB_STEP_SUMMARY}"

@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0B0D">
+<title>IDEFY · Midnight Proof Server</title>
+<link rel="icon" type="image/svg+xml" href="/brand/idefy-favicon.svg">
+<style>
+@font-face{font-family:'Outfit';src:url('/fonts/outfit.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/fonts/geist-mono.woff2') format('woff2');font-weight:400 600;font-display:swap}
+:root{
+  --obs:#0B0B0D;--char:#18181B;--verm:#FF4D2E;--ala:#F7F7F5;
+  --gray:#A1A1AA;--muted:#71717A;--bd:#27272A;--raised:#202024;
+  --ok:#5EEAD4;--warn:#F59E0B;--err:#EF4444;--sub:#111114;--hair:rgba(255,255,255,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--obs);color:var(--ala);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+
+.frame{max-width:1180px;margin:0 auto;padding:18px 22px 36px}
+
+.hdr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand svg{height:26px;width:auto;display:block;flex-shrink:0}
+.wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:20px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.wm .sep{color:#3F3F46;margin:0 10px;font-weight:400;letter-spacing:0}
+.wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:20px}
+
+.badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.02em;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.65)}
+.pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.55)}
+.pill .dot.err{background:var(--err);box-shadow:0 0 8px rgba(239,68,68,.5)}
+.btn-gear{width:32px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.btn-gear:hover{border-color:var(--verm);background:#26262B}
+.btn-gear svg{width:15px;height:15px;opacity:.9}
+
+.status-line{margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--gray);font-size:14px;line-height:1.45;min-height:22px}
+.status-line b{color:var(--ala);font-weight:500}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px;margin-top:16px;align-items:stretch}
+.card{background:var(--char);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.pool{padding:18px 20px 20px;min-height:320px}
+.pool-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pool-top h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.pool-meta{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);text-align:right;line-height:1.45}
+.pool-meta b{color:var(--ala);font-weight:500}
+
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:22px}
+.slot{height:42px;border-radius:8px;border:1px solid #2A2A30;background:#111114;position:relative;overflow:hidden}
+.slot.active{border-color:rgba(255,77,46,.65);background:linear-gradient(180deg,rgba(255,77,46,.38),rgba(255,77,46,.12))}
+.slot.active::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(255,77,46,.25));animation:glow 1.8s ease-in-out infinite}
+.slot.queued{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.12)}
+.slot-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.slot-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px;border:1px solid #2A2A30;background:#111114}
+.slot-legend .lg-a{border-color:rgba(255,77,46,.65);background:rgba(255,77,46,.35)}
+.slot-legend .lg-q{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.2)}
+
+.pulse-row{margin-top:22px}
+.pulse-row .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.pulse{display:flex;align-items:flex-end;gap:3px;height:46px}
+.pulse b{flex:1;display:block;min-width:3px;border-radius:2px 2px 0 0;background:#27272A;height:8%}
+.pulse b.ok{background:var(--ok)}
+.pulse b.busy{background:var(--warn)}
+.pulse b.down{background:#3F3F46}
+
+.connect{margin-top:14px;padding:16px 18px 18px}
+.connect h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:16px}
+.connect p{margin-top:6px;font-size:13px;color:var(--gray);line-height:1.5}
+.copy-row{margin-top:12px;display:flex;align-items:center;gap:8px}
+.copy-row code{flex:1;min-width:0;padding:9px 11px;border-radius:9px;background:#111114;border:1px solid var(--bd);font-family:'Geist Mono',monospace;font-size:12px;color:#E4E4E7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-copy{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-size:12.5px;font-weight:500;flex-shrink:0}
+.btn-copy:hover{border-color:var(--verm)}
+.btn-copy.did{border-color:rgba(94,234,212,.45);color:var(--ok)}
+
+.metrics{display:flex;flex-direction:column;gap:12px}
+.kpi{background:var(--char);border:1px solid var(--bd);border-radius:16px;padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:112px}
+.kpi .lbl{font-size:12px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase;font-family:'Geist Mono',monospace}
+.kpi .val{font-family:'Outfit',sans-serif;font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:8px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .sub{margin-top:6px;font-size:12.5px;color:var(--gray);line-height:1.4}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:880px;height:min(82vh,760px);background:var(--char);border:1px solid #303036;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65);display:flex;flex-direction:column}
+.mhdr{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mhdr h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px}
+.mhdr .mver{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;font-weight:400}
+.mclose{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--obs);color:var(--gray);font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.mclose:hover{color:var(--ala);border-color:#52525B}
+.mlayout{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:0;flex:1}
+.tabs{border-right:1px solid var(--bd);padding:12px 10px;display:flex;flex-direction:column;gap:4px;background:var(--sub)}
+.tab{text-align:left;padding:9px 12px;border-radius:9px;border:none;background:transparent;color:var(--gray);font-size:13.5px;font-weight:500}
+.tab:hover{color:var(--ala);background:rgba(247,247,245,.04)}
+.tab.on{color:var(--ala);background:var(--raised)}
+.tpanes{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tpane{display:none;overflow-y:auto;padding:18px 20px;flex:1;min-height:0}
+.tpane.on{display:block}
+.mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.mblock:last-child{margin-bottom:0}
+.mrow h3{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
+.mrow p{font-size:12.5px;color:var(--gray);margin-top:4px;line-height:1.5}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.kv:last-child{border-bottom:none;padding-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:500;color:#E4E4E7;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08)}
+.warn h3{color:#FCD34D}
+.warn p{color:#FDE68A}
+.mcode{margin-top:10px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:12px;color:#C4C4CB;line-height:1.55;word-break:break-all}
+.mftr{padding:12px 18px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.mmsg{font-size:12.5px;color:var(--ok);min-height:16px}
+.mmsg.err{color:var(--err)}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sec{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:var(--obs);color:#D4D4D8;font-size:13px;font-weight:500}
+.log-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.log-tools input,.log-tools select{height:32px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-size:13px}
+.log-tools input{flex:1;min-width:140px}
+.log-box{background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;min-height:280px;max-height:42vh;overflow:auto}
+.log-box pre{margin:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:pre-wrap;word-break:break-word}
+.empty{color:var(--muted);font-style:italic}
+
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .slot.active::after{animation:none}
+}
+@media (max-width: 900px){
+  .hero-grid{grid-template-columns:1fr}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi{min-height:96px}
+  .mlayout{grid-template-columns:1fr}
+  .tabs{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bd)}
+}
+@media (max-width: 720px){
+  .frame{padding:12px 12px 24px}
+  .wm,.wm .sub{font-size:16px}
+  .metrics{grid-template-columns:1fr}
+  .modal{height:min(92vh,760px)}
+  .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="hdr">
+    <div class="brand">
+      <svg viewBox="0 0 155 338" aria-label="IDEFY" role="img">
+        <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
+        <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
+      </svg>
+      <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Midnight Proof Server</span></div>
+    </div>
+    <div class="badges">
+      <div class="pill" id="pillStatus"><i class="dot" id="dotNode"></i><span id="txtStatus">Starting</span></div>
+      <button class="btn-gear" id="btnSettings" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="status-line" id="statusLine"><span id="statusText">Waiting for the proof server…</span></p>
+
+  <div class="hero-grid">
+    <div>
+      <section class="card pool" aria-label="Proving readiness">
+        <div class="pool-top">
+          <div>
+            <h2>Proving readiness</h2>
+            <div style="margin-top:4px;font-size:13px;color:var(--gray)" id="poolHint">Worker pool and queue</div>
+          </div>
+          <div class="pool-meta">
+            <div>Response <b id="latVal">—</b></div>
+            <div style="margin-top:2px">Queue <b id="queueVal">—</b></div>
+          </div>
+        </div>
+        <div class="slots" id="slots" aria-hidden="true"></div>
+        <div class="slot-legend">
+          <span><i class="lg-a"></i>Proving now</span>
+          <span><i class="lg-q"></i>Waiting</span>
+          <span><i></i>Free</span>
+        </div>
+        <div class="pulse-row">
+          <div class="lbl">Recent readiness</div>
+          <div class="pulse" id="pulse" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section class="card connect" aria-label="Connect your wallet or dApp">
+        <h2>Connect Your Wallet or dApp</h2>
+        <p>Point Lace or Midnight.js at this Umbrel. Lace’s default is <code>http://localhost:6300</code> — use the tunnel on a computer that is not the Umbrel itself.</p>
+        <div class="copy-row">
+          <code id="lanUrl">http://umbrel.local:6300</code>
+          <button class="btn-copy" type="button" data-copy="lan" id="btnCopyLan">Copy</button>
+        </div>
+        <div class="copy-row">
+          <code id="laceCmd">ssh -N -L 6300:localhost:6300 umbrel@umbrel.local</code>
+          <button class="btn-copy" type="button" data-copy="lace" id="btnCopyLace">Copy</button>
+        </div>
+      </section>
+    </div>
+    <aside class="metrics" aria-label="Headline metrics">
+      <div class="kpi">
+        <div class="lbl">Proof Versions</div>
+        <div class="val" id="kpiVersions">—</div>
+        <div class="sub" id="kpiLedger">Ledger 9</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Worker Queue</div>
+        <div class="val" id="kpiQueue">—</div>
+        <div class="sub" id="kpiQueueSub">active / capacity</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">ZK Params Cache</div>
+        <div class="val" id="kpiDisk">—</div>
+        <div class="sub" id="kpiDiskHint">On this Umbrel</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="mhdr">
+      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.1.0</span></h2>
+      <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="mlayout">
+      <nav class="tabs" aria-label="Settings sections">
+        <button class="tab on" type="button" data-tab="overview">Overview</button>
+        <button class="tab" type="button" data-tab="connections">Connections</button>
+        <button class="tab" type="button" data-tab="logs">Logs</button>
+        <button class="tab" type="button" data-tab="about">About</button>
+      </nav>
+      <div class="tpanes">
+        <div class="tpane on" id="pane-overview">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>This proof server</h3>
+              <p>Version, pin, and how long the dashboard has been watching it.</p>
+            </div>
+            <div class="kv"><span>Proof Server</span><b id="mEngine">9.0.2</b></div>
+            <div class="kv"><span>Image</span><b id="mImage">midnightntwrk/proof-server:9.0.2</b></div>
+            <div class="kv"><span>Digest</span><b id="mDigest">—</b></div>
+            <div class="kv"><span>Dashboard</span><b id="mDash">v0.1.0</b></div>
+            <div class="kv"><span>Ledger</span><b id="mLedger">9</b></div>
+            <div class="kv"><span>Uptime</span><b id="mUp">—</b></div>
+            <div class="kv"><span>State</span><b id="mState">—</b></div>
+            <div class="kv"><span>ZK params path</span><b>/var/cache/midnight/zk-params</b></div>
+            <div class="kv"><span>ZK params size</span><b id="mDisk">—</b></div>
+          </div>
+        </div>
+        <div class="tpane" id="pane-connections">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>How wallets reach you</h3>
+              <p>The proving API is on host port 6300. The dashboard stays behind Umbrel login on port 3205.</p>
+            </div>
+            <div class="kv"><span>Host port</span><b id="mHostPort">TCP 6300</b></div>
+            <div class="kv"><span>LAN endpoint</span><b id="mLan">http://umbrel.local:6300</b></div>
+            <div class="mcode" id="mTunnel">ssh -N -L 6300:localhost:6300 umbrel@umbrel.local</div>
+          </div>
+          <div class="mblock warn">
+            <div class="mrow">
+              <h3>Keep this private</h3>
+              <p>The proof server has no built-in authentication or TLS. Keep it on your home LAN or Tailscale—never port-forward port 6300 to the public internet.</p>
+            </div>
+          </div>
+        </div>
+        <div class="tpane" id="pane-logs">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Live logs</h3>
+              <p>Dashboard probes of /health, /ready, /version, and /proof-versions. Pause to read; Follow to keep up.</p>
+            </div>
+            <div class="log-tools">
+              <button class="btn-sec" id="btnFollow" type="button">Pause</button>
+              <input id="logFilter" type="search" placeholder="Filter text">
+            </div>
+            <div class="log-box"><pre id="logs" class="empty">No log lines yet.</pre></div>
+          </div>
+        </div>
+        <div class="tpane" id="pane-about">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Midnight Proof Server</h3>
+              <p>Generates zero-knowledge proofs locally on your Umbrel so private Midnight transaction data never leaves your home network. Does not hold wallet keys or earn rewards.</p>
+            </div>
+          </div>
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Support</h3>
+              <p>Store repository: github.com/idefy-io/cardano-umbrel-store · Midnight local proving guide: docs.midnight.network/guides/local-proving</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mftr">
+      <div class="mmsg" id="modalMsg"></div>
+      <div class="mbtns" id="footerBtns">
+        <button class="btn-sec" id="btnCopyLogs" type="button">Copy for support</button>
+        <button class="btn-sec" id="btnDlLogs" type="button">Download logs</button>
+        <button class="btn-sec" id="btnDlDiag" type="button">Download diagnostic bundle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtDur = (s) => {
+  s = Math.max(0, Number(s) || 0);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+  if (d) return d + "d " + h + "h";
+  if (h) return h + "h " + m + "m";
+  if (m) return m + "m";
+  return sec + "s";
+};
+const stateDot = (st) => {
+  if (st === "ready") return "ok";
+  if (st === "busy" || st === "starting") return "warn";
+  return "err";
+};
+
+function openModal(tab) {
+  $("settingsModal").classList.add("open");
+  if (tab) selectTab(tab);
+  refreshLogs(true);
+  syncFooter();
+}
+function closeModal(){ $("settingsModal").classList.remove("open"); }
+$("btnSettings").addEventListener("click", () => openModal());
+$("btnCloseModal").addEventListener("click", closeModal);
+$("settingsModal").addEventListener("click", (e) => { if (e.target.id === "settingsModal") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+const tabs = document.querySelectorAll(".tab");
+function selectTab(id) {
+  tabs.forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
+  document.querySelectorAll(".tpane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + id));
+  syncFooter();
+  if (id === "logs") refreshLogs(false);
+}
+tabs.forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+
+function syncFooter() {
+  const tab = document.querySelector(".tab.on")?.dataset.tab;
+  const logish = tab === "logs";
+  $("btnCopyLogs").style.display = logish ? "" : "none";
+  $("btnDlLogs").style.display = logish ? "" : "none";
+  $("btnDlDiag").style.display = logish ? "" : "none";
+}
+
+let followLogs = true;
+let logLines = [];
+$("btnFollow").addEventListener("click", () => {
+  followLogs = !followLogs;
+  $("btnFollow").textContent = followLogs ? "Pause" : "Follow";
+  if (followLogs) refreshLogs(false);
+});
+$("logFilter").addEventListener("input", paintLogs);
+
+function filteredLogs() {
+  const q = ($("logFilter").value || "").trim().toLowerCase();
+  return logLines.filter((line) => !q || String(line).toLowerCase().includes(q));
+}
+function paintLogs() {
+  const lines = filteredLogs();
+  if (!lines.length) {
+    $("logs").className = "empty";
+    $("logs").textContent = logLines.length ? "No lines match this filter." : "No log lines yet.";
+    return;
+  }
+  $("logs").className = "";
+  $("logs").textContent = lines.join("\n");
+  if (followLogs) $("logs").parentElement.scrollTop = $("logs").parentElement.scrollHeight;
+}
+async function refreshLogs(force) {
+  if (!force && (!followLogs || !$("pane-logs").classList.contains("on"))) return;
+  try {
+    const r = await fetch("/api/logs", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    logLines = Array.isArray(d.lines) ? d.lines : [];
+    paintLogs();
+  } catch (_e) {}
+}
+
+$("btnCopyLogs").addEventListener("click", async () => {
+  const msg = $("modalMsg");
+  try {
+    await navigator.clipboard.writeText(filteredLogs().join("\n") || "(no log lines)");
+    msg.textContent = "Copied.";
+    msg.className = "mmsg";
+  } catch (_e) {
+    msg.textContent = "Could not copy";
+    msg.className = "mmsg err";
+  }
+});
+$("btnDlLogs").addEventListener("click", () => {
+  const blob = new Blob([filteredLogs().join("\n") || ""], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "midnight-proof-server-logs.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("btnDlDiag").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = "/api/diagnostics";
+  a.download = "idefy-midnight-proof-server-diagnostics.json";
+  a.click();
+});
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.classList.add("did");
+    btn.textContent = "Copied";
+    setTimeout(() => { btn.classList.remove("did"); btn.textContent = "Copy"; }, 1400);
+  } catch (_e) {
+    btn.textContent = "Failed";
+  }
+}
+$("btnCopyLan").addEventListener("click", () => copyText($("lanUrl").textContent, $("btnCopyLan")));
+$("btnCopyLace").addEventListener("click", () => copyText($("laceCmd").textContent, $("btnCopyLace")));
+
+function paintSlots(processing, pending, capacity) {
+  const cap = Math.max(1, Number(capacity) || 10);
+  const proc = Math.max(0, Number(processing) || 0);
+  const pend = Math.max(0, Number(pending) || 0);
+  let html = "";
+  for (let i = 0; i < cap; i++) {
+    let cls = "slot";
+    if (i < proc) cls += " active";
+    else if (i < proc + pend) cls += " queued";
+    html += '<div class="' + cls + '"></div>';
+  }
+  $("slots").innerHTML = html;
+}
+
+function paintPulse(samples) {
+  const list = Array.isArray(samples) ? samples.slice(-40) : [];
+  if (!list.length) {
+    $("pulse").innerHTML = "";
+    return;
+  }
+  const maxLat = Math.max(8, ...list.map((s) => Number(s.latency_ms) || 0));
+  $("pulse").innerHTML = list.map((s) => {
+    const h = Math.max(8, Math.round(((Number(s.latency_ms) || 0) / maxLat) * 100));
+    let cls = "down";
+    if (s.ok) cls = "ok";
+    else if (s.busy) cls = "busy";
+    return "<b class=\"" + cls + "\" style=\"height:" + h + "%\"></b>";
+  }).join("");
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  } catch (_e) {
+    $("txtStatus").textContent = "Unreachable";
+    $("dotNode").className = "dot err";
+    $("statusText").textContent = "Cannot reach the dashboard right now.";
+  }
+}
+
+function render(d) {
+  const st = d.state || "starting";
+  const label = d.state_label || st;
+  const ready = d.ready || {};
+  const zk = d.zk_params || {};
+  const ep = d.endpoints || {};
+  const vers = Array.isArray(d.proof_versions) ? d.proof_versions : [];
+  const ver = d.dashboard_version || "0.1.0";
+  const proc = ready.jobsProcessing != null ? ready.jobsProcessing : 0;
+  const pend = ready.jobsPending != null ? ready.jobsPending : 0;
+  const cap = ready.jobCapacity != null ? ready.jobCapacity : 10;
+
+  $("txtStatus").textContent = d.pill || (label + " · Ledger " + (d.ledger || 9));
+  $("dotNode").className = "dot " + stateDot(st);
+  $("statusText").textContent = d.status_line || "Waiting for the proof server…";
+
+  $("modalVer").textContent = "v" + ver;
+  $("mDash").textContent = "v" + ver;
+  $("mEngine").textContent = d.proof_server_version || "—";
+  $("mImage").textContent = d.image || "—";
+  $("mDigest").textContent = d.image_digest ? d.image_digest.replace(/^sha256:/, "").slice(0, 19) + "…" : "—";
+  $("mLedger").textContent = String(d.ledger || 9);
+  $("mUp").textContent = fmtDur(d.uptime_seconds != null ? d.uptime_seconds : d.dashboard_uptime_seconds);
+  $("mState").textContent = label;
+  $("mDisk").textContent = zk.used_human || (zk.available ? "0 B" : "—");
+  $("mHostPort").textContent = "TCP " + (ep.host_port || 6300);
+  $("mLan").textContent = ep.lan_url || "http://umbrel.local:6300";
+  $("mTunnel").textContent = ep.lace_tunnel || "ssh -N -L 6300:localhost:6300 umbrel@umbrel.local";
+
+  $("lanUrl").textContent = ep.lan_url || "http://umbrel.local:6300";
+  $("laceCmd").textContent = ep.lace_tunnel || "ssh -N -L 6300:localhost:6300 umbrel@umbrel.local";
+
+  const lat = d.latency_ms != null ? d.latency_ms + " ms" : "—";
+  $("latVal").textContent = lat;
+  $("queueVal").textContent = proc + " / " + pend + " / " + cap;
+  $("poolHint").textContent = st === "ready" ? "Idle and ready for proofs" :
+    st === "busy" ? "Queue full · JobQueueFull" :
+    (d.warming ? "Downloading public ZK parameters" : "Waiting for /ready");
+
+  paintSlots(proc, pend, cap);
+  paintPulse(d.samples);
+
+  $("kpiVersions").textContent = vers.length ? vers.join(" · ") : "—";
+  $("kpiLedger").textContent = "Ledger " + (d.ledger || 9);
+  $("kpiQueue").textContent = proc + " / " + cap;
+  $("kpiQueueSub").textContent = pend + " pending · " + cap + " capacity";
+  $("kpiDisk").textContent = zk.used_human || (zk.available ? "0 B" : "—");
+  $("kpiDiskHint").textContent = zk.file_count ? (zk.file_count + " files cached") : (zk.error || "On this Umbrel");
+}
+
+syncFooter();
+tick();
+setInterval(tick, 2000);
+setInterval(() => refreshLogs(false), 2000);
+</script>
+</body>
+</html>
