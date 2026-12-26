@@ -180,7 +180,7 @@ is_skippable_ip() {
 
 emit_peer_json() {
   local loc="$1" rem="$2" rtt="$3"
-  local lhost lport rhost rport dir="out"
+  local lhost lport rhost rport dir=""
   read -r lhost lport <<< "$(strip_addr "${loc}")"
   read -r rhost rport <<< "$(strip_addr "${rem}")"
   [[ -z "${rhost}" || -z "${rport}" ]] && return 0
@@ -190,9 +190,9 @@ emit_peer_json() {
   case "${rport}" in
     53|80|443) return 0 ;;
   esac
-  if [[ "${lport}" == "${LISTEN_PORT}" ]]; then
-    dir="in"
-  fi
+  # Amaru binds outbound sockets to its listen port by default
+  # (bind_outbound_to_listen_port). localPort == LISTEN_PORT is not inbound.
+  # Direction is filled in by the dashboard from handshake_completed role.
   if [[ -n "${rtt}" && "${rtt}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     printf '{"ip":"%s","port":%s,"localPort":%s,"direction":"%s","rttMs":%s,"state":"established"}' \
       "${rhost}" "${rport}" "${lport}" "${dir}" "${rtt}"

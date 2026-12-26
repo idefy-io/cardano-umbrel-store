@@ -171,10 +171,8 @@ func enrichLogPeers(obs []observedPeer) []peerEntry {
 		if p.IP == "" || skipPeerIP(p.IP) {
 			continue
 		}
-		dir := p.Direction
-		if dir != "in" {
-			dir = "out"
-		}
+		dir := normalizeObservedDir(p.Direction)
+		p.Direction = dir
 		k := pkey{ip: p.IP, port: p.Port, dir: dir}
 		if prev, ok := seen[k]; ok {
 			if p.SeenAt.After(prev.SeenAt) {
@@ -187,6 +185,10 @@ func enrichLogPeers(obs []observedPeer) []peerEntry {
 	list := make([]peerEntry, 0, len(seen))
 	for _, p := range seen {
 		g := lookupGeoIP(p.IP)
+		src := "amaru.ndjson"
+		if p.Kind == "handshake" {
+			src = "handshake"
+		}
 		list = append(list, peerEntry{
 			IP:        p.IP,
 			Port:      p.Port,
@@ -197,7 +199,7 @@ func enrichLogPeers(obs []observedPeer) []peerEntry {
 			Lon:       g.Lon,
 			Mapped:    g.Mapped,
 			State:     "observed",
-			Source:    "amaru.ndjson",
+			Source:    src,
 		})
 	}
 	assignPeerIDs(list)
@@ -240,9 +242,10 @@ func assignPeerIDs(list []peerEntry) {
 
 func countDirs(list []peerEntry) (outCnt, inCnt int) {
 	for _, p := range list {
-		if p.Direction == "in" {
+		switch p.Direction {
+		case "in":
 			inCnt++
-		} else {
+		case "out":
 			outCnt++
 		}
 	}
@@ -271,17 +274,51 @@ func medianRTT(list []peerEntry) *float64 {
 	return &m
 }
 
+// normalizeDir maps an explicit collector direction. Amaru binds outbound
+// sockets to its own listen port by default, so localPort == listenPort is
+// not evidence of inbound. Empty / unknown stays empty.
 func normalizeDir(dir string, localPort, listenPort int) string {
-	if strings.EqualFold(dir, "in") {
+	_ = localPort
+	_ = listenPort
+	return normalizeObservedDir(dir)
+}
+
+func normalizeObservedDir(dir string) string {
+	switch strings.ToLower(strings.TrimSpace(dir)) {
+	case "in", "inbound", "incoming", "responder":
 		return "in"
-	}
-	if strings.EqualFold(dir, "out") {
+	case "out", "outbound", "outgoing", "initiator":
 		return "out"
+	default:
+		return ""
 	}
-	if listenPort > 0 && localPort == listenPort {
-		return "in"
+}
+
+func peerAddrKey(ip string, port int) string {
+	return ip + ":" + strconv.Itoa(port)
+}
+
+func handshakeDirMap(roles []peerEntry) map[string]string {
+	out := make(map[string]string, len(roles))
+	for _, p := range roles {
+		dir := normalizeObservedDir(p.Direction)
+		if p.IP == "" || (dir != "in" && dir != "out") {
+			continue
+		}
+		out[peerAddrKey(p.IP, p.Port)] = dir
 	}
-	return "out"
+	return out
+}
+
+func applyHandshakeDirs(list []peerEntry, roles map[string]string) {
+	for i := range list {
+		if dir, ok := roles[peerAddrKey(list[i].IP, list[i].Port)]; ok {
+			list[i].Direction = dir
+			continue
+		}
+		// Live sockets without a handshake role are unknown — never guess "in".
+		list[i].Direction = "unknown"
+	}
 }
 
 func skipPeerIP(ipStr string) bool {
@@ -339,22 +376,31 @@ func parsePeerEndpoint(s string) (ip string, port int, ok bool) {
 }
 
 func mergePeerBundles(snap peerBundle, fromLogs []peerEntry) peerBundle {
-	// A fresh snapshot (even empty) is the live kernel view. Logs are a
-	// fallback when the collector has not written yet, or as extra IPs
-	// only when the snapshot is missing.
+	return mergePeerBundlesWithRoles(snap, fromLogs, nil)
+}
+
+func mergePeerBundlesWithRoles(snap peerBundle, fromLogs, handshakeRoles []peerEntry) peerBundle {
+	// A fresh snapshot (even empty) is the live kernel view of connected
+	// sockets and RTT. Handshake role (initiator=out, responder=in) is
+	// joined by ip:port even while the snapshot is fresh. Logs are a
+	// fallback only when the collector has not written yet.
 	// Collector writes every 5s. 90s matches the tip "live" window in main.go
 	// so a brief stall does not flip the globe to stale log IPs.
 	const peerSnapshotFreshSeconds int64 = 90
+	roles := handshakeDirMap(handshakeRoles)
 	fresh := snap.Source != "" && (snap.AgeSec == nil || *snap.AgeSec < peerSnapshotFreshSeconds)
 	if fresh {
+		applyHandshakeDirs(snap.List, roles)
+		snap.Out, snap.In = countDirs(snap.List)
 		if len(snap.List) == 0 {
-			snap.Note = "Kernel TCP snapshot is live and currently empty (0 established P2P sockets)."
+			snap.Note = "No peers connected right now."
 		} else {
-			snap.Note = "Peer IPs from live kernel TCP sockets in the Amaru node container."
+			snap.Note = "Connected peers from live sockets. Direction comes from the handshake (outgoing vs incoming)."
 		}
 		return snap
 	}
 	if len(fromLogs) > 0 {
+		applyHandshakeDirs(fromLogs, roles)
 		outCnt, inCnt := countDirs(fromLogs)
 		return peerBundle{
 			List:   fromLogs,
@@ -362,17 +408,19 @@ func mergePeerBundles(snap peerBundle, fromLogs []peerEntry) peerBundle {
 			Out:    outCnt,
 			In:     inCnt,
 			Source: "amaru.ndjson",
-			Note:   "Peer IPs parsed from Amaru JSON logs (manager.peer.connect). Kernel snapshot not yet available.",
+			Note:   "Peer IPs parsed from Amaru logs while the live socket list is not yet available.",
 		}
 	}
 	if snap.Source != "" {
-		snap.Note = "Kernel TCP snapshot is stale or empty; no live peer IPs in recent Amaru logs either."
+		applyHandshakeDirs(snap.List, roles)
+		snap.Out, snap.In = countDirs(snap.List)
+		snap.Note = "Peer list is a few minutes old. Direction still uses the last known handshake when available."
 		return snap
 	}
 	return peerBundle{
 		List:   []peerEntry{},
 		Source: "",
-		Note:   "No live peer IPs yet. Waiting for kernel sockets (peers-snapshot.json) or Amaru connect log lines.",
+		Note:   "No live peers yet. Waiting for the node to connect.",
 	}
 }
 

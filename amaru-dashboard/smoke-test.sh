@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.3.0).
+# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.4.0).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -55,16 +55,20 @@ cat > "$DATA1/.idefy-node-info.json" <<'JSON'
 JSON
 cat > "$DATA1/logs/amaru.ndjson" <<'JSON'
 {"timestamp":"2026-12-25T12:00:00.000000Z","level":"INFO","fields":{"message":"node.run"},"target":"amaru::cli"}
-{"timestamp":"2026-12-25T12:00:01.000000Z","level":"INFO","fields":{"message":"tip.adopt","slot":141850432,"block_height":12840122,"adopt_kind":"roll_forward","epoch":651},"target":"amaru::node"}
+{"timestamp":"2026-12-25T12:00:01.000000Z","level":"INFO","fields":{"message":"tip.adopt","slot":141850412,"block_height":12840120,"adopt_kind":"roll_forward","epoch":651},"target":"amaru::node"}
+{"timestamp":"2026-12-25T12:00:21.000000Z","level":"INFO","fields":{"message":"tip.adopt","slot":141850432,"block_height":12840122,"adopt_kind":"roll_forward","epoch":651},"target":"amaru::node"}
 {"timestamp":"2026-12-25T12:00:02.000000Z","level":"INFO","fields":{"message":"peers","inbound":3,"outbound":11},"target":"amaru::network"}
 {"timestamp":"2026-12-25T12:00:03.000000Z","level":"INFO","fields":{"message":"manager.peer.connect","peer":"138.201.10.22:3001"},"target":"amaru::protocols"}
+{"timestamp":"2026-12-25T12:00:04.000000Z","level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"138.201.10.22:3001","conn_id":1,"role":"initiator","full_duplex":true,"advertisable":true,"n2n_version":14,"initiator_only_diffusion_mode":false,"peer_sharing":"Enabled"},"target":"amaru::protocols::manager::peer"}
+{"timestamp":"2026-12-25T12:00:05.000000Z","level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"54.81.20.11:3001","conn_id":2,"role":"initiator","full_duplex":true,"advertisable":true,"n2n_version":14,"initiator_only_diffusion_mode":false,"peer_sharing":"Enabled"},"target":"amaru::protocols::manager::peer"}
+{"timestamp":"2026-12-25T12:00:06.000000Z","level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"65.21.99.4:51200","conn_id":3,"role":"responder","full_duplex":true,"advertisable":false,"n2n_version":14,"initiator_only_diffusion_mode":false,"peer_sharing":"Disabled"},"target":"amaru::protocols::manager::peer"}
 JSON
 cat > "$DATA1/peers-snapshot.json" <<JSON
 {
   "collectedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "source": "proc_net_tcp",
   "peers": [
-    {"ip": "138.201.10.22", "port": 3001, "localPort": 45001, "direction": "out", "rttMs": null, "state": "established"},
+    {"ip": "138.201.10.22", "port": 3001, "localPort": 3001, "direction": "", "rttMs": null, "state": "established"},
     {"ip": "54.81.20.11", "port": 3001, "localPort": 45002, "direction": "out", "rttMs": 28.0, "state": "established"},
     {"ip": "65.21.99.4", "port": 51200, "localPort": 3001, "direction": "in", "state": "established"},
     {"ip": "127.0.0.1", "port": 3001, "localPort": 45003, "direction": "out"},
@@ -96,34 +100,48 @@ check "p2p outbound from live sockets" "2" "$(echo "$S" | j 'd["p2p"]["outbound"
 check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
 check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
 check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
-check "dashboard_version 0.3.0" "0.3.0" "$(echo "$S" | j 'd["dashboard_version"]')"
+check "dashboard_version 0.4.0" "0.4.0" "$(echo "$S" | j 'd["dashboard_version"]')"
 contains "HTML title Cardano Node Relay" "$HTML" "Cardano Node Relay"
-contains "HTML has Powered by Amaru (Rust)" "$HTML" "Powered by Amaru (Rust)"
-contains "HTML has 2 GiB RAM Mainnet Relay" "$HTML" "2 GiB RAM Mainnet Relay"
 contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
 contains "Globe toggle button" "$HTML" 'id="btnGlobe"'
 contains "P2P Orbit toggle button" "$HTML" 'id="btnOrbit"'
-contains "Block Flow toggle button" "$HTML" 'id="btnBlocks"'
+not_contains "no Block Flow tab" "$HTML" 'id="btnBlocks"'
 contains "Sovereign Earth canvas" "$HTML" 'id="globeCanvas"'
 contains "P2P Orbit SVG" "$HTML" 'id="orbitSvg"'
 contains "self-hosted d3" "$HTML" 'src="/vendor/d3.min.js"'
 contains "self-hosted topojson" "$HTML" 'src="/vendor/topojson-client.min.js"'
 contains "globe.js bundle" "$HTML" 'src="/globe.js"'
+contains "Latest Blocks strip" "$HTML" "Latest Blocks"
+contains "Settings Overview tab" "$HTML" 'data-tab="overview"'
+contains "Settings Connections tab" "$HTML" 'data-tab="connections"'
+contains "Settings Logs tab" "$HTML" 'data-tab="logs"'
+contains "diagnostic download" "$HTML" "Download diagnostic bundle"
 check "peerList length 3 (loopback/docker filtered)" "3" "$(echo "$S" | j 'len(d["peerList"])')"
 check "socketOutbound 2" "2" "$(echo "$S" | j 'd["socketOutbound"]')"
 check "socketInbound 1" "1" "$(echo "$S" | j 'd["socketInbound"]')"
+check "listen-port outbound is out via handshake" "out" "$(echo "$S" | j 'next(p["direction"] for p in d["peerList"] if p["ip"]=="138.201.10.22")')"
 check "peersSource proc_net_tcp" "proc_net_tcp" "$(echo "$S" | j 'd["peersSource"]')"
 check "Hetzner peer mapped FRA" "FRA" "$(echo "$S" | j 'next(p["code"] for p in d["peerList"] if p["ip"]=="138.201.10.22")')"
 check "inbound HEL peer" "in" "$(echo "$S" | j 'next(p["direction"] for p in d["peerList"] if p["ip"]=="65.21.99.4")')"
 check "no invented RTT on proc snapshot peer" "None" "$(echo "$S" | j 'next(p["rttMs"] for p in d["peerList"] if p["ip"]=="138.201.10.22")')"
 check "kept real ss RTT" "28" "$(echo "$S" | j 'int(next(p["rttMs"] for p in d["peerList"] if p["ip"]=="54.81.20.11"))')"
+check "recent_blocks present" "True" "$(echo "$S" | j 'len(d.get("recent_blocks") or [])>=1')"
 check "vendor countries atlas 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/vendor/countries-110m.json")"
 check "globe.js 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/globe.js")"
+check "/api/logs 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/api/logs")"
+check "/api/diagnostics 200" "200" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$P1/api/diagnostics")"
+DIAG=$(curl -s "http://127.0.0.1:$P1/api/diagnostics")
+contains "diagnostics includes status" "$DIAG" '"status"'
+contains "diagnostics includes amaru.ndjson" "$DIAG" "amaru.ndjson"
+not_contains "diagnostics omits env dump" "$DIAG" "os.Environ"
 contains "Settings button" "$HTML" 'id="btnSettings"'
 contains "Concept 4 obsidian token" "$HTML" "#0B0B0D"
 contains "Concept 4 vermilion token" "$HTML" "#FF4D2E"
 contains "v0.2.0 Preprod safety banner class" "$HTML" 'class="net-banner"'
 contains "v0.2.0 Preprod safety banner title" "$HTML" "Preprod Testnet — Not Mainnet"
+not_contains "Home has no engine tagline" "$HTML" "2 GiB RAM Mainnet Relay"
+not_contains "Home has no TCP 30002 pill id" "$HTML" 'id="pillP2P"'
+not_contains "Home has no LocalChainSync" "$HTML" "LocalChainSync"
 not_contains "Zero Google Fonts CDN" "$HTML" "fonts.googleapis.com"
 not_contains "Zero jsdelivr/unpkg CDN" "$HTML" "cdn.jsdelivr.net"
 not_contains "Zero external script src" "$HTML" '<script src="http'
@@ -158,16 +176,15 @@ check "bootstrap in progress" "True" "$(echo "$S2" | j 'd["bootstrap"]["in_progr
 check "bootstrap percent 40" "40" "$(echo "$S2" | j 'int(d["bootstrap"]["percent"])')"
 check "empty peerList during bootstrap" "0" "$(echo "$S2" | j 'len(d["peerList"])')"
 check "socketOutbound 0" "0" "$(echo "$S2" | j 'd["socketOutbound"]')"
-contains "HTML JS has Mainnet copy" "$H2" "This relay follows Cardano Mainnet"
+contains "HTML JS has Mainnet copy" "$H2" "This app follows Cardano Mainnet"
 contains "HTML JS has testnet warning path" "$H2" "This is not Mainnet."
-contains "honest node.socket callout" "$H2" "node.socket · not shipped yet"
+contains "About mentions node.socket" "$H2" "node.socket"
 contains "Sovereign Earth canvas" "$H2" 'id="globeCanvas"'
 contains "P2P Orbit SVG" "$H2" 'id="orbitSvg"'
 contains "warming pill on empty globe" "$H2" 'id="warmingPill"'
-contains "live peer list" "$H2" 'id="plist"'
-contains "engine line is network-aware" "$H2" "engineLine"
+contains "settings peer list" "$H2" 'id="plist"'
 contains "settings intro is network-aware" "$H2" 'id="mIntro"'
-contains "bootstrap percent row" "$H2" 'id="bootPct"'
+contains "bootstrap progress on Home" "$H2" 'id="bootWrap"'
 
 echo
 echo "Passed: $PASS  Failed: $FAIL"

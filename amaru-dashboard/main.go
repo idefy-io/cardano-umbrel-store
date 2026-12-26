@@ -1,4 +1,4 @@
-// IDEFY Cardano Node Relay - status dashboard (v0.3.0).
+// IDEFY Cardano Node Relay - status dashboard (v0.4.0).
 // Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay:
 // Sovereign Earth globe + P2P Orbit, 100% offline GeoIP, live kernel TCP
 // peer sockets (zero fake peers), Amaru JSON logs, and a TCP probe.
@@ -27,7 +27,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.3.0"
+const dashboardVersion = "0.4.0"
 
 var startedAt = time.Now()
 
@@ -171,15 +171,18 @@ type status struct {
 	Network          networkBadge   `json:"network"`
 	State            string         `json:"state"`
 	StateDetail      string         `json:"state_detail"`
+	StateLabel       string         `json:"state_label"`
 	Image            string         `json:"image"`
 	ImageDigest      string         `json:"image_digest,omitempty"`
 	AmaruVersion     string         `json:"amaru_version"`
 	AmaruBinVersion  string         `json:"amaru_bin_version,omitempty"`
 	UptimeSeconds    int64          `json:"dashboard_uptime_seconds"`
+	NodeUptimeSec    int64          `json:"uptime_seconds"`
 	GeneratedAt      string         `json:"generated_at"`
 	NodePhase        string         `json:"node_phase,omitempty"`
 	Bootstrap        bootstrapInfo  `json:"bootstrap"`
 	Tip              tipInfo        `json:"tip"`
+	RecentBlocks     []adoptedBlock `json:"recent_blocks"`
 	P2P              p2pInfo        `json:"p2p"`
 	Disk             diskInfo       `json:"disk"`
 	Capabilities     capabilityInfo `json:"capabilities"`
@@ -191,6 +194,7 @@ type status struct {
 	MedianRttMs      *float64       `json:"medianRttMs"`
 	SocketOutbound   int            `json:"socketOutbound"`
 	SocketInbound    int            `json:"socketInbound"`
+	UnknownPeers     int            `json:"unknownPeers"`
 	PeersSnapshotAge *int64         `json:"peersSnapshotAgeSeconds"`
 	PeersSource      string         `json:"peersSource,omitempty"`
 }
@@ -298,7 +302,8 @@ func (s *server) buildStatus() status {
 	rset := s.loadSettings()
 	snap := loadPeerSnapshot(s.cfg.peersPath, s.cfg.listenPort)
 	fromLogs := enrichLogPeers(s.logs.peers())
-	bundle := mergePeerBundles(snap, fromLogs)
+	roles := enrichLogPeers(s.logs.handshakeRoles())
+	bundle := mergePeerBundlesWithRoles(snap, fromLogs, roles)
 
 	amaruVer := s.cfg.amaruVer
 	binVer := strings.TrimSpace(info.AmaruBinVersion)
@@ -312,29 +317,37 @@ func (s *server) buildStatus() status {
 	}
 
 	state := "starting"
-	detail := "Waiting for Amaru files on the data volume."
+	detail := "Waiting for the node to write its first files."
+	label := "Starting"
 	switch {
 	case info.Phase == "bootstrap_failed":
 		state = "bootstrap_failed"
-		detail = "Mithril bootstrap exited with an error. See the bootstrap log."
+		label = "Bootstrap failed"
+		detail = "The first-run snapshot download did not finish. Open Settings → Logs for details; the node will retry on the next start."
 	case boot.InProgress:
 		state = "bootstrapping"
-		detail = "First boot: downloading and importing Mithril-derived snapshots. This is skipped on later restarts."
+		label = "Starting up"
+		detail = "First start: downloading a snapshot of the chain so this node can catch up faster. Later restarts skip this step."
 	case !marker && !boot.Complete:
 		state = "waiting"
-		detail = "No bootstrap marker and no chain/ledger store yet."
+		label = "Waiting"
+		detail = "The node has not finished its first-run setup yet."
 	case !p2pOK && ready:
 		state = "unreachable"
-		detail = "Bootstrap finished but the node-to-node port is not accepting connections yet."
+		label = "Starting"
+		detail = "Setup finished, but the node is not accepting peer connections yet."
 	case tip.Slot != nil && tip.AgeSeconds != nil && *tip.AgeSeconds <= 90:
 		state = "live"
-		detail = "Tip updates are arriving in Amaru logs (within ~90s of the last adopted block)."
+		label = "Synced"
+		detail = "This node is following the chain. A new block was adopted recently."
 	case tip.Slot != nil:
 		state = "syncing"
-		detail = "Amaru is running and adopting blocks; the last observed tip is older than ~90s, so catch-up may still be in progress."
+		label = "Catching up"
+		detail = "The node is running and adopting blocks, but the latest block is a couple of minutes old — it may still be catching up."
 	default:
 		state = "running"
-		detail = "Amaru is running. No tip line has been observed in JSON logs yet — the dashboard will not invent one."
+		label = "Running"
+		detail = "The node is running. The first block has not been observed yet."
 	}
 
 	inFromLogs := s.logs.inbound()
@@ -354,18 +367,32 @@ func (s *server) buildStatus() status {
 		Inbound:        inVal,
 		Outbound:       outVal,
 		PeerNote:       bundle.Note,
-		SharingDefault: "Amaru peer-sharing defaults to on (AMARU_PEERS_SHARING=true).",
+		SharingDefault: "Outgoing connections work automatically without router changes. Incoming connections need TCP 3001 forwarded to your Umbrel on port 30002.",
 		Source:         bundle.Source,
 	}
 	if p2p.PeerNote == "" {
-		p2p.PeerNote = "Live peer IPs come from kernel TCP sockets in the Amaru node container (peers-snapshot.json) and, if that file is missing, from Amaru connect log lines. RTT is shown only when ss reports it; otherwise —."
+		p2p.PeerNote = "Connected peers are live sockets. Outgoing vs incoming uses the handshake role, not the local port."
 	}
 
 	notes := []string{
-		"Telemetry is read from the Amaru data volume, a kernel TCP peer snapshot, and a TCP probe of node:3001. Empty fields mean the value has not been observed, not zero.",
-		"Peer arcs are real remote endpoints only. RTT and LocalChainSync CBOR are omitted (—) when Amaru does not expose them.",
-		"RAM for the Amaru process is not published on an HTTP endpoint in this release, so it is not shown.",
-		"OpenTelemetry/Prometheus scraping is off in this app (no collector sidecar). Enable AMARU_LOG_OTLP later if you add a collector.",
+		"Empty fields mean the value has not been observed yet, not zero.",
+		"Peer pins on the globe are real remote addresses. Latency is shown only when the node reports it.",
+		"This is a pure P2P relay — not a stake pool, and it holds no signing keys.",
+	}
+
+	unknownPeers := 0
+	for _, p := range bundle.List {
+		if p.Direction != "in" && p.Direction != "out" {
+			unknownPeers++
+		}
+	}
+
+	nodeUptime := int64(time.Since(startedAt).Seconds())
+	if ts, err := time.Parse(time.RFC3339, strings.TrimSpace(info.WrittenAt)); err == nil && !ts.IsZero() {
+		u := int64(time.Since(ts).Seconds())
+		if u >= 0 {
+			nodeUptime = u
+		}
 	}
 
 	hot := ptrInt64(len(bundle.List))
@@ -384,15 +411,18 @@ func (s *server) buildStatus() status {
 		Network:          badge,
 		State:            state,
 		StateDetail:      detail,
+		StateLabel:       label,
 		Image:            "ghcr.io/pragma-org/amaru:" + imageTag,
 		ImageDigest:      digest,
 		AmaruVersion:     amaruVer,
 		AmaruBinVersion:  binVer,
 		UptimeSeconds:    int64(time.Since(startedAt).Seconds()),
+		NodeUptimeSec:    nodeUptime,
 		GeneratedAt:      time.Now().UTC().Format(time.RFC3339),
 		NodePhase:        info.Phase,
 		Bootstrap:        boot,
 		Tip:              tip,
+		RecentBlocks:     s.logs.blocks(),
 		P2P:              p2p,
 		Disk:             disk,
 		Capabilities: capabilityInfo{
@@ -400,9 +430,9 @@ func (s *server) buildStatus() status {
 			BlockProducer:     false,
 			NodeSocket:        false,
 			SubmitAPI:         false,
-			Summary:           "Pure P2P Cardano relay. Not a stake pool. No signing keys on this box.",
-			BlockProducerNote: "Amaru can forge when given KES, VRF, and an operational certificate. This Umbrel app does not mount those keys. Block production will be offered here only if a later store revision opts into it.",
-			NodeSocketNote:    "Node-to-Client node.socket is not shipped in Amaru v" + amaruVer + ". When Amaru exposes it, a later store revision will mount it under data/amaru.",
+			Summary:           "Pure P2P relay — not a stake pool, no signing keys.",
+			BlockProducerNote: "This app does not produce blocks and does not store pool signing keys.",
+			NodeSocketNote:    "A local node.socket for other Cardano tools is not shipped by Amaru yet.",
 		},
 		RecentLogLines: recent,
 		Notes:          notes,
@@ -417,6 +447,7 @@ func (s *server) buildStatus() status {
 		MedianRttMs:      bundle.Median,
 		SocketOutbound:   bundle.Out,
 		SocketInbound:    bundle.In,
+		UnknownPeers:     unknownPeers,
 		PeersSnapshotAge: bundle.AgeSec,
 		PeersSource:      bundle.Source,
 	}
@@ -618,6 +649,8 @@ func main() {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 		}
 	})
+	mux.HandleFunc("/api/logs", s.handleGetLogs)
+	mux.HandleFunc("/api/diagnostics", s.handleGetDiagnostics)
 
 	sub, err := fs.Sub(webFS, "web")
 	if err != nil {

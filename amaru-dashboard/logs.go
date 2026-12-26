@@ -15,32 +15,54 @@ import (
 )
 
 const (
-	logTailMax     = 256 * 1024
-	recentLogMax   = 12
-	recentLogChars = 240
+	logTailMax      = 256 * 1024
+	recentLogMax    = 12
+	recentLogChars  = 240
+	recentBlockMax  = 16
+	apiLogTailMax   = 400
+	apiLogCharLimit = 4000
 )
 
 type observedPeer struct {
 	IP        string
 	Port      int
 	Direction string
+	ConnID    string
+	Kind      string // "handshake" | "connect"
 	SeenAt    time.Time
+}
+
+type adoptedBlock struct {
+	Height     *int64 `json:"height,omitempty"`
+	Slot       *int64 `json:"slot,omitempty"`
+	Epoch      *int64 `json:"epoch,omitempty"`
+	AdoptKind  string `json:"adopt_kind,omitempty"`
+	ObservedAt string `json:"observed_at,omitempty"`
+	AgeSeconds *int64 `json:"age_seconds,omitempty"`
 }
 
 type logTailer struct {
 	path string
 
-	mu          sync.Mutex
-	lastTip     tipInfo
-	inCount     *int64
-	outCount    *int64
-	recentLines []string
-	offset      int64
-	livePeers   map[string]observedPeer
+	mu              sync.Mutex
+	lastTip         tipInfo
+	inCount         *int64
+	outCount        *int64
+	recentLines     []string
+	offset          int64
+	livePeers       map[string]observedPeer
+	handshakeByConn map[string]observedPeer
+	handshakeByPeer map[string]observedPeer
+	recentBlocks    []adoptedBlock
 }
 
 func newLogTailer(path string) *logTailer {
-	return &logTailer{path: path, livePeers: make(map[string]observedPeer)}
+	return &logTailer{
+		path:            path,
+		livePeers:       make(map[string]observedPeer),
+		handshakeByConn: make(map[string]observedPeer),
+		handshakeByPeer: make(map[string]observedPeer),
+	}
 }
 
 func (t *logTailer) loop(ctx context.Context) {
@@ -115,6 +137,47 @@ func (t *logTailer) peers() []observedPeer {
 		out = append(out, p)
 	}
 	return out
+}
+
+func (t *logTailer) handshakeRoles() []observedPeer {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	out := make([]observedPeer, 0, len(t.handshakeByPeer))
+	for _, p := range t.handshakeByPeer {
+		out = append(out, p)
+	}
+	return out
+}
+
+func (t *logTailer) blocks() []adoptedBlock {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	out := make([]adoptedBlock, len(t.recentBlocks))
+	copy(out, t.recentBlocks)
+	now := time.Now().UTC()
+	for i := range out {
+		out[i].AgeSeconds = ageSeconds(out[i].ObservedAt, now)
+	}
+	return out
+}
+
+func ageSeconds(observedAt string, now time.Time) *int64 {
+	if observedAt == "" {
+		return nil
+	}
+	var ts time.Time
+	var err error
+	if ts, err = time.Parse(time.RFC3339Nano, observedAt); err != nil {
+		ts, err = time.Parse(time.RFC3339, observedAt)
+	}
+	if err != nil {
+		return nil
+	}
+	a := int64(now.Sub(ts).Seconds())
+	if a < 0 {
+		a = 0
+	}
+	return &a
 }
 
 func (t *logTailer) scan(fromEnd bool) {
@@ -216,6 +279,13 @@ func (t *logTailer) ingestLine(line string) {
 		}
 		t.mu.Lock()
 		t.lastTip = tip
+		t.recordAdoptedBlockLocked(adoptedBlock{
+			Height:     height,
+			Slot:       slot,
+			Epoch:      epoch,
+			AdoptKind:  kind,
+			ObservedAt: tip.ObservedAt,
+		})
 		t.mu.Unlock()
 	}
 
@@ -234,33 +304,167 @@ func (t *logTailer) ingestLine(line string) {
 }
 
 func (t *logTailer) ingestPeerEvent(hay string, flat map[string]any, rawLine string) {
-	kind := classifyPeerLog(hay)
-	if kind == peerLogIgnore {
-		return
+	level := strings.ToLower(firstString(flat, "level", "fields.level"))
+	msg := strings.ToLower(firstString(flat, "fields.message", "message", "span.name"))
+	if hay == "" {
+		hay = msg
 	}
+	connID := firstConnID(flat)
 	addr := firstString(flat, "peer", "fields.peer", "remote", "fields.remote", "addr", "fields.addr", "endpoint", "fields.endpoint")
 	if addr == "" {
 		addr = peerAddrFromText(rawLine)
 	}
-	ip, port, ok := parsePeerEndpoint(addr)
-	if !ok || skipPeerIP(ip) {
+	ip, port, parsed := parsePeerEndpoint(addr)
+	if parsed && skipPeerIP(ip) {
+		ip, port, parsed = "", 0, false
+	}
+
+	if strings.Contains(msg, "handshake_completed") || strings.Contains(hay, "handshake_completed") {
+		if level != "" && level != "info" {
+			return
+		}
+		if !parsed {
+			return
+		}
+		role := strings.ToLower(firstString(flat, "role", "fields.role"))
+		dir := dirFromHandshakeRole(role)
+		if dir == "" {
+			return
+		}
+		t.storeHandshake(ip, port, connID, dir)
 		return
 	}
-	dir := "out"
-	if strings.Contains(hay, "inbound") || strings.Contains(hay, "incoming") || strings.Contains(hay, "accepted") || strings.Contains(hay, "accept") {
-		dir = "in"
+
+	kind := classifyPeerLog(hay)
+	if kind == peerLogIgnore {
+		return
 	}
-	key := ip + ":" + strconv.Itoa(port) + ":" + dir
+
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	t.ensurePeerMapsLocked()
+	if kind == peerLogDown {
+		t.clearPeerLocked(ip, port, connID)
+		return
+	}
+	if !parsed {
+		return
+	}
+	dir := normalizeObservedDir(firstString(flat, "role", "fields.role", "direction", "fields.direction"))
+	if dir == "" {
+		if strings.Contains(hay, "inbound") || strings.Contains(hay, "incoming") || strings.Contains(hay, "accepted") {
+			dir = "in"
+		} else if strings.Contains(hay, "outbound") || strings.Contains(hay, "outgoing") || strings.Contains(hay, "connect") {
+			dir = "out"
+		}
+	}
+	key := peerAddrKey(ip, port) + ":" + dir
+	t.livePeers[key] = observedPeer{
+		IP:        ip,
+		Port:      port,
+		Direction: dir,
+		ConnID:    connID,
+		Kind:      "connect",
+		SeenAt:    time.Now().UTC(),
+	}
+}
+
+func dirFromHandshakeRole(role string) string {
+	switch strings.ToLower(strings.TrimSpace(role)) {
+	case "initiator":
+		return "out"
+	case "responder":
+		return "in"
+	default:
+		return ""
+	}
+}
+
+func firstConnID(flat map[string]any) string {
+	if s := firstString(flat, "conn_id", "fields.conn_id"); s != "" {
+		return s
+	}
+	if n := firstInt(flat, "conn_id", "fields.conn_id"); n != nil {
+		return strconv.FormatInt(*n, 10)
+	}
+	return ""
+}
+
+func (t *logTailer) ensurePeerMapsLocked() {
 	if t.livePeers == nil {
 		t.livePeers = make(map[string]observedPeer)
 	}
-	if kind == peerLogDown {
-		delete(t.livePeers, key)
+	if t.handshakeByConn == nil {
+		t.handshakeByConn = make(map[string]observedPeer)
+	}
+	if t.handshakeByPeer == nil {
+		t.handshakeByPeer = make(map[string]observedPeer)
+	}
+}
+
+func (t *logTailer) storeHandshake(ip string, port int, connID, dir string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.ensurePeerMapsLocked()
+	p := observedPeer{
+		IP:        ip,
+		Port:      port,
+		Direction: dir,
+		ConnID:    connID,
+		Kind:      "handshake",
+		SeenAt:    time.Now().UTC(),
+	}
+	peerKey := peerAddrKey(ip, port)
+	t.handshakeByPeer[peerKey] = p
+	if connID != "" {
+		t.handshakeByConn[connID] = p
+	}
+	liveKey := peerKey + ":" + dir
+	t.livePeers[liveKey] = p
+}
+
+func (t *logTailer) clearPeerLocked(ip string, port int, connID string) {
+	t.ensurePeerMapsLocked()
+	if connID != "" {
+		if p, ok := t.handshakeByConn[connID]; ok {
+			delete(t.handshakeByConn, connID)
+			delete(t.handshakeByPeer, peerAddrKey(p.IP, p.Port))
+			ip, port = p.IP, p.Port
+		}
+	}
+	if ip != "" {
+		k := peerAddrKey(ip, port)
+		if p, ok := t.handshakeByPeer[k]; ok {
+			delete(t.handshakeByPeer, k)
+			if p.ConnID != "" {
+				delete(t.handshakeByConn, p.ConnID)
+			}
+		}
+		for key, p := range t.livePeers {
+			if p.IP == ip && p.Port == port {
+				delete(t.livePeers, key)
+			}
+		}
+	}
+}
+
+func (t *logTailer) recordAdoptedBlockLocked(b adoptedBlock) {
+	if b.Height == nil && b.Slot == nil {
 		return
 	}
-	t.livePeers[key] = observedPeer{IP: ip, Port: port, Direction: dir, SeenAt: time.Now().UTC()}
+	if len(t.recentBlocks) > 0 {
+		last := t.recentBlocks[0]
+		sameHeight := b.Height != nil && last.Height != nil && *b.Height == *last.Height
+		sameSlot := b.Slot != nil && last.Slot != nil && *b.Slot == *last.Slot
+		if sameHeight || (b.Height == nil && sameSlot) {
+			t.recentBlocks[0] = b
+			return
+		}
+	}
+	t.recentBlocks = append([]adoptedBlock{b}, t.recentBlocks...)
+	if len(t.recentBlocks) > recentBlockMax {
+		t.recentBlocks = t.recentBlocks[:recentBlockMax]
+	}
 }
 
 type peerLogKind int
@@ -282,12 +486,14 @@ func classifyPeerLog(hay string) peerLogKind {
 	if strings.Contains(hay, "connect_failed") || strings.Contains(hay, "connect.failed") ||
 		strings.Contains(hay, "disconnect") || strings.Contains(hay, "disconnected") ||
 		strings.Contains(hay, "peer.closed") || strings.Contains(hay, "connection_closed") ||
-		strings.Contains(hay, "peer.dropped") {
+		strings.Contains(hay, "peer.dropped") || strings.Contains(hay, "connection_died") ||
+		strings.Contains(hay, "duplicate_terminated") || strings.Contains(hay, "inbound_idle") ||
+		strings.Contains(hay, "close_failed") {
 		return peerLogDown
 	}
-	if strings.Contains(hay, "manager.peer.connect") || strings.Contains(hay, "peer.connect") ||
-		strings.Contains(hay, "peer.connected") || strings.Contains(hay, "peer.established") ||
-		strings.Contains(hay, "inbound.connected") {
+	if strings.Contains(hay, "handshake_completed") || strings.Contains(hay, "manager.peer.connect") ||
+		strings.Contains(hay, "peer.connect") || strings.Contains(hay, "peer.connected") ||
+		strings.Contains(hay, "peer.established") || strings.Contains(hay, "inbound.connected") {
 		return peerLogUp
 	}
 	return peerLogIgnore
@@ -332,7 +538,45 @@ func (t *logTailer) ingestTextTip(line string) {
 	}
 	t.mu.Lock()
 	t.lastTip = tip
+	t.recordAdoptedBlockLocked(adoptedBlock{
+		Height:     tip.Height,
+		Slot:       tip.Slot,
+		Epoch:      tip.Epoch,
+		ObservedAt: tip.ObservedAt,
+	})
 	t.mu.Unlock()
+}
+
+func readLogTailLines(path string, maxLines int) []string {
+	if maxLines <= 0 {
+		maxLines = apiLogTailMax
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || len(b) == 0 {
+		return nil
+	}
+	if len(b) > logTailMax {
+		b = b[len(b)-logTailMax:]
+		if i := bytes.IndexByte(b, '\n'); i >= 0 && i+1 < len(b) {
+			b = b[i+1:]
+		}
+	}
+	raw := strings.Split(string(b), "\n")
+	out := make([]string, 0, maxLines)
+	for i := len(raw) - 1; i >= 0 && len(out) < maxLines; i-- {
+		line := strings.TrimSpace(strings.ReplaceAll(raw[i], "\r", ""))
+		if line == "" {
+			continue
+		}
+		if len(line) > apiLogCharLimit {
+			line = line[:apiLogCharLimit] + "…"
+		}
+		out = append(out, line)
+	}
+	for i, j := 0, len(out)-1; i < j; i, j = i+1, j-1 {
+		out[i], out[j] = out[j], out[i]
+	}
+	return out
 }
 
 func flattenJSON(prefix string, v any, out map[string]any) {
