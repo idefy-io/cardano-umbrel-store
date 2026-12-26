@@ -26,7 +26,7 @@ dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.1.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.2.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -123,13 +123,13 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **source** is v0.2.0 (Concept 4 chrome, Cardano Node Relay naming). Compose still pins the verified **0.1.0** multi-arch index until the follow-up digest-pin PR after `Publish Amaru dashboard` tags `0.2.0` (same pattern as Haskell relay PR #31 → #32):
+Dashboard **v0.2.0** (Concept 4 chrome, Cardano Node Relay naming) is published and digest-pinned. Verified from [Publish Amaru dashboard run 51874187524](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51874187524) (`success` on `734d9c3`):
 
 ```
-ghcr.io/idefy-io/amaru-dashboard:0.1.0@sha256:cca4add1d33f33324fa835cbcb2a1ac292570bb20940db20ced752bbdad2b5e2
+ghcr.io/idefy-io/amaru-dashboard:0.2.0@sha256:59cd43568582beac08aabf97a993c2cbd100a0e154d7bd9d679a35ac4990d4fa
 ```
 
-After that publish, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml` as `:0.2.0@sha256:…`. Keep the GHCR package **public**.
+Keep the GHCR package **public**.
 
 Local checks:
 
