@@ -1,6 +1,6 @@
 # IDEFY Midnight Proof Server
 
-Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md) after this app lands on `main`. Store id is `idefy-midnight-proof-server`. The dashboard image is published on merge; pin its digest in a follow-up PR.
+Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md). Store id is `idefy-midnight-proof-server`. The dashboard image is published and digest-pinned.
 
 This app runs [Midnight Proof Server 9.0.2](https://docs.midnight.network/guides/local-proving) (Ledger 9) on Umbrel port **3205**, with the proving HTTP API on host **TCP 6300**.
 
@@ -25,7 +25,7 @@ dashboard  ── GET ──►  proof-server:6300 /version
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `proof-server` | `midnightntwrk/proof-server:9.0.2` (digest-pinned in `docker-compose.yml`) | 4 GiB RAM, 2 CPU | `data/zk-params` → `/var/cache/midnight/zk-params` |
-| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.0` (tag-only until first publish) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
+| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.0` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
 
 The upstream proof-server entrypoint is unchanged. The dashboard polls the public telemetry endpoints and tails its own probe log. It never wraps the proving process and never reads request bodies.
 
@@ -86,4 +86,10 @@ Verified anonymously from `registry-1.docker.io` on 26 Dec 2026
 
 Also published as `ghcr.io/midnight-ntwrk/proof-server:9.0.2` with the same index digest (Midnight Ledger `proof-server-9.0.2` release).
 
-The companion dashboard is **not** digest-pinned in this first scaffold. After merge, [publish-proof-server-dashboard.yml](../.github/workflows/publish-proof-server-dashboard.yml) builds `ghcr.io/idefy-io/proof-server-dashboard:0.1.0`; copy `steps.build.outputs.digest` into `docker-compose.yml` in a follow-up PR.
+Dashboard **v0.1.0** is published and digest-pinned. Verified from [Publish proof-server dashboard run 51959802088](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51959802088) (`success` on `c268032`):
+
+```
+ghcr.io/idefy-io/proof-server-dashboard:0.1.0@sha256:2325c18b3610a23aa9a93456beb35dcb37363bae2b82430488b92887d7cc1fb0
+```
+
+After a later dashboard rebuild, copy `steps.build.outputs.digest` from the job summary into `docker-compose.yml`. Keep the GHCR package **public**.
