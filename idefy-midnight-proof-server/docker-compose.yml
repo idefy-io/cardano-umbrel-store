@@ -50,12 +50,14 @@ services:
       start_period: 15m
 
   dashboard:
-    # Proof Server dashboard v0.1.0. Built by
+    # Proof Server dashboard v0.1.0. Pins the verified 0.1.0 multi-arch GHCR
+    # index (linux/amd64 + linux/arm64) from
     # .github/workflows/publish-proof-server-dashboard.yml
-    # Pin the verified multi-arch index digest from that workflow's job
-    # summary after the first publish on main (same chicken-egg as the
-    # initial idefy-amaru-relay scaffold in PR #33).
-    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.0
+    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51959802088
+    # index sha256:2325c18b3610a23aa9a93456beb35dcb37363bae2b82430488b92887d7cc1fb0
+    #   linux/amd64 sha256:cd7568400a61f4a337b468cbc69c193588d1eafb8a67802960f94edb4822147e
+    #   linux/arm64 sha256:ee25a5b29d8cbe7f2f972600798ceb6761f29ee6587f3e670e3eb5d5bd1f6d64
+    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.0@sha256:2325c18b3610a23aa9a93456beb35dcb37363bae2b82430488b92887d7cc1fb0
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m

@@ -56,8 +56,8 @@ releaseNotes: >-
 
   - Host HTTP API on TCP 6300; dashboard on Umbrel port 3205 behind login.
 
-  - Companion dashboard v0.1.0 (tag-only until the first GHCR publish on
-  main; a follow-up PR will pin the verified digest).
+  - Companion dashboard v0.1.0, pinned by verified multi-arch GHCR index
+  digest (linux/amd64 + linux/arm64).
 developer: IDEFY
 website: https://docs.midnight.network/guides/local-proving
 dependencies: []
