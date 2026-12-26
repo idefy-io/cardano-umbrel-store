@@ -8,26 +8,26 @@ This app runs [PRAGMA Amaru](https://github.com/pragma-org/amaru) (`v10.11.20261
 
 ```
 umbrel app_proxy (port 3204, Umbrel login required)
-        │
+        │ APP_HOST=idefy-amaru-relay_node_1  APP_PORT=3204
         ▼
-dashboard  ── reads ──►  /amaru-data/.idefy-node-info.json
-(amaru-dashboard, Go,        /amaru-data/.idefy-bootstrap.log
- Concept 4 globe, :3204)     /amaru-data/logs/amaru.ndjson
-                             /amaru-data/peers-snapshot.json (ss /proc/net/tcp)
-                             + TCP probe node:3001
-                                  │
-                                  ▼
-                     node: Amaru v10.11.20261224
-                     ghcr.io/pragma-org/amaru (digest-pinned)
-                     first boot: `amaru node bootstrap` (Mithril-derived snapshots)
-                     then:         `amaru node run --network=mainnet`
-                     P2P listen 0.0.0.0:3001  (host 30002)
+node network namespace (dashboard uses network_mode: service:node)
+  dashboard :3204 ── NETLINK_SOCK_DIAG (kernel TCP RTT, live sockets)
+                  ── TCP probe 127.0.0.1:3001
+                  ── reads /amaru-data/.idefy-node-info.json
+                             /amaru-data/.idefy-bootstrap.log
+                             /amaru-data/logs/amaru.ndjson
+                             /amaru-data/peers-snapshot.json (fallback)
+  node: Amaru v10.11.20261224
+        ghcr.io/pragma-org/amaru (digest-pinned)
+        first boot: `amaru node bootstrap` (Mithril-derived snapshots)
+        then:         `amaru node run --network=mainnet`
+        P2P listen 0.0.0.0:3001  (host 30002 only; 3204 is not published)
 ```
 
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.1` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.2` (tag-only until the follow-up digest pin) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -58,7 +58,7 @@ Preprod (if you switch `AMARU_NETWORK`) uses `chain.preprod.db` and `ledger.prep
    - **Complete stores already on disk:** skips bootstrap, even if the Amaru image tag changed.
    - **Partial dirs (no RocksDB `CURRENT`):** deletes only the incomplete chain/ledger dirs (keeps `snapshots/`) and bootstraps again.
 3. `exec amaru node run --network=$AMARU_NETWORK --tui=false`, with a 5s kernel TCP collector writing `peers-snapshot.json` (ss if present, else `/proc/net/tcp`).
-4. The Go dashboard serves the UI on `:3204` behind the Umbrel proxy. Sovereign Earth and P2P Orbit plot **live** remote peer IPs from that snapshot (and Amaru `manager.peer.connect` log lines if the snapshot is not yet available). It never invents a tip, peer IP, RTT, or RAM figure.
+4. The Go dashboard shares the node's network namespace (`network_mode: service:node`) and serves the UI on `:3204` behind the Umbrel proxy (`APP_HOST` is the node container). Sovereign Earth and P2P Orbit plot **live** remote peer IPs from `NETLINK_SOCK_DIAG` (kernel `tcpi_rtt`) when that dump sees sockets, falling back to `peers-snapshot.json` and Amaru `manager.peer.connect` log lines. Direction still comes from `handshake_completed` role. It never invents a tip, peer IP, RTT, or RAM figure. Host publish is only `30002:3001/tcp`.
 
 Amaru does not expose a native Prometheus HTTP port. Metrics go out over OpenTelemetry/OTLP when `AMARU_LOG_OTLP` is set (off here, to avoid a collector sidecar on a 16 GB Umbrel). The dashboard therefore tails JSON logs.
 
@@ -125,17 +125,17 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **v0.4.1** (Globe and Orbit pulses now animate block data flow:
-upstream outbound peers flow into your relay; downstream inbound peers flow
-out from your relay) is published and digest-pinned. Verified from
-[Publish Amaru dashboard run 51964579471](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51964579471)
+Dashboard **v0.4.2** is tag-only in `docker-compose.yml` until it is published
+on `main`. After publish, copy `steps.build.outputs.digest` from the job
+summary into `docker-compose.yml` and bump `umbrel-app.yml` to **10.11.20261224-6**.
+Keep the GHCR package **public**. Do not invent a digest.
+
+v0.4.1 (superseded) was pinned from [Publish Amaru dashboard run 51964579471](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51964579471)
 (`success` on `0ba7f14`):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.4.1@sha256:9748bdc8880f3e42401f29c88062b658b0d78be0b5710bae0842d5d00ac5e494
 ```
-
-Keep the GHCR package **public**.
 
 Local checks:
 

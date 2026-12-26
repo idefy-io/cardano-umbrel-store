@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.4.1).
+# Smoke test for the IDEFY Cardano Node Relay dashboard (v0.4.2).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -100,7 +100,7 @@ check "p2p outbound from live sockets" "2" "$(echo "$S" | j 'd["p2p"]["outbound"
 check "capabilities relay" "True" "$(echo "$S" | j 'd["capabilities"]["relay_p2p"]')"
 check "capabilities not producer" "False" "$(echo "$S" | j 'd["capabilities"]["block_producer"]')"
 check "capabilities no node.socket" "False" "$(echo "$S" | j 'd["capabilities"]["node_socket"]')"
-check "dashboard_version 0.4.1" "0.4.1" "$(echo "$S" | j 'd["dashboard_version"]')"
+check "dashboard_version 0.4.2" "0.4.2" "$(echo "$S" | j 'd["dashboard_version"]')"
 contains "HTML title Cardano Node Relay" "$HTML" "Cardano Node Relay"
 contains "HTML has official IDEFY The Break SVG" "$HTML" 'viewBox="0 0 155 338"'
 contains "Globe toggle button" "$HTML" 'id="btnGlobe"'

@@ -1,7 +1,8 @@
-// IDEFY Cardano Node Relay - status dashboard (v0.4.1).
+// IDEFY Cardano Node Relay - status dashboard (v0.4.2).
 // Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay:
 // Sovereign Earth globe + P2P Orbit, 100% offline GeoIP, live kernel TCP
-// peer sockets (zero fake peers), Amaru JSON logs, and a TCP probe.
+// peer sockets via NETLINK_SOCK_DIAG (zero fake peers), Amaru JSON logs,
+// and a TCP probe.
 package main
 
 import (
@@ -27,7 +28,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.4.1"
+const dashboardVersion = "0.4.2"
 
 var startedAt = time.Now()
 
@@ -303,7 +304,8 @@ func (s *server) buildStatus() status {
 	snap := loadPeerSnapshot(s.cfg.peersPath, s.cfg.listenPort)
 	fromLogs := enrichLogPeers(s.logs.peers())
 	roles := enrichLogPeers(s.logs.handshakeRoles())
-	bundle := mergePeerBundlesWithRoles(snap, fromLogs, roles)
+	live := collectNetlinkRTT()
+	bundle := pickPeerBundle(live, snap, fromLogs, roles)
 
 	amaruVer := s.cfg.amaruVer
 	binVer := strings.TrimSpace(info.AmaruBinVersion)
@@ -376,7 +378,7 @@ func (s *server) buildStatus() status {
 
 	notes := []string{
 		"Empty fields mean the value has not been observed yet, not zero.",
-		"Peer pins on the globe are real remote addresses. Latency is shown only when the node reports it.",
+		"Peer pins on the globe are real remote addresses. Latency is kernel TCP RTT when NETLINK_SOCK_DIAG can see the node's sockets.",
 		"This is a pure P2P relay — not a stake pool, and it holds no signing keys.",
 	}
 
