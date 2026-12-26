@@ -50,21 +50,18 @@ services:
       start_period: 15m
 
   dashboard:
-    # Proof Server dashboard v0.1.0. Pins the verified 0.1.0 multi-arch GHCR
-    # index (linux/amd64 + linux/arm64) from
-    # .github/workflows/publish-proof-server-dashboard.yml
-    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51959802088
-    # index sha256:2325c18b3610a23aa9a93456beb35dcb37363bae2b82430488b92887d7cc1fb0
-    #   linux/amd64 sha256:cd7568400a61f4a337b468cbc69c193588d1eafb8a67802960f94edb4822147e
-    #   linux/arm64 sha256:ee25a5b29d8cbe7f2f972600798ceb6761f29ee6587f3e670e3eb5d5bd1f6d64
-    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.0@sha256:2325c18b3610a23aa9a93456beb35dcb37363bae2b82430488b92887d7cc1fb0
+    # Proof Server dashboard v0.1.1 (Home without the Connect card; copy
+    # buttons live in Settings → Connections). Tag-only until the 0.1.1
+    # multi-arch GHCR index is published on main, then pin
+    # steps.build.outputs.digest here and bump umbrel-app.yml to 9.0.2-2.
+    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.1
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
     cpus: 0.25
     environment:
       PORT: "3205"
-      DASHBOARD_VERSION: "0.1.0"
+      DASHBOARD_VERSION: "0.1.1"
       PROOF_SERVER_URL: http://proof-server:6300
       PROOF_SERVER_VERSION: "9.0.2"
       PROOF_SERVER_IMAGE_TAG: "9.0.2"

@@ -74,7 +74,7 @@ func newTestServer(t *testing.T, proofURL, zkDir string) *server {
 	return &server{
 		cfg: config{
 			port:        "0",
-			dashVer:     "0.1.0",
+			dashVer:     "0.1.1",
 			serverURL:   proofURL,
 			imageTag:    "9.0.2",
 			imageDigest: "sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64",
@@ -245,7 +245,7 @@ func TestDiagnosticsBundleOmitsSecrets(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &bundle); err != nil {
 		t.Fatal(err)
 	}
-	if bundle["dashboard_version"] != "0.1.0" {
+	if bundle["dashboard_version"] != "0.1.1" {
 		t.Fatalf("dashboard_version %+v", bundle["dashboard_version"])
 	}
 	if bundle["proof_server_version"] != "9.0.2" {
@@ -312,13 +312,27 @@ func TestHomeServesConcept4Chrome(t *testing.T) {
 		"#FF4D2E",
 		"#F7F7F5",
 		"#A1A1AA",
-		"Connect Your Wallet",
+		"Proving readiness",
+		"Proof Versions",
+		"Worker Queue",
+		"ZK Params Cache",
+		"How wallets reach you",
+		"id=\"btnCopyLan\"",
+		"id=\"btnCopyLace\"",
+		"http://umbrel.local:6300",
 		"ssh -N -L 6300:localhost:6300",
 		"never port-forward port 6300",
+		"v0.1.1",
 	} {
 		if !strings.Contains(html, needle) {
 			t.Fatalf("home missing %q", needle)
 		}
+	}
+	if strings.Contains(html, "Connect Your Wallet") {
+		t.Fatal("Home must not show the Connect Your Wallet card")
+	}
+	if strings.Contains(html, "class=\"card connect\"") {
+		t.Fatal("Home must not include the connect card")
 	}
 	if strings.Contains(html, "fonts.googleapis.com") || strings.Contains(html, "cdn.jsdelivr.net") {
 		t.Fatal("must not load remote fonts or CDN scripts")

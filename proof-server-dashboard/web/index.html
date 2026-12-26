@@ -45,7 +45,7 @@ button{cursor:pointer}
 
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px;margin-top:16px;align-items:stretch}
 .card{background:var(--char);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.pool{padding:18px 20px 20px;min-height:320px}
+.pool{padding:18px 20px 20px;min-height:360px;height:100%}
 .pool-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pool-top h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em}
 .pool-meta{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);text-align:right;line-height:1.45}
@@ -61,7 +61,7 @@ button{cursor:pointer}
 .slot-legend .lg-a{border-color:rgba(255,77,46,.65);background:rgba(255,77,46,.35)}
 .slot-legend .lg-q{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.2)}
 
-.pulse-row{margin-top:22px}
+.pulse-row{margin-top:auto;padding-top:22px}
 .pulse-row .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
 .pulse{display:flex;align-items:flex-end;gap:3px;height:46px}
 .pulse b{flex:1;display:block;min-width:3px;border-radius:2px 2px 0 0;background:#27272A;height:8%}
@@ -69,10 +69,8 @@ button{cursor:pointer}
 .pulse b.busy{background:var(--warn)}
 .pulse b.down{background:#3F3F46}
 
-.connect{margin-top:14px;padding:16px 18px 18px}
-.connect h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:16px}
-.connect p{margin-top:6px;font-size:13px;color:var(--gray);line-height:1.5}
-.copy-row{margin-top:12px;display:flex;align-items:center;gap:8px}
+.copy-lbl{margin-top:12px;font-size:11px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase;font-family:'Geist Mono',monospace}
+.copy-row{margin-top:6px;display:flex;align-items:center;gap:8px}
 .copy-row code{flex:1;min-width:0;padding:9px 11px;border-radius:9px;background:#111114;border:1px solid var(--bd);font-family:'Geist Mono',monospace;font-size:12px;color:#E4E4E7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-copy{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-size:12.5px;font-weight:500;flex-shrink:0}
 .btn-copy:hover{border-color:var(--verm)}
@@ -111,7 +109,6 @@ button{cursor:pointer}
 .warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08)}
 .warn h3{color:#FCD34D}
 .warn p{color:#FDE68A}
-.mcode{margin-top:10px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:12px;color:#C4C4CB;line-height:1.55;word-break:break-all}
 .mftr{padding:12px 18px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
 .mmsg{font-size:12.5px;color:var(--ok);min-height:16px}
 .mmsg.err{color:var(--err)}
@@ -165,42 +162,28 @@ button{cursor:pointer}
   <p class="status-line" id="statusLine"><span id="statusText">Waiting for the proof server…</span></p>
 
   <div class="hero-grid">
-    <div>
-      <section class="card pool" aria-label="Proving readiness">
-        <div class="pool-top">
-          <div>
-            <h2>Proving readiness</h2>
-            <div style="margin-top:4px;font-size:13px;color:var(--gray)" id="poolHint">Worker pool and queue</div>
-          </div>
-          <div class="pool-meta">
-            <div>Response <b id="latVal">—</b></div>
-            <div style="margin-top:2px">Queue <b id="queueVal">—</b></div>
-          </div>
+    <section class="card pool" aria-label="Proving readiness">
+      <div class="pool-top">
+        <div>
+          <h2>Proving readiness</h2>
+          <div style="margin-top:4px;font-size:13px;color:var(--gray)" id="poolHint">Worker pool and queue</div>
         </div>
-        <div class="slots" id="slots" aria-hidden="true"></div>
-        <div class="slot-legend">
-          <span><i class="lg-a"></i>Proving now</span>
-          <span><i class="lg-q"></i>Waiting</span>
-          <span><i></i>Free</span>
+        <div class="pool-meta">
+          <div>Response <b id="latVal">—</b></div>
+          <div style="margin-top:2px">Queue <b id="queueVal">—</b></div>
         </div>
-        <div class="pulse-row">
-          <div class="lbl">Recent readiness</div>
-          <div class="pulse" id="pulse" aria-hidden="true"></div>
-        </div>
-      </section>
-      <section class="card connect" aria-label="Connect your wallet or dApp">
-        <h2>Connect Your Wallet or dApp</h2>
-        <p>Point Lace or Midnight.js at this Umbrel. Lace’s default is <code>http://localhost:6300</code> — use the tunnel on a computer that is not the Umbrel itself.</p>
-        <div class="copy-row">
-          <code id="lanUrl">http://umbrel.local:6300</code>
-          <button class="btn-copy" type="button" data-copy="lan" id="btnCopyLan">Copy</button>
-        </div>
-        <div class="copy-row">
-          <code id="laceCmd">ssh -N -L 6300:localhost:6300 umbrel@umbrel.local</code>
-          <button class="btn-copy" type="button" data-copy="lace" id="btnCopyLace">Copy</button>
-        </div>
-      </section>
-    </div>
+      </div>
+      <div class="slots" id="slots" aria-hidden="true"></div>
+      <div class="slot-legend">
+        <span><i class="lg-a"></i>Proving now</span>
+        <span><i class="lg-q"></i>Waiting</span>
+        <span><i></i>Free</span>
+      </div>
+      <div class="pulse-row">
+        <div class="lbl">Recent readiness</div>
+        <div class="pulse" id="pulse" aria-hidden="true"></div>
+      </div>
+    </section>
     <aside class="metrics" aria-label="Headline metrics">
       <div class="kpi">
         <div class="lbl">Proof Versions</div>
@@ -224,7 +207,7 @@ button{cursor:pointer}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.1.0</span></h2>
+      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.1.1</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mlayout">
@@ -244,7 +227,7 @@ button{cursor:pointer}
             <div class="kv"><span>Proof Server</span><b id="mEngine">9.0.2</b></div>
             <div class="kv"><span>Image</span><b id="mImage">midnightntwrk/proof-server:9.0.2</b></div>
             <div class="kv"><span>Digest</span><b id="mDigest">—</b></div>
-            <div class="kv"><span>Dashboard</span><b id="mDash">v0.1.0</b></div>
+            <div class="kv"><span>Dashboard</span><b id="mDash">v0.1.1</b></div>
             <div class="kv"><span>Ledger</span><b id="mLedger">9</b></div>
             <div class="kv"><span>Uptime</span><b id="mUp">—</b></div>
             <div class="kv"><span>State</span><b id="mState">—</b></div>
@@ -256,11 +239,19 @@ button{cursor:pointer}
           <div class="mblock">
             <div class="mrow">
               <h3>How wallets reach you</h3>
-              <p>The proving API is on host port 6300. The dashboard stays behind Umbrel login on port 3205.</p>
+              <p>The proving API is on host port 6300. The dashboard stays behind Umbrel login on port 3205. Point Lace or Midnight.js at this Umbrel. Lace’s default is <code>http://localhost:6300</code> — use the tunnel on a computer that is not the Umbrel itself.</p>
             </div>
             <div class="kv"><span>Host port</span><b id="mHostPort">TCP 6300</b></div>
-            <div class="kv"><span>LAN endpoint</span><b id="mLan">http://umbrel.local:6300</b></div>
-            <div class="mcode" id="mTunnel">ssh -N -L 6300:localhost:6300 umbrel@umbrel.local</div>
+            <div class="copy-lbl">LAN endpoint</div>
+            <div class="copy-row">
+              <code id="mLan">http://umbrel.local:6300</code>
+              <button class="btn-copy" type="button" id="btnCopyLan">Copy</button>
+            </div>
+            <div class="copy-lbl">Lace SSH tunnel</div>
+            <div class="copy-row">
+              <code id="mTunnel">ssh -N -L 6300:localhost:6300 umbrel@umbrel.local</code>
+              <button class="btn-copy" type="button" id="btnCopyLace">Copy</button>
+            </div>
           </div>
           <div class="mblock warn">
             <div class="mrow">
@@ -425,8 +416,8 @@ async function copyText(text, btn) {
     btn.textContent = "Failed";
   }
 }
-$("btnCopyLan").addEventListener("click", () => copyText($("lanUrl").textContent, $("btnCopyLan")));
-$("btnCopyLace").addEventListener("click", () => copyText($("laceCmd").textContent, $("btnCopyLace")));
+$("btnCopyLan").addEventListener("click", () => copyText($("mLan").textContent, $("btnCopyLan")));
+$("btnCopyLace").addEventListener("click", () => copyText($("mTunnel").textContent, $("btnCopyLace")));
 
 function paintSlots(processing, pending, capacity) {
   const cap = Math.max(1, Number(capacity) || 10);
@@ -477,7 +468,7 @@ function render(d) {
   const zk = d.zk_params || {};
   const ep = d.endpoints || {};
   const vers = Array.isArray(d.proof_versions) ? d.proof_versions : [];
-  const ver = d.dashboard_version || "0.1.0";
+  const ver = d.dashboard_version || "0.1.1";
   const proc = ready.jobsProcessing != null ? ready.jobsProcessing : 0;
   const pend = ready.jobsPending != null ? ready.jobsPending : 0;
   const cap = ready.jobCapacity != null ? ready.jobCapacity : 10;
@@ -498,9 +489,6 @@ function render(d) {
   $("mHostPort").textContent = "TCP " + (ep.host_port || 6300);
   $("mLan").textContent = ep.lan_url || "http://umbrel.local:6300";
   $("mTunnel").textContent = ep.lace_tunnel || "ssh -N -L 6300:localhost:6300 umbrel@umbrel.local";
-
-  $("lanUrl").textContent = ep.lan_url || "http://umbrel.local:6300";
-  $("laceCmd").textContent = ep.lace_tunnel || "ssh -N -L 6300:localhost:6300 umbrel@umbrel.local";
 
   const lat = d.latency_ms != null ? d.latency_ms + " ms" : "—";
   $("latVal").textContent = lat;
