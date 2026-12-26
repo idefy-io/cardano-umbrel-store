@@ -125,7 +125,7 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **v0.3.0** (Sovereign Earth globe + P2P Orbit + live Amaru peer discovery) is published and digest-pinned. Verified from [Publish Amaru dashboard run 51884808282](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51884808282) (`success` on `454d9bb`):
+Dashboard **v0.4.0** source (calm Home, handshake-based peer direction, Settings drawer) is in `amaru-dashboard/`. Merging to `main` publishes `ghcr.io/idefy-io/amaru-dashboard:0.4.0`. The running app still pins **v0.3.0** until a follow-up digest-pin PR. Verified 0.3.0 image from [Publish Amaru dashboard run 51884808282](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51884808282) (`success` on `454d9bb`):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.3.0@sha256:2c4d89863b5708717b5188187c240657dc7a9d9744d279e500242b7f85f444af

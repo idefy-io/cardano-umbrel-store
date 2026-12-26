@@ -18,284 +18,213 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:var(--obs);color:var(--ala);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input{font-family:inherit;color:inherit}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
 
-.frame{max-width:1600px;margin:0 auto;padding:14px 22px 16px}
+.frame{max-width:1180px;margin:0 auto;padding:18px 22px 36px}
 
-/* Header — same chrome as idefy-cardano-relay */
 .hdr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
 .brand svg{height:26px;width:auto;display:block;flex-shrink:0}
-.wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:21px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.wm{font-family:'Outfit',sans-serif;font-weight:600;font-size:20px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
 .wm .sep{color:#3F3F46;margin:0 10px;font-weight:400;letter-spacing:0}
-.wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:21px}
-.engine{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.02em;color:var(--gray);margin-top:3px}
+.wm .sub{font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ala);font-size:20px}
 
 .badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.025em;height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
+.pill{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.02em;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--char);color:#D4D4D8;white-space:nowrap}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
 .pill .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(94,234,212,.65)}
 .pill .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.55)}
 .pill .dot.err{background:var(--err);box-shadow:0 0 8px rgba(239,68,68,.5)}
-.pill.net-main{border-color:rgba(94,234,212,.45);color:var(--ok);background:rgba(94,234,212,.08)}
 .pill.net-test{border-color:rgba(245,158,11,.5);color:#FCD34D;background:rgba(245,158,11,.1)}
-.btn-set{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .15s,background .15s}
-.btn-set:hover{border-color:var(--verm);background:#26262B}
-.btn-set svg{width:14px;height:14px;opacity:.85}
+.btn-gear{width:32px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--raised);color:var(--ala);display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.btn-gear:hover{border-color:var(--verm);background:#26262B}
+.btn-gear svg{width:15px;height:15px;opacity:.9}
 
-/* Preprod safety banner — same visual treatment as idefy-cardano-relay */
 .net-banner{
-  margin-top:12px;
-  display:flex;
-  align-items:flex-start;
-  gap:12px;
-  padding:12px 16px;
-  border-radius:12px;
-  border:1px solid rgba(245,158,11,.62);
-  border-left:5px solid var(--warn);
+  margin-top:14px;display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:12px;
+  border:1px solid rgba(245,158,11,.62);border-left:5px solid var(--warn);
   background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(245,158,11,.08) 42%,rgba(24,24,27,.65));
-  box-shadow:0 0 0 1px rgba(245,158,11,.12), inset 0 0 24px rgba(245,158,11,.04);
   color:#FDE68A;
 }
 .net-banner[hidden]{display:none !important}
-.net-banner .nb-mark{
-  flex-shrink:0;
-  width:30px;
-  height:30px;
-  margin-top:1px;
-  border-radius:9px;
-  border:1px solid rgba(245,158,11,.55);
-  background:rgba(245,158,11,.2);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:#FBBF24;
-}
+.net-banner .nb-mark{flex-shrink:0;width:30px;height:30px;margin-top:1px;border-radius:9px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.2);display:flex;align-items:center;justify-content:center;color:#FBBF24}
 .net-banner .nb-mark svg{width:16px;height:16px;display:block}
-.net-banner .nb-title{
-  font-family:'Outfit',sans-serif;
-  font-weight:700;
-  font-size:15.5px;
-  letter-spacing:.01em;
-  color:#FCD34D;
-  line-height:1.2;
-  text-transform:uppercase;
-}
-.net-banner .nb-note{
-  margin-top:4px;
-  font-size:13px;
-  line-height:1.4;
-  color:#FDE68A;
-}
+.net-banner .nb-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;letter-spacing:.01em;color:#FCD34D;line-height:1.2;text-transform:uppercase}
+.net-banner .nb-note{margin-top:4px;font-size:13px;line-height:1.4;color:#FDE68A}
 
-/* KPI Row */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
-.kpi{background:var(--char);border:1px solid var(--bd);border-radius:14px;padding:13px 18px 15px;position:relative;overflow:hidden;min-height:86px}
-.kpi .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;color:var(--gray);text-transform:uppercase}
-.kpi .val{white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(19px,1.55vw,24px);letter-spacing:-.02em;margin-top:6px;line-height:1.15;display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums}
-.kpi .val small{font-family:'Geist Mono',monospace;font-weight:400;font-size:11.5px;color:var(--gray);letter-spacing:0;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kpi .val .n{font-family:'Geist Mono',monospace;font-weight:500;letter-spacing:-.01em}
-.kpi .bar{position:absolute;left:18px;right:18px;bottom:11px;height:3px;border-radius:2px;background:#27272A;overflow:hidden}
-.kpi .bar i{display:block;height:100%;border-radius:2px;background:var(--verm);transition:width .4s ease}
+.status-line{margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--gray);font-size:14px;line-height:1.45;min-height:22px}
+.status-line b{color:var(--ala);font-weight:500}
+.hint{position:relative;display:inline-flex}
+.hint-btn{width:18px;height:18px;border-radius:99px;border:1px solid #3F3F46;background:transparent;color:var(--gray);font:600 11px/1 'Outfit',sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.hint-btn:hover,.hint-btn:focus-visible{color:var(--ala);border-color:var(--ala)}
+.hint-pop{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:12;width:min(320px,72vw);padding:10px 12px;border-radius:10px;border:1px solid #323238;background:rgba(16,16,19,.96);box-shadow:0 12px 32px rgba(0,0,0,.5);color:#D4D4D8;font-size:12.5px;line-height:1.45}
+.hint.open .hint-pop{display:block}
 
-/* Main Grid */
-.main{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px;margin-top:12px;align-items:stretch}
+.boot{margin-top:10px}
+.boot[hidden]{display:none !important}
+.boot .boot-row{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--gray);margin-bottom:6px}
+.progress{height:6px;border-radius:99px;background:#111114;border:1px solid var(--bd);overflow:hidden}
+.progress > span{display:block;height:100%;width:0%;background:var(--verm);transition:width .4s ease}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px;margin-top:16px;align-items:stretch}
 .card{background:var(--char);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.chdr{min-height:54px;padding:10px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex-shrink:0}
-.ctitle{display:flex;align-items:baseline;gap:11px;min-width:0}
-.ctitle h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
-.ctitle span{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbadge{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--obs);white-space:nowrap;font-variant-numeric:tabular-nums}
-
-.toggle{display:inline-flex;background:var(--obs);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px}
-.toggle button{font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:6px 14px;border-radius:7px;color:var(--gray);background:transparent;border:none;cursor:pointer;transition:background .18s ease,color .18s ease}
-.toggle button:hover{color:var(--ala)}
-.toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
-
-.topo{height:calc(100vh - 248px);min-height:620px;max-height:708px}
-.stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden;touch-action:none}
+.topo{min-height:0}
+.stage{position:relative;flex:1;min-height:480px;height:min(58vh,620px);background:var(--obs);user-select:none;overflow:hidden;touch-action:none}
 .stage.draggable{cursor:grab}
 .stage.dragging{cursor:grabbing}
 .view-layer{position:absolute;inset:0;opacity:0;transform:scale(.988);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}
 .view-layer.active{opacity:1;transform:scale(1);pointer-events:auto}
-#globeCanvas{width:100%;height:100%;display:block}
-#orbitSvg{width:100%;height:100%;display:block}
+#globeCanvas,#orbitSvg{width:100%;height:100%;display:block}
+.orbit-note{position:absolute;left:14px;bottom:16px;z-index:2;pointer-events:none}
+.orbit-hint{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.orbit-count{margin-top:3px;font-family:'Geist Mono',monospace;font-size:13px;color:#FF8A72;letter-spacing:.01em}
 #orbitSvg text{font-family:'Geist Mono',monospace}
 #globeFocusLayer{position:absolute;inset:0;pointer-events:none}
 .peer-hit{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:transparent;border:none;cursor:pointer;pointer-events:auto;outline:none;padding:0}
 .peer-hit:focus-visible{box-shadow:0 0 0 2px var(--obs),0 0 0 4px var(--ala)}
-.hud-info{position:absolute;top:16px;left:18px;pointer-events:none;display:grid;grid-template-columns:54px auto;gap:5px 8px;font-family:'Geist Mono',monospace;font-size:11px;line-height:1.35;z-index:4}
-.hud-info .hk{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:10px}
-.hud-info .hv{color:#C4C4CB;font-variant-numeric:tabular-nums}
-.btn-reset{position:absolute;top:14px;right:16px;z-index:6;height:28px;padding:0 11px;border-radius:999px;border:1px solid #303036;background:rgba(24,24,27,.86);backdrop-filter:blur(8px);color:#D4D4D8;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;cursor:pointer;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,border-color .15s ease,color .15s ease,background .15s ease}
+
+.stage-tools{position:absolute;top:14px;left:14px;right:14px;z-index:6;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.stage-tools > *{pointer-events:auto}
+.toggle{display:inline-flex;background:rgba(11,11,13,.86);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px;backdrop-filter:blur(8px)}
+.toggle button{font-weight:500;font-size:13px;padding:6px 12px;border-radius:7px;color:var(--gray);background:transparent;border:none;transition:background .18s ease,color .18s ease}
+.toggle button:hover{color:var(--ala)}
+.toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
+.tool-btns{display:flex;gap:6px;position:relative}
+.btn-ghost{height:28px;padding:0 10px;border-radius:999px;border:1px solid #303036;background:rgba(24,24,27,.86);backdrop-filter:blur(8px);color:#D4D4D8;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost:hover{border-color:rgba(247,247,245,.45);color:var(--ala)}
+.btn-reset{opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .btn-reset.visible{opacity:1;transform:translateY(0);pointer-events:auto}
-.btn-reset:hover{border-color:rgba(247,247,245,.45);color:var(--ala);background:rgba(32,32,36,.95)}
-.btn-reset:focus-visible{outline:2px solid var(--ala);outline-offset:2px}
 .btn-reset svg{width:12px;height:12px;opacity:.85}
+.legend-pop{display:none;position:absolute;right:0;top:34px;width:248px;padding:12px 13px;border-radius:12px;border:1px solid #323238;background:rgba(16,16,19,.96);box-shadow:0 14px 36px rgba(0,0,0,.55);z-index:8}
+.legend-pop.open{display:block}
+.legend-pop h3{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;margin-bottom:8px}
+.legend-pop .li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#C4C4CB;padding:4px 0}
+.legend-pop .lc{font-family:'Geist Mono',monospace;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--bd)}
+.legend-pop .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
+.legend-pop .lc.in{border-color:rgba(247,247,245,.32)}
+.legend-pop .note{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45}
+
 .peer-pop{position:absolute;left:0;top:0;z-index:8;width:276px;padding:11px 13px;border-radius:12px;border:1px solid #323238;background:rgba(16,16,19,.94);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s ease,transform .16s ease}
 .peer-pop.visible{opacity:1;transform:translateY(0) scale(1)}
 .peer-pop .pp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .peer-pop .pp-lbl{font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .peer-pop .pp-rtt{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;color:var(--ala);font-variant-numeric:tabular-nums;white-space:nowrap}
 .peer-pop .pp-reg{font-size:11.5px;color:var(--gray);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.peer-pop .pp-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #26262B;font-family:'Geist Mono',monospace;font-size:10.5px}
-.peer-pop .pp-dir{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.peer-pop .pp-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #26262B;font-size:10.5px}
+.peer-pop .pp-dir{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap;font-family:'Geist Mono',monospace}
 .peer-pop .pp-dir.out{color:#FF7B63;border:1px solid rgba(255,77,46,.42);background:rgba(255,77,46,.09)}
 .peer-pop .pp-dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.52);background:rgba(247,247,245,.06)}
-.peer-pop .pp-st{color:#A1A1AA;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.peer-pop .pp-dir.unk{color:var(--gray);border:1px solid #2A2A30}
+.peer-pop .pp-st{color:#A1A1AA;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-family:'Geist Mono',monospace}
 .peer-pop .pp-st i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
-.warm-pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%) translateY(6px);z-index:5;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;border:1px solid #2E2E35;background:rgba(18,18,22,.88);backdrop-filter:blur(8px);font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease}
+.warm-pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%) translateY(6px);z-index:5;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;border:1px solid #2E2E35;background:rgba(18,18,22,.88);backdrop-filter:blur(8px);font-size:12px;color:#D4D4D8;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease}
 .warm-pill.visible{opacity:1;transform:translateX(-50%) translateY(0)}
 .warm-pill .wdot{width:7px;height:7px;border-radius:50%;background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.65);animation:wpulse 2.2s ease-in-out infinite}
 @keyframes wpulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
-.bf-hidden{display:none !important}
-.bf-view{display:none;flex:1;min-height:0;padding:14px 16px 16px;flex-direction:column;gap:12px;overflow-y:auto}
-.bf-view.active{display:flex}
 
-/* Honest empty / warming panels (Block Flow treatment, no fake telemetry) */
-.bf-warm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 24px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;gap:14px}
-.bf-warm-badge{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,77,46,.35);background:rgba(255,77,46,.07);font-family:'Geist Mono',monospace;font-size:11.5px;color:#FFD6CE}
-.bf-warm h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:20px;color:var(--ala);letter-spacing:-.01em}
-.bf-warm p{max-width:520px;font-size:13.5px;line-height:1.55;color:var(--gray)}
-.bf-warm-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-.bf-warm-chip{font-family:'Geist Mono',monospace;font-size:11px;color:var(--gray);background:var(--char);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+.metrics{display:flex;flex-direction:column;gap:12px}
+.kpi{background:var(--char);border:1px solid var(--bd);border-radius:16px;padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:112px}
+.kpi .lbl{font-size:12px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase;font-family:'Geist Mono',monospace}
+.kpi .val{font-family:'Outfit',sans-serif;font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:8px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .sub{margin-top:6px;font-size:12.5px;color:var(--gray);line-height:1.4}
+.kpi .bar{margin-top:10px;height:3px;border-radius:2px;background:#27272A;overflow:hidden;display:none}
+.kpi .bar.show{display:block}
+.kpi .bar i{display:block;height:100%;background:var(--verm)}
 
-.bf-pulse{position:relative;width:9px;height:9px;border-radius:50%;background:var(--verm);box-shadow:0 0 10px rgba(255,77,46,.9);flex-shrink:0}
-.bf-pulse::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(255,77,46,.45);animation:bfRing 2.2s ease-out infinite}
-@keyframes bfRing{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}
-.bf-hlabel{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.blocks-wrap{margin-top:16px}
+.blocks-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;padding:0 2px}
+.blocks-head h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:16px}
+.blocks-head .cadence{font-size:12.5px;color:var(--gray)}
+.blocks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
+.bchip{flex:0 0 148px;padding:12px 13px;border-radius:12px;background:var(--char);border:1px solid var(--bd)}
+.bchip.newest{border-color:rgba(255,77,46,.5);box-shadow:inset 0 0 0 1px rgba(255,77,46,.12)}
+.bchip .h{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bchip .s{margin-top:4px;font-size:11.5px;color:var(--gray);font-family:'Geist Mono',monospace}
+.blocks-empty{color:var(--muted);font-size:13px;padding:8px 2px}
 
-.bf-hero{flex-shrink:0;min-height:116px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;display:flex;align-items:center;padding:14px 20px;gap:20px}
-.bf-hero .l{flex:1;min-width:0}
-.bf-hero .big{font-family:'Outfit',sans-serif;font-weight:600;font-size:32px;letter-spacing:-.025em;line-height:1.05;margin-top:7px;font-variant-numeric:tabular-nums}
-.bf-hero .big em{font-style:normal;font-size:16px;color:var(--gray);font-weight:500;margin-left:4px}
-.bf-hero .subt{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--gray);margin-top:6px;line-height:1.45}
-
-.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.status-block{background:var(--sub);border:1px solid var(--hair);border-radius:12px;padding:14px 16px}
-.status-block h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;margin-bottom:8px}
-.status-block p{font-size:13px;color:var(--gray);line-height:1.5}
-.kv{display:flex;justify-content:space-between;gap:10px;font-family:'Geist Mono',monospace;font-size:11.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-.kv:last-child{border-bottom:none;padding-bottom:0}
-.kv span{color:var(--muted);flex-shrink:0}
-.kv b{font-weight:400;color:#D4D4D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-
-.progress{height:8px;border-radius:99px;background:#111114;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
-.progress > span{display:block;height:100%;width:0%;background:var(--verm);transition:width .4s ease}
-
-.logs{margin-top:10px;background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;max-height:220px;overflow:auto;flex:0 0 auto}
-.logs pre{margin:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:pre-wrap;word-break:break-word}
-.empty{color:var(--muted);font-style:italic}
-
-.legend{min-height:50px;border-top:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:10px 18px;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;flex-shrink:0}
-.legend .li{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.legend .lc{padding:1px 6px;border-radius:999px;font-size:10.5px;font-variant-numeric:tabular-nums;border:1px solid var(--bd);background:var(--obs);color:var(--ala)}
-.legend .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
-.legend .lc.in{border-color:rgba(247,247,245,.32);color:var(--ala)}
-.legend .lc.off{color:var(--muted)}
-.legend svg{display:block;flex-shrink:0}
-
-.plist{flex:1 1 auto;overflow-y:auto;padding:2px 0;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent;min-height:168px}
-.plist::-webkit-scrollbar{width:6px}
-.plist::-webkit-scrollbar-thumb{background:#2E2E36;border-radius:999px}
-.prow{display:grid;grid-template-columns:26px minmax(0,1fr) 48px 60px 60px;align-items:center;padding:0 16px;min-height:50px;border-bottom:1px solid #202023;gap:4px;transition:background .14s ease}
-.prow.item{cursor:pointer}
-.prow.item:hover,.prow.item.active{background:rgba(247,247,245,.045)}
-.prow.item.active{box-shadow:inset 2px 0 0 var(--verm)}
-.prow.item.active.is-in{box-shadow:inset 2px 0 0 var(--ala)}
-.prow.hd{min-height:34px;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bd)}
-.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B;font-variant-numeric:tabular-nums}
-.prow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
-.prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13.5px;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dir{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
-.dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
-.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
-.prow .rtt,.prow .pp{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;white-space:nowrap;font-variant-numeric:tabular-nums}
-.prow .pp{color:var(--gray);font-size:12px}
-.prow.hd .rtt,.prow.hd .pp{font-size:10.5px;color:var(--muted)}
-.pwarm-wrap{padding:14px 16px}
-.pwarm-note{padding:11px 13px;border-radius:10px;border:1px solid #26262C;background:rgba(11,11,13,.65);margin-bottom:10px}
-.pwarm-note b{display:block;font-family:'Outfit',sans-serif;font-weight:500;font-size:13.5px;color:#E4E4E7}
-.pwarm-note span{display:block;margin-top:3px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5}
-.pwarm-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #1E1E22;gap:12px}
-.pwarm-row:last-child{border-bottom:none}
-.pwarm-sk{height:9px;border-radius:999px;background:#232329}
-.health-strip{padding:0 16px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}
-.health-strip .status-block{padding:10px 12px}
-.health-strip .status-block h3{font-size:13px;margin-bottom:4px}
-.health-strip .status-block p{font-size:11px;margin-top:6px !important;line-height:1.4}
-.health-strip .kv{padding:4px 0;font-size:10.5px}
-.side .logs{max-height:96px;flex:0 0 auto}
-#viewBlocks{flex:1;min-height:0;flex-direction:column;gap:12px;overflow-y:auto}
-
-/* Right panel */
-.side{height:calc(100vh - 248px);min-height:620px;max-height:708px}
-.sbody{flex:1;overflow-y:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
-.cap-pills{display:flex;flex-wrap:wrap;gap:8px}
-.cap-pill{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--muted)}
-.cap-pill.on{border-color:rgba(94,234,212,.4);color:var(--ok);background:rgba(94,234,212,.12)}
-.cap-pill.off{border-color:var(--bd);color:var(--muted)}
-.sfoot{border-top:1px solid var(--bd);padding:13px 16px 15px;background:var(--char);flex-shrink:0}
-.sfoot .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tier{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--obs)}
-.tier .k{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:var(--gray);white-space:nowrap}
-.tier .v{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;margin-top:3px;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
-.tier .v i{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
-
-/* Settings Modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
 .modal-bg.open{display:flex}
-.modal{width:100%;max-width:540px;background:var(--char);border:1px solid #303036;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
-.mhdr{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.modal{width:100%;max-width:880px;height:min(82vh,760px);background:var(--char);border:1px solid #303036;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65);display:flex;flex-direction:column}
+.mhdr{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .mhdr h2{font-family:'Outfit',sans-serif;font-weight:600;font-size:18px}
 .mhdr .mver{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;font-weight:400}
-.mclose{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--obs);color:var(--gray);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.mclose{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--obs);color:var(--gray);font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .mclose:hover{color:var(--ala);border-color:#52525B}
-.mbody{padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-height:76vh;overflow-y:auto}
-.mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.mlayout{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:0;flex:1}
+.tabs{border-right:1px solid var(--bd);padding:12px 10px;display:flex;flex-direction:column;gap:4px;background:var(--sub)}
+.tab{text-align:left;padding:9px 12px;border-radius:9px;border:none;background:transparent;color:var(--gray);font-size:13.5px;font-weight:500}
+.tab:hover{color:var(--ala);background:rgba(247,247,245,.04)}
+.tab.on{color:var(--ala);background:var(--raised)}
+.tpanes{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tpane{display:none;overflow-y:auto;padding:18px 20px;flex:1;min-height:0}
+.tpane.on{display:block}
+.mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.mblock:last-child{margin-bottom:0}
 .mrow h3{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
 .mrow p{font-size:12.5px;color:var(--gray);margin-top:4px;line-height:1.5}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.kv:last-child{border-bottom:none;padding-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:500;color:#E4E4E7;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .field{display:flex;flex-direction:column;gap:5px}
-.field label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase}
-.field input{height:34px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--ala)}
-.field input:focus{outline:none;border-color:var(--verm)}
-.mmsg{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--ok);min-height:16px}
+.field label{font-size:11px;letter-spacing:.04em;color:var(--gray);text-transform:uppercase}
+.field input,.field select{height:34px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-size:13px;color:var(--ala)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--verm)}
+.mmsg{font-size:12.5px;color:var(--ok);min-height:16px}
 .mmsg.err{color:var(--err)}
-.mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mbtns{display:flex;gap:8px}
-.btn-sec{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:var(--obs);color:#D4D4D8;font-size:13px;font-weight:500;cursor:pointer}
-.mcode{margin-top:11px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;line-height:1.55}
-.mcode b{color:var(--ala);font-weight:500}
-.mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:flex-end}
-.btn-pri{height:34px;padding:0 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600;cursor:pointer}
+.mftr{padding:12px 18px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sec{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:var(--obs);color:#D4D4D8;font-size:13px;font-weight:500}
+.btn-pri{height:34px;padding:0 16px;border-radius:9px;border:none;background:var(--verm);color:var(--obs);font-size:13px;font-weight:600}
+.links a{color:#FF8A72;text-decoration:none}
+.links a:hover{text-decoration:underline}
+
+.log-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.log-tools input{flex:1;min-width:140px;height:32px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-size:13px}
+.log-box{background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;min-height:280px;max-height:42vh;overflow:auto}
+.log-box pre{margin:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:pre-wrap;word-break:break-word}
+.empty{color:var(--muted);font-style:italic}
+
+.plist{max-height:340px;overflow-y:auto;margin-top:8px;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent}
+.prow{display:grid;grid-template-columns:26px minmax(0,1fr) 48px 60px;align-items:center;padding:0 8px;min-height:46px;border-bottom:1px solid #202023;gap:4px}
+.prow.item{cursor:pointer}
+.prow.item:hover,.prow.item.active{background:rgba(247,247,245,.045)}
+.prow.hd{min-height:32px;font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B}
+.prow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir{font-family:'Geist Mono',monospace;font-size:10.5px;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
+.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
+.dir.unk{color:var(--muted);border:1px solid var(--bd)}
+.prow .rtt{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;font-variant-numeric:tabular-nums}
+.pwarm-wrap{padding:8px}
+.pwarm-note b{display:block;font-family:'Outfit',sans-serif;font-weight:500;font-size:13.5px}
+.pwarm-note span{display:block;margin-top:3px;font-size:12px;color:var(--muted);line-height:1.5}
+.pwarm-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #1E1E22;gap:12px}
+.pwarm-sk{height:9px;border-radius:999px;background:#232329}
 
 @media (prefers-reduced-motion: reduce){
-  .view-layer,.kpi .bar i{transition:none}
-  .bf-pulse::after{animation:none}
+  .view-layer{transition:none}
   .warm-pill .wdot{animation:none}
 }
-@media (max-width: 1120px){
-  .main{grid-template-columns:1fr}
-  .topo,.side{height:auto;max-height:none;min-height:0}
-  .stage{min-height:420px}
-  .plist{max-height:380px}
+@media (max-width: 900px){
+  .hero-grid{grid-template-columns:1fr}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi{min-height:96px}
+  .stage{height:min(52vh,520px);min-height:380px}
+  .mlayout{grid-template-columns:1fr}
+  .tabs{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bd)}
 }
 @media (max-width: 720px){
-  .frame{padding:12px 12px 20px}
-  .wm,.wm .sub{font-size:17px}
-  .engine{white-space:normal;max-width:min(420px,80vw)}
-  .net-banner{padding:11px 12px;gap:10px}
-  .net-banner .nb-title{font-size:13.5px}
-  .net-banner .nb-note{font-size:12.5px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .kpi{padding:11px 13px 14px;min-height:78px}
-  .kpi .val{font-size:18px;flex-wrap:wrap;gap:4px}
-  .status-grid{grid-template-columns:1fr}
-  .chdr{padding:10px 14px}
-  .tiers{grid-template-columns:1fr}
+  .frame{padding:12px 12px 24px}
+  .wm,.wm .sub{font-size:16px}
+  .metrics{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .modal{height:min(92vh,760px)}
 }
 </style>
 </head>
@@ -307,19 +236,12 @@ button,input{font-family:inherit;color:inherit}
         <path fill="#FF4D2E" d="M 0 0 L 155 0 L 155 50 L 118 50 L 118 101.24 L 37 182.24 L 37 50 L 0 50 Z"/>
         <path fill="#FF4D2E" d="M 0 247.89 L 149.5 98.19 L 118 138.26 L 118 288 L 155 288 L 155 338 L 0 338 L 0 288 L 37 288 L 37 219.77 Z"/>
       </svg>
-      <div>
-        <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Node Relay</span></div>
-        <div class="engine" id="engineLine">Powered by Amaru (Rust) · 2 GiB RAM Mainnet Relay</div>
-      </div>
+      <div class="wm">IDEFY<span class="sep">|</span><span class="sub">Cardano Node Relay</span></div>
     </div>
     <div class="badges">
-      <div class="pill" id="pillNode"><i class="dot" id="dotNode"></i><span id="txtNode">amaru · connecting</span></div>
-      <div class="pill net-main" id="pillNet">MAINNET</div>
-      <div class="pill" id="pillPort">:</div>
-      <div class="pill" id="pillP2P">TCP 30002</div>
-      <button class="btn-set" id="btnSettings" type="button" aria-label="Relay Settings">
+      <div class="pill" id="pillStatus"><i class="dot" id="dotNode"></i><span id="txtStatus">Starting · Mainnet</span></div>
+      <button class="btn-gear" id="btnSettings" type="button" aria-label="Settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Settings
       </button>
     </div>
   </header>
@@ -337,65 +259,53 @@ button,input{font-family:inherit;color:inherit}
     </div>
   </aside>
 
-  <section class="kpis" aria-label="Relay key metrics">
-    <div class="kpi">
-      <div class="lbl">Sync State</div>
-      <div class="val"><span id="kpiSync">—</span><small id="kpiEpoch">Waiting for node…</small></div>
-      <div class="bar"><i id="kpiSyncBar" style="width:0%"></i></div>
-    </div>
-    <div class="kpi">
-      <div class="lbl">Chain Tip</div>
-      <div class="val"><span id="kpiBlock">—</span><small id="kpiAge"></small></div>
-    </div>
-    <div class="kpi">
-      <div class="lbl">P2P Peers</div>
-      <div class="val">
-        <span class="n" id="kpiHot">—</span><small style="color:var(--verm)">In</small>
-        <span class="n" id="kpiWarm">—</span><small>Out</small>
-      </div>
-    </div>
-    <div class="kpi">
-      <div class="lbl">Disk</div>
-      <div class="val"><span id="kpiDisk">—</span><small id="kpiDiskHint"></small></div>
-      <div class="bar"><i id="kpiDiskBar" style="width:0%"></i></div>
-    </div>
-  </section>
+  <p class="status-line" id="statusLine">
+    <span id="statusText">Waiting for the node…</span>
+    <span class="hint" id="statusHint">
+      <button class="hint-btn" type="button" id="btnStatusHint" aria-label="What this status means">i</button>
+      <span class="hint-pop" id="statusHintPop"></span>
+    </span>
+  </p>
+  <div class="boot" id="bootWrap" hidden>
+    <div class="boot-row"><span id="bootLabel">Downloading the first snapshot</span><span id="bootPct">—</span></div>
+    <div class="progress"><span id="bootBar"></span></div>
+  </div>
 
-  <main class="main">
+  <div class="hero-grid">
     <section class="card topo">
-      <div class="chdr">
-        <div class="ctitle">
-          <h2 id="topoTitle">Network Status</h2>
-          <span id="viewName">LIVE TELEMETRY · AMARU LOGS</span>
-        </div>
-        <div class="toggle" role="tablist" aria-label="Dashboard view">
-          <button id="btnGlobe" class="on" role="tab" aria-selected="true" type="button">Globe</button>
-          <button id="btnOrbit" role="tab" aria-selected="false" type="button">P2P Orbit</button>
-          <button id="btnBlocks" role="tab" aria-selected="false" type="button">Block Flow</button>
-        </div>
-      </div>
-
       <div class="stage draggable" id="stage" data-view="globe">
-        <div class="hud-info" id="hudInfo" aria-hidden="true">
-          <span class="hk">VIEW</span><span class="hv" id="hudView">Orthographic · Drag to rotate</span>
-          <span class="hk">RELAY</span><span class="hv" id="hudRelay">Local Relay</span>
-          <span class="hk">LINKS</span><span class="hv" id="hudLinks">0 outbound · 0 inbound</span>
+        <div class="stage-tools">
+          <div class="toggle" role="tablist" aria-label="Map view">
+            <button id="btnGlobe" class="on" role="tab" aria-selected="true" type="button">Globe</button>
+            <button id="btnOrbit" role="tab" aria-selected="false" type="button">P2P Orbit</button>
+          </div>
+          <div class="tool-btns">
+            <button class="btn-ghost btn-reset" id="btnResetView" type="button" aria-label="Reset globe view">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+            <button class="btn-ghost" id="btnLegend" type="button" aria-expanded="false" aria-controls="legend">Legend</button>
+            <div class="legend-pop" id="legend" role="dialog" aria-label="Map legend">
+              <h3>How to read this map</h3>
+              <div class="li"><span>Outgoing</span><span class="lc out" id="legOutCount">0</span></div>
+              <div class="li"><span>Incoming</span><span class="lc in" id="legInCount">0</span></div>
+              <div class="li"><span>Not known yet</span><span class="lc" id="legUnknownCount">0</span></div>
+              <p class="note">Vermilion lines are connections you opened. White dashed lines are peers that reached you. Drag the globe to look around.</p>
+            </div>
+          </div>
         </div>
-
-        <button class="btn-reset" id="btnResetView" type="button" aria-label="Reset globe view to home relay">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          Reset view
-        </button>
 
         <div class="view-layer active" id="viewGlobe">
           <canvas id="globeCanvas"></canvas>
           <div id="globeFocusLayer" aria-label="Active peer nodes"></div>
         </div>
-
         <div class="view-layer" id="viewOrbit">
           <svg id="orbitSvg" viewBox="0 0 1040 580" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="orbit-note" aria-hidden="true">
+            <div class="orbit-hint">Closer = faster</div>
+            <div class="orbit-count" id="orbitCount"></div>
+          </div>
         </div>
-
         <div class="peer-pop" id="peerPopover" role="status" aria-live="polite">
           <div class="pp-top">
             <span class="pp-lbl" id="ppLbl">—</span>
@@ -403,159 +313,161 @@ button,input{font-family:inherit;color:inherit}
           </div>
           <div class="pp-reg" id="ppReg">—</div>
           <div class="pp-meta">
-            <span class="pp-dir out" id="ppDir">Outbound · Relay → Peer</span>
-            <span class="pp-st" id="ppState"><i></i>Hot · Active</span>
+            <span class="pp-dir out" id="ppDir">Outgoing · you reached them</span>
+            <span class="pp-st" id="ppState"><i></i>Connected</span>
           </div>
         </div>
-
         <div class="warm-pill" id="warmingPill">
           <i class="wdot"></i>
-          <span id="warmingTxt">Waiting for live Amaru P2P peers…</span>
-        </div>
-      </div>
-
-      <div class="legend" id="legend">
-        <div class="li">
-          <svg width="30" height="10" aria-hidden="true">
-            <line x1="0" y1="5" x2="23" y2="5" stroke="#FF4D2E" stroke-width="1.8"/>
-            <path d="M21 2l6 3-6 3z" fill="#FF4D2E"/>
-          </svg>
-          <span>Outbound · Relay &rarr; Peer</span>
-          <span class="lc out" id="legOutCount">0</span>
-        </div>
-        <div class="li">
-          <svg width="30" height="10" aria-hidden="true">
-            <path d="M9 2L3 5l6 3z" fill="#F7F7F5"/>
-            <line x1="8" y1="5" x2="30" y2="5" stroke="#F7F7F5" stroke-width="1.6" stroke-dasharray="4 3"/>
-          </svg>
-          <span>Inbound · Peer &rarr; Relay</span>
-          <span class="lc in" id="legInCount">0</span>
-        </div>
-        <div class="li">Median RTT<span class="lc off" id="legRtt">—</span></div>
-        <div class="li">LocalChainSync<span class="lc off">not shipped</span></div>
-      </div>
-
-      <div class="bf-view" id="viewBlocks" aria-label="Block Flow">
-        <div class="bf-hero" id="bfHero" hidden>
-          <div class="l">
-            <div class="bf-hlabel"><span class="bf-pulse"></span>Live log pulse</div>
-            <div class="big"><span id="bfHeight">—</span> <em>block height</em></div>
-            <div class="subt" id="bfSubt">Tip from Amaru JSON logs · no LocalChainSync yet</div>
-          </div>
-        </div>
-        <div class="bf-warm" id="bfWarming">
-          <div class="bf-warm-badge"><span class="bf-pulse"></span><span>Ouroboros LocalChainSync</span></div>
-          <h3 id="bfWarmTitle">Node-to-Client socket not shipped</h3>
-          <p id="bfWarmDesc">Block Flow on the Haskell relay decodes sealed blocks from <code>node.socket</code>. Amaru does not expose Node-to-Client <code>node.socket</code> in this release, so transaction mix and per-block CBOR are not invented here. When a tip line appears in JSON logs, the pulse above shows that live value only.</p>
-          <div class="bf-warm-meta">
-            <span class="bf-warm-chip">Socket: not shipped</span>
-            <span class="bf-warm-chip">Window: n/a until N2C</span>
-            <span class="bf-warm-chip">External APIs: 0</span>
-          </div>
+          <span id="warmingTxt">Waiting for peers to connect…</span>
         </div>
       </div>
     </section>
 
-    <aside class="card side">
-      <div id="sidePeers" style="display:flex;flex-direction:column;flex:1;min-height:0">
-        <div class="chdr">
-          <div class="ctitle"><h2>Live Peer Activity</h2></div>
-          <div class="cbadge" id="peerCountBadge">0 active sockets</div>
-        </div>
-        <div class="cap-pills" style="padding:10px 16px 0">
-          <span class="cap-pill on">P2P relay</span>
-          <span class="cap-pill off">Block producer · not in this app</span>
-          <span class="cap-pill off">node.socket · not shipped yet</span>
-        </div>
-        <div class="health-strip">
-          <div class="status-block">
-            <h3>Node health</h3>
-            <div class="kv"><span>State</span><b id="stState">—</b></div>
-            <div class="kv"><span>Phase</span><b id="stPhase">—</b></div>
-            <div class="kv"><span>P2P TCP</span><b id="stP2P">—</b></div>
-            <div class="kv"><span>Uptime</span><b id="stUp">—</b></div>
-            <p id="stateDetail" style="margin-top:8px;font-size:12px;color:var(--gray);line-height:1.45">Waiting for /api/status</p>
-          </div>
-          <div class="status-block">
-            <h3>Mithril bootstrap</h3>
-            <div class="kv"><span>Phase</span><b id="bootPhase">—</b></div>
-            <div class="kv"><span>Marker</span><b id="bootMark">—</b></div>
-            <div class="kv"><span>Percent</span><b id="bootPct">—</b></div>
-            <div class="progress" id="bootBarWrap"><span id="bootBar"></span></div>
-            <p id="bootHint" style="margin-top:8px;font-size:12px;color:var(--gray);line-height:1.45"></p>
-          </div>
-        </div>
-        <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">RTT</span><span class="pp">Src</span></div>
-        <div class="plist" id="plist"></div>
-        <div style="padding:8px 16px 4px;flex-shrink:0">
-          <div class="bf-hlabel">Recent Amaru log lines</div>
-          <div class="logs"><pre id="logs" class="empty">No log lines observed yet.</pre></div>
-        </div>
-        <div class="sfoot">
-          <div class="lbl">Live sockets · kernel snapshot + TCP probe</div>
-          <div class="tiers">
-            <div class="tier"><div class="k">TCP PROBE</div><div class="v"><i id="tierProbeDot" style="background:var(--muted)"></i><span id="tierProbe">—</span></div></div>
-            <div class="tier"><div class="k">IN</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierIn">—</span></div></div>
-            <div class="tier"><div class="k">OUT</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierOut">—</span></div></div>
-          </div>
-        </div>
+    <aside class="metrics" aria-label="Headline metrics">
+      <div class="kpi">
+        <div class="lbl">Block Height</div>
+        <div class="val" id="kpiBlock">—</div>
+        <div class="sub" id="kpiAge">Waiting for the first block</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Peers</div>
+        <div class="val" id="kpiPeers">—</div>
+        <div class="sub" id="kpiPeerDir">No connections yet</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Disk Used</div>
+        <div class="val" id="kpiDisk">—</div>
+        <div class="sub" id="kpiDiskHint"></div>
+        <div class="bar" id="kpiDiskBarWrap"><i id="kpiDiskBar"></i></div>
       </div>
     </aside>
-  </main>
+  </div>
+
+  <section class="blocks-wrap" aria-label="Latest blocks">
+    <div class="blocks-head">
+      <h2>Latest Blocks</h2>
+      <div class="cadence" id="blockCadence">Waiting for the first adopted block</div>
+    </div>
+    <div class="blocks" id="blockStrip"></div>
+  </section>
 </div>
 
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.3.0</span></h2>
+      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.4.0</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
-    <div class="mbody">
-      <div class="mblock">
-        <div class="mrow">
-          <h3>Cardano Node Relay</h3>
-          <p id="mIntro">Powered by Amaru (Rust). About 2 GiB RAM on Mainnet. This relay follows Cardano Mainnet. Treat it as the real network. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.</p>
+    <div class="mlayout">
+      <nav class="tabs" aria-label="Settings sections">
+        <button class="tab on" type="button" data-tab="overview">Overview</button>
+        <button class="tab" type="button" data-tab="connections">Connections</button>
+        <button class="tab" type="button" data-tab="globe">Globe</button>
+        <button class="tab" type="button" data-tab="logs">Logs</button>
+        <button class="tab" type="button" data-tab="about">About</button>
+      </nav>
+      <div class="tpanes">
+        <div class="tpane on" id="pane-overview">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>This node</h3>
+              <p>Version, network, and how long the relay has been running.</p>
+            </div>
+            <div class="kv"><span>Amaru</span><b id="mEngine">—</b></div>
+            <div class="kv"><span>Image</span><b id="mImage">—</b></div>
+            <div class="kv"><span>Digest</span><b id="mDigest">—</b></div>
+            <div class="kv"><span>Dashboard</span><b id="mDash">v0.4.0</b></div>
+            <div class="kv"><span>Network</span><b id="mNet">—</b></div>
+            <div class="kv"><span>Uptime</span><b id="mUp">—</b></div>
+            <div class="kv"><span>Node state</span><b id="mState">—</b></div>
+            <div class="kv"><span>Disk used</span><b id="mDisk">—</b></div>
+          </div>
         </div>
-        <div class="mcode">
-          <div>Engine: <b id="mEngine">PRAGMA Amaru</b> · Dashboard <b id="mDash">v0.3.0</b></div>
-          <div>Image: <b id="mImage">—</b></div>
-          <div>Digest: <b id="mDigest">—</b></div>
-          <div>Network: <b id="mNet">—</b></div>
+        <div class="tpane" id="pane-connections">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>How others reach you</h3>
+              <p>Outgoing connections work automatically without router changes. Incoming connections need TCP 3001 forwarded to your Umbrel on port 30002.</p>
+            </div>
+            <div class="kv"><span>Listen address</span><b>0.0.0.0:3001</b></div>
+            <div class="kv"><span>Host port</span><b id="mHostPort">TCP 30002</b></div>
+            <div class="kv"><span>Outgoing</span><b id="mOut">—</b></div>
+            <div class="kv"><span>Incoming</span><b id="mIn">—</b></div>
+            <div class="kv"><span>Typical latency</span><b id="mRtt">—</b></div>
+          </div>
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Connected peers</h3>
+              <p>Search by region or address. Direction is outgoing, incoming, or not known yet.</p>
+            </div>
+            <div class="field" style="margin-top:10px"><label for="peerSearch">Search</label><input id="peerSearch" type="search" placeholder="Region, IP, or id"></div>
+            <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">Latency</span></div>
+            <div class="plist" id="plist"></div>
+          </div>
         </div>
-      </div>
-      <div class="mblock">
-        <div class="mrow">
-          <h3>Inbound P2P</h3>
-          <p>Amaru listens on container TCP 3001 (host 30002) with peer-sharing on by default. There is no in-dashboard diffusion toggle yet — changing listen behaviour is a compose env change, documented in the app README.</p>
+        <div class="tpane" id="pane-globe">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Your pin on the globe</h3>
+              <p>Where this relay sits on Sovereign Earth. Saved only on this Umbrel.</p>
+            </div>
+            <div class="fgrid">
+              <div class="field"><label for="optLabel">Label</label><input id="optLabel" type="text" maxlength="48" placeholder="YOUR RELAY"></div>
+              <div class="field"><label for="optRegion">Region</label><input id="optRegion" type="text" maxlength="48" placeholder="Phoenix, US-West"></div>
+              <div class="field"><label for="optLat">Latitude</label><input id="optLat" type="number" step="0.01" min="-90" max="90"></div>
+              <div class="field"><label for="optLon">Longitude</label><input id="optLon" type="number" step="0.01" min="-180" max="180"></div>
+            </div>
+          </div>
         </div>
-        <div class="mcode">
-          <div>Listen: <b>0.0.0.0:3001</b> · Host: <b>TCP 30002</b></div>
-          <div>Router port-forward (optional): External TCP 3001 → &lt;umbrel-ip&gt;:30002</div>
+        <div class="tpane" id="pane-logs">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Live logs</h3>
+              <p>Recent node output for support. Pause to read; Follow to keep up.</p>
+            </div>
+            <div class="log-tools">
+              <button class="btn-sec" id="btnFollow" type="button">Pause</button>
+              <select id="logLevel" aria-label="Level filter">
+                <option value="">All levels</option>
+                <option value="error">Error</option>
+                <option value="warn">Warn</option>
+                <option value="info">Info</option>
+                <option value="debug">Debug</option>
+              </select>
+              <input id="logFilter" type="search" placeholder="Filter text">
+            </div>
+            <div class="log-box"><pre id="logs" class="empty">No log lines yet.</pre></div>
+          </div>
         </div>
-      </div>
-      <div class="mblock">
-        <div class="mrow">
-          <h3>Relay Beacon Location (Local Only)</h3>
-          <p>Where your relay pin sits on Sovereign Earth. Stored in <code>relay-settings.json</code> on this Umbrel. Zero external GeoIP requests.</p>
-        </div>
-        <div class="fgrid">
-          <div class="field"><label for="optLabel">Relay Label</label><input id="optLabel" type="text" maxlength="48" placeholder="YOUR RELAY"></div>
-          <div class="field"><label for="optRegion">Region Subtitle</label><input id="optRegion" type="text" maxlength="48" placeholder="Phoenix, US-West"></div>
-          <div class="field"><label for="optLat">Latitude (-90 to 90)</label><input id="optLat" type="number" step="0.01" min="-90" max="90"></div>
-          <div class="field"><label for="optLon">Longitude (-180 to 180)</label><input id="optLon" type="number" step="0.01" min="-180" max="180"></div>
-        </div>
-      </div>
-      <div class="mblock">
-        <div class="mrow">
-          <h3>Telemetry honesty</h3>
-          <p id="mNotes">Empty fields mean the value has not been observed, not zero. Peer arcs are live remote IPs. RTT is — unless ss reports it. RAM is not published on an HTTP endpoint in this Amaru release. OpenTelemetry scraping is off.</p>
+        <div class="tpane" id="pane-about">
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Cardano Node Relay</h3>
+              <p id="mIntro">Pure P2P relay — not a stake pool, no signing keys. This app follows Cardano Mainnet and holds no pool keys on this box.</p>
+            </div>
+          </div>
+          <div class="mblock">
+            <div class="mrow">
+              <h3>Local tools</h3>
+              <p>A local <code>node.socket</code> for other Cardano programs is not shipped by Amaru yet. When it is, a later update will mount it here.</p>
+            </div>
+          </div>
+          <div class="mblock links">
+            <div class="mrow">
+              <h3>Support</h3>
+              <p><a href="https://github.com/idefy-io/cardano-umbrel-store" target="_blank" rel="noopener">Store repository</a> · <a href="https://github.com/idefy-io/cardano-umbrel-store/issues" target="_blank" rel="noopener">Open an issue</a> · <a href="https://github.com/pragma-org/amaru" target="_blank" rel="noopener">Amaru</a></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <div class="mftr">
       <div class="mmsg" id="modalMsg"></div>
-      <div class="mbtns">
-        <button class="btn-sec" id="btnCloseModal2" type="button">Cancel</button>
+      <div class="mbtns" id="footerBtns">
+        <button class="btn-sec" id="btnCopyLogs" type="button">Copy for support</button>
+        <button class="btn-sec" id="btnDlLogs" type="button">Download logs</button>
+        <button class="btn-sec" id="btnDlDiag" type="button">Download diagnostic bundle</button>
         <button class="btn-pri" id="btnSaveSettings" type="button">Save</button>
       </div>
     </div>
@@ -570,39 +482,89 @@ const $ = (id) => document.getElementById(id);
 const fmtN = (n) => (n == null ? null : Number(n).toLocaleString("en-US"));
 const fmtDur = (s) => {
   s = Math.max(0, Number(s) || 0);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+  if (d) return d + "d " + h + "h";
   if (h) return h + "h " + m + "m";
-  if (m) return m + "m " + sec + "s";
+  if (m) return m + "m";
   return sec + "s";
+};
+const fmtAgo = (s) => {
+  if (s == null || Number.isNaN(Number(s))) return "";
+  s = Math.max(0, Number(s));
+  if (s < 60) return Math.floor(s) + "s ago";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
 };
 const stateDot = (st) => {
   if (st === "live") return "ok";
-  if (st === "syncing" || st === "running" || st === "bootstrapping") return "warn";
+  if (st === "syncing" || st === "running" || st === "bootstrapping" || st === "starting" || st === "waiting") return "warn";
   if (st === "bootstrap_failed" || st === "unreachable") return "err";
   return "";
 };
-const dash = (v) => (v == null || v === "" ? "—" : v);
+const netName = (net) => {
+  if (!net) return "Mainnet";
+  if (net.kind === "mainnet") return "Mainnet";
+  return (net.id || "testnet").replace(/^./, c => c.toUpperCase());
+};
 
-let view = "globe";
 function setView(next) {
-  view = next;
   if (window.IDEFYGlobe) window.IDEFYGlobe.setView(next);
-  $("viewName").textContent =
-    next === "globe" ? "SOVEREIGN EARTH · GLOBE" :
-    next === "orbit" ? "P2P ORBIT · LIVE SOCKETS" :
-    "BLOCK FLOW · LOG PULSE";
 }
 $("btnGlobe").addEventListener("click", () => setView("globe"));
 $("btnOrbit").addEventListener("click", () => setView("orbit"));
-$("btnBlocks").addEventListener("click", () => setView("blocks"));
 
-function openModal(){ $("settingsModal").classList.add("open"); loadSettingsForm(); }
+const legend = $("legend");
+const btnLegend = $("btnLegend");
+btnLegend.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const open = !legend.classList.contains("open");
+  legend.classList.toggle("open", open);
+  btnLegend.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", (e) => {
+  if (!legend.contains(e.target) && e.target !== btnLegend) {
+    legend.classList.remove("open");
+    btnLegend.setAttribute("aria-expanded", "false");
+  }
+});
+
+$("btnStatusHint").addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("statusHint").classList.toggle("open");
+});
+document.addEventListener("click", () => $("statusHint").classList.remove("open"));
+
+function openModal(tab) {
+  $("settingsModal").classList.add("open");
+  if (tab) selectTab(tab);
+  loadSettingsForm();
+  refreshLogs(true);
+  syncFooter();
+}
 function closeModal(){ $("settingsModal").classList.remove("open"); }
-$("btnSettings").addEventListener("click", openModal);
+$("btnSettings").addEventListener("click", () => openModal());
 $("btnCloseModal").addEventListener("click", closeModal);
-$("btnCloseModal2").addEventListener("click", closeModal);
 $("settingsModal").addEventListener("click", (e) => { if (e.target.id === "settingsModal") closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+const tabs = document.querySelectorAll(".tab");
+function selectTab(id) {
+  tabs.forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
+  document.querySelectorAll(".tpane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + id));
+  syncFooter();
+  if (id === "logs") refreshLogs(false);
+}
+tabs.forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+
+function syncFooter() {
+  const tab = document.querySelector(".tab.on")?.dataset.tab;
+  $("btnSaveSettings").style.display = tab === "globe" ? "" : "none";
+  const logish = tab === "logs";
+  $("btnCopyLogs").style.display = logish ? "" : "none";
+  $("btnDlLogs").style.display = logish ? "" : "none";
+  $("btnDlDiag").style.display = logish ? "" : "none";
+}
 
 async function loadSettingsForm() {
   const msg = $("modalMsg");
@@ -645,11 +607,86 @@ $("btnSaveSettings").addEventListener("click", async () => {
       tick();
     }
   } catch (_e) {
-    msg.textContent = "Network error saving settings";
+    msg.textContent = "Could not save right now";
     msg.className = "mmsg err";
   } finally {
     btn.disabled = false;
   }
+});
+
+let followLogs = true;
+let logLines = [];
+$("btnFollow").addEventListener("click", () => {
+  followLogs = !followLogs;
+  $("btnFollow").textContent = followLogs ? "Pause" : "Follow";
+  if (followLogs) refreshLogs(false);
+});
+$("logFilter").addEventListener("input", paintLogs);
+$("logLevel").addEventListener("change", paintLogs);
+$("peerSearch").addEventListener("input", () => {
+  const q = $("peerSearch").value.trim().toLowerCase();
+  document.querySelectorAll("#plist .prow.item").forEach((row) => {
+    row.style.display = !q || row.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+
+function filteredLogs() {
+  const q = ($("logFilter").value || "").trim().toLowerCase();
+  const lvl = ($("logLevel").value || "").toLowerCase();
+  return logLines.filter((line) => {
+    const s = String(line);
+    if (q && !s.toLowerCase().includes(q)) return false;
+    if (lvl && !s.toLowerCase().includes('"' + lvl + '"') && !s.toLowerCase().includes("level=" + lvl) && !s.toLowerCase().includes(" " + lvl + " ")) return false;
+    return true;
+  });
+}
+function paintLogs() {
+  const lines = filteredLogs();
+  if (!lines.length) {
+    $("logs").className = "empty";
+    $("logs").textContent = logLines.length ? "No lines match this filter." : "No log lines yet.";
+    return;
+  }
+  $("logs").className = "";
+  $("logs").textContent = lines.join("\n");
+  if (followLogs) $("logs").parentElement.scrollTop = $("logs").parentElement.scrollHeight;
+}
+async function refreshLogs(force) {
+  if (!force && (!followLogs || !$("pane-logs").classList.contains("on"))) return;
+  try {
+    const r = await fetch("/api/logs", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    logLines = Array.isArray(d.lines) ? d.lines : [];
+    paintLogs();
+  } catch (_e) {}
+}
+
+$("btnCopyLogs").addEventListener("click", async () => {
+  const msg = $("modalMsg");
+  const text = filteredLogs().join("\n");
+  try {
+    await navigator.clipboard.writeText(text || "(no log lines)");
+    msg.textContent = "Copied.";
+    msg.className = "mmsg";
+  } catch (_e) {
+    msg.textContent = "Could not copy";
+    msg.className = "mmsg err";
+  }
+});
+$("btnDlLogs").addEventListener("click", () => {
+  const blob = new Blob([filteredLogs().join("\n") || ""], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "amaru-logs.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("btnDlDiag").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = "/api/diagnostics";
+  a.download = "idefy-amaru-diagnostics.json";
+  a.click();
 });
 
 async function tick() {
@@ -658,142 +695,146 @@ async function tick() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     render(await r.json());
   } catch (e) {
-    $("txtNode").textContent = "amaru · unreachable";
+    $("txtStatus").textContent = "Unreachable";
     $("dotNode").className = "dot err";
-    $("kpiEpoch").textContent = e.message;
+    $("statusText").textContent = "Cannot reach the dashboard right now.";
   }
 }
 
 function render(d) {
   const net = d.network || {};
   const st = d.state || "unknown";
+  const label = d.state_label || st;
   const p2p = d.p2p || {};
   const tip = d.tip || {};
   const b = d.bootstrap || {};
   const disk = d.disk || {};
-  const ver = d.dashboard_version || "0.3.0";
+  const ver = d.dashboard_version || "0.4.0";
+  const peers = Array.isArray(d.peerList) ? d.peerList : [];
 
   $("modalVer").textContent = "v" + ver;
   $("mDash").textContent = "v" + ver;
-  $("mEngine").textContent = d.engine || "PRAGMA Amaru";
+  $("mEngine").textContent = d.amaru_bin_version || d.amaru_version || d.engine || "—";
   $("mImage").textContent = (d.image || "—").replace("ghcr.io/pragma-org/", "");
   $("mDigest").textContent = d.image_digest ? d.image_digest.slice(0, 19) + "…" : "—";
   $("mNet").textContent = net.label || net.id || "—";
-  if (Array.isArray(d.notes) && d.notes.length) {
-    $("mNotes").textContent = d.notes.join(" ");
-  }
+  $("mUp").textContent = fmtDur(d.uptime_seconds != null ? d.uptime_seconds : d.dashboard_uptime_seconds);
+  $("mState").textContent = label;
+  $("mDisk").textContent = disk.used_human || "—";
+  $("mHostPort").textContent = "TCP " + (p2p.host_port || 30002);
+  $("mOut").textContent = d.socketOutbound != null ? String(d.socketOutbound) : "—";
+  $("mIn").textContent = d.socketInbound != null ? String(d.socketInbound) : "—";
+  $("mRtt").textContent = d.medianRttMs != null ? Math.round(d.medianRttMs) + " ms" : "—";
+  $("mIntro").textContent = net.kind === "mainnet"
+    ? "Pure P2P relay — not a stake pool, no signing keys. This app follows Cardano Mainnet and holds no pool keys on this box."
+    : "Pure P2P relay — not a stake pool, no signing keys. This node is on a public test network. This is not Mainnet.";
 
-  $("txtNode").textContent = "amaru · " + st;
+  $("txtStatus").textContent = label + " · " + netName(net);
   $("dotNode").className = "dot " + stateDot(st);
-  $("pillPort").textContent = ":" + (window.location.port || "3204");
-  $("pillP2P").textContent = p2p.reachable ? ("TCP " + (p2p.host_port || 30002) + ": up") : ("TCP " + (p2p.host_port || 30002) + ": wait");
+  $("pillStatus").className = "pill" + (net.kind === "mainnet" ? "" : " net-test");
 
   const banner = $("netBanner");
-  const pillNet = $("pillNet");
   if (net.kind === "mainnet") {
     banner.hidden = true;
-    pillNet.textContent = "MAINNET";
-    pillNet.className = "pill net-main";
-    $("engineLine").textContent = "Powered by Amaru (Rust) · 2 GiB RAM Mainnet Relay";
-    $("mIntro").textContent = "Powered by Amaru (Rust). About 2 GiB RAM on Mainnet. This relay follows Cardano Mainnet. Treat it as the real network. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.";
   } else {
     banner.hidden = false;
-    pillNet.textContent = (net.id || "testnet").toUpperCase();
-    pillNet.className = "pill net-test";
     $("netTitle").textContent = net.label || "PREPROD (Testnet — Not Mainnet)";
     $("netNote").textContent = net.warning || "This is not Mainnet.";
-    $("engineLine").textContent = "Powered by Amaru (Rust) · 2 GiB RAM · " + (net.id || "testnet") + " (not Mainnet)";
-    $("mIntro").textContent = "Powered by Amaru (Rust). About 2 GiB RAM. This node is on Cardano Preprod, a public test network. This is not Mainnet. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.";
   }
 
-  $("kpiSync").textContent = st;
-  let syncSmall = d.state_detail || "";
-  if (b.in_progress && b.percent != null) syncSmall = "Mithril " + Math.round(b.percent) + "%";
-  else if (tip.epoch != null) syncSmall = "epoch " + fmtN(tip.epoch);
-  $("kpiEpoch").textContent = syncSmall;
-  $("kpiEpoch").title = d.state_detail || "";
-  let bar = 0;
-  if (b.percent != null) bar = Math.max(0, Math.min(100, b.percent));
-  else if (st === "live") bar = 100;
-  $("kpiSyncBar").style.width = bar + "%";
+  const up = fmtDur(d.uptime_seconds != null ? d.uptime_seconds : d.dashboard_uptime_seconds);
+  let line = "Running for " + up;
+  if (b.in_progress) {
+    line = "Starting up";
+    if (b.percent != null) line += " · snapshot " + Math.round(b.percent) + "%";
+  } else {
+    line += " · " + label;
+    if (tip.height != null) line += " · Block " + fmtN(tip.height);
+    if (tip.age_seconds != null) line += " · " + fmtAgo(tip.age_seconds);
+  }
+  $("statusText").textContent = line;
+  $("statusHintPop").textContent = d.state_detail || "Status is read from this node’s own files and logs.";
 
-  $("stState").textContent = st;
-  $("stPhase").textContent = d.node_phase || dash(b.phase);
-  $("stP2P").textContent = p2p.reachable ? "reachable" : "not reachable";
-  $("stUp").textContent = fmtDur(d.dashboard_uptime_seconds);
-  $("stateDetail").textContent = d.state_detail || "";
+  const bootOn = !!b.in_progress;
+  $("bootWrap").hidden = !bootOn;
+  if (bootOn) {
+    $("bootLabel").textContent = b.detail || "Downloading the first snapshot so this node can catch up faster.";
+    $("bootPct").textContent = b.percent != null ? Math.round(b.percent) + "%" : "";
+    $("bootBar").style.width = (b.percent != null ? Math.max(0, Math.min(100, b.percent)) : 8) + "%";
+  }
 
   if (tip.unavailable || (tip.slot == null && tip.height == null)) {
     $("kpiBlock").textContent = "—";
-    $("kpiAge").textContent = "Not yet observed";
-    $("bfHero").hidden = true;
+    $("kpiAge").textContent = "Waiting for the first block";
   } else {
-    $("kpiBlock").textContent = tip.height != null ? fmtN(tip.height) : ("slot " + fmtN(tip.slot));
-    $("kpiAge").textContent = [
-      tip.slot != null ? ("slot " + fmtN(tip.slot)) : null,
-      tip.epoch != null ? ("epoch " + fmtN(tip.epoch)) : null,
-      tip.age_seconds != null ? (fmtDur(tip.age_seconds) + " ago") : null
-    ].filter(Boolean).join(" · ");
-    $("bfHero").hidden = false;
-    $("bfHeight").textContent = tip.height != null ? fmtN(tip.height) : "—";
-    $("bfSubt").textContent = [
-      tip.slot != null ? ("slot " + fmtN(tip.slot)) : null,
-      tip.epoch != null ? ("epoch " + fmtN(tip.epoch)) : null,
-      tip.adopt_kind,
-      tip.source,
-      "Tip from Amaru JSON logs · no LocalChainSync yet"
-    ].filter(Boolean).join(" · ");
+    $("kpiBlock").textContent = tip.height != null ? fmtN(tip.height) : "—";
+    $("kpiAge").textContent = tip.age_seconds != null ? fmtAgo(tip.age_seconds) : (tip.slot != null ? "slot " + fmtN(tip.slot) : "");
   }
 
-  const inC = p2p.inbound;
-  const outC = p2p.outbound;
-  $("kpiHot").textContent = inC == null ? "—" : fmtN(inC);
-  $("kpiWarm").textContent = outC == null ? "—" : fmtN(outC);
-  $("legInCount").textContent = inC == null ? "—" : fmtN(inC);
-  $("legOutCount").textContent = outC == null ? "—" : fmtN(outC);
-  $("tierIn").textContent = inC == null ? "—" : fmtN(inC);
-  $("tierOut").textContent = outC == null ? "—" : fmtN(outC);
-  $("tierProbe").textContent = p2p.reachable ? "up" : "down";
-  $("tierProbeDot").style.background = p2p.reachable ? "var(--ok)" : "var(--err)";
-  const nPeers = Array.isArray(d.peerList) ? d.peerList.length : 0;
-  $("peerCountBadge").textContent = nPeers + (nPeers === 1 ? " active socket" : " active sockets");
-  $("legRtt").textContent = d.medianRttMs != null ? (Math.round(d.medianRttMs) + " ms") : "—";
-
-  $("bootPhase").textContent = b.phase || "—";
-  $("bootMark").textContent = b.complete ? "present (skip on restart)" : (b.in_progress ? "in progress" : "absent");
-  $("bootPct").textContent = b.percent != null ? (Math.round(b.percent) + "% (from bootstrap log)") : "not in log";
-  if (b.percent != null) {
-    $("bootBar").style.width = Math.max(0, Math.min(100, b.percent)) + "%";
-  } else if (b.complete) {
-    $("bootBar").style.width = "100%";
-  } else {
-    $("bootBar").style.width = "0%";
-  }
-  $("bootHint").textContent = b.detail || b.measurement_note || "";
+  const n = peers.length;
+  $("kpiPeers").textContent = n === 0 ? "0" : String(n);
+  const outC = d.socketOutbound != null ? d.socketOutbound : 0;
+  const inC = d.socketInbound != null ? d.socketInbound : 0;
+  $("kpiPeerDir").textContent = n === 0
+    ? "No connections yet"
+    : (n + " connected · " + outC + " outgoing · " + inC + " incoming");
 
   $("kpiDisk").textContent = disk.used_human || (disk.available ? "0 B" : "—");
-  const extra = [];
-  if (disk.percent_of_budget != null) extra.push(disk.percent_of_budget.toFixed(1) + "% of " + disk.budget_gb + " GiB");
-  if (disk.filesystem_free_human) extra.push(disk.filesystem_free_human + " free");
-  $("kpiDiskHint").textContent = extra[0] || disk.error || "";
+  $("kpiDiskHint").textContent = disk.filesystem_free_human ? disk.filesystem_free_human + " free on disk" : (disk.error || "");
+  const nearBudget = disk.percent_of_budget != null && disk.percent_of_budget >= 80;
+  $("kpiDiskBarWrap").classList.toggle("show", nearBudget);
   $("kpiDiskBar").style.width = disk.percent_of_budget != null ? Math.max(0, Math.min(100, disk.percent_of_budget)) + "%" : "0%";
+  if (nearBudget) $("kpiDiskHint").textContent = Math.round(disk.percent_of_budget) + "% of the planned " + disk.budget_gb + " GiB";
 
-  const lines = d.recent_log_lines || [];
-  if (!lines.length) {
-    $("logs").className = "empty";
-    $("logs").textContent = "No log lines observed yet.";
-  } else {
-    $("logs").className = "";
-    $("logs").textContent = lines.join("\n");
-  }
-
+  renderBlocks(d.recent_blocks || [], tip);
   if (window.IDEFYGlobe) window.IDEFYGlobe.applyStatus(d);
+}
+
+function renderBlocks(blocks, tip) {
+  const strip = $("blockStrip");
+  const list = Array.isArray(blocks) ? blocks.slice(0, 16) : [];
+  if (!list.length) {
+    strip.innerHTML = '<div class="blocks-empty">New blocks will appear here as they are adopted.</div>';
+    $("blockCadence").textContent = "Waiting for the first adopted block";
+    return;
+  }
+  let html = "";
+  list.forEach((b, i) => {
+    const h = b.height != null ? fmtN(b.height) : "—";
+    const slot = b.slot != null ? ("slot " + fmtN(b.slot)) : "";
+    const ago = b.age_seconds != null ? fmtAgo(b.age_seconds) : "";
+    html += '<div class="bchip' + (i === 0 ? " newest" : "") + '"><div class="h">' + h + '</div><div class="s">' + [slot, ago].filter(Boolean).join(" · ") + '</div></div>';
+  });
+  strip.innerHTML = html;
+
+  const newest = list[0];
+  let cadence = newest && newest.age_seconds != null ? ("New block " + fmtAgo(newest.age_seconds)) : "Latest block";
+  const ages = list.map(b => b.age_seconds).filter(v => v != null);
+  if (ages.length >= 2) {
+    const gaps = [];
+    for (let i = 0; i < ages.length - 1; i++) {
+      const g = ages[i + 1] - ages[i];
+      if (g > 0 && g < 120) gaps.push(g);
+    }
+    if (gaps.length) {
+      gaps.sort((a, b) => a - b);
+      const mid = gaps[Math.floor(gaps.length / 2)];
+      cadence += " · about every " + Math.max(1, Math.round(mid)) + "s";
+    } else {
+      cadence += " · about every 20s";
+    }
+  } else {
+    cadence += " · about every 20s";
+  }
+  $("blockCadence").textContent = cadence;
 }
 
 if (window.IDEFYGlobe) window.IDEFYGlobe.init();
 setView((window.IDEFYGlobe && window.IDEFYGlobe.currentView) ? window.IDEFYGlobe.currentView() : "globe");
+syncFooter();
 tick();
 setInterval(tick, 2000);
+setInterval(() => refreshLogs(false), 2000);
 </script>
 </body>
 </html>

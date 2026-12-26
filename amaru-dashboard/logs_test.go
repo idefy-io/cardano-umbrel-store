@@ -107,6 +107,86 @@ func TestBootstrapCompleteSkipsReparseAsInProgress(t *testing.T) {
 	}
 }
 
+func TestHandshakeCompletedInitiatorIsOutbound(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"timestamp":"2026-12-26T00:00:00Z","level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"138.201.10.22:3001","conn_id":11,"role":"initiator","full_duplex":true,"advertisable":true,"n2n_version":14,"initiator_only_diffusion_mode":false,"peer_sharing":"Enabled"},"target":"amaru::protocols::manager::peer"}`)
+	roles := tail.handshakeRoles()
+	if len(roles) != 1 || roles[0].IP != "138.201.10.22" || roles[0].Port != 3001 || roles[0].Direction != "out" || roles[0].ConnID != "11" {
+		t.Fatalf("initiator handshake: %+v", roles)
+	}
+	ps := tail.peers()
+	if len(ps) != 1 || ps[0].Direction != "out" || ps[0].Kind != "handshake" {
+		t.Fatalf("live peer from handshake: %+v", ps)
+	}
+}
+
+func TestHandshakeCompletedResponderIsInbound(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"timestamp":"2026-12-26T00:00:00Z","level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"65.21.99.4:51200","conn_id":22,"role":"responder","full_duplex":true,"advertisable":false,"n2n_version":14,"initiator_only_diffusion_mode":false,"peer_sharing":"Disabled"},"target":"amaru::protocols::manager::peer"}`)
+	roles := tail.handshakeRoles()
+	if len(roles) != 1 || roles[0].Direction != "in" || roles[0].ConnID != "22" {
+		t.Fatalf("responder handshake: %+v", roles)
+	}
+}
+
+func TestHandshakeClearedOnDisconnectByConnID(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"138.201.10.22:3001","conn_id":11,"role":"initiator"},"target":"amaru::protocols"}`)
+	if len(tail.handshakeRoles()) != 1 {
+		t.Fatal("expected handshake role")
+	}
+	tail.ingestLine(`{"level":"INFO","fields":{"message":"manager.peer.disconnecting","peer":"138.201.10.22:3001","conn_id":11,"direction":"outbound"},"target":"amaru::protocols"}`)
+	if len(tail.handshakeRoles()) != 0 {
+		t.Fatalf("disconnect by conn_id should clear handshake: %+v", tail.handshakeRoles())
+	}
+	if len(tail.peers()) != 0 {
+		t.Fatalf("disconnect should clear live peer: %+v", tail.peers())
+	}
+}
+
+func TestHandshakeClearedOnDisconnectByPeer(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"level":"INFO","fields":{"message":"manager.peer.handshake_completed","peer":"54.81.20.11:3001","conn_id":7,"role":"initiator"},"target":"amaru::protocols"}`)
+	tail.ingestLine(`{"level":"INFO","fields":{"message":"manager.peer.connection_died_handled","peer":"54.81.20.11:3001","outcome":"peer_removed"},"target":"amaru::protocols"}`)
+	if len(tail.handshakeRoles()) != 0 {
+		t.Fatalf("disconnect by peer should clear handshake: %+v", tail.handshakeRoles())
+	}
+}
+
+func TestHandshakeIgnoresNonInfoLevel(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"level":"DEBUG","fields":{"message":"manager.peer.handshake_completed","peer":"138.201.10.22:3001","conn_id":1,"role":"initiator"},"target":"amaru::protocols"}`)
+	if len(tail.handshakeRoles()) != 0 {
+		t.Fatalf("DEBUG handshake must be ignored: %+v", tail.handshakeRoles())
+	}
+}
+
+func TestIngestPeerEventStoresNormalizedDirection(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"level":"INFO","fields":{"message":"manager.peer.connect","peer":"138.201.10.22:3001"},"target":"amaru::protocols"}`)
+	ps := tail.peers()
+	if len(ps) != 1 || ps[0].Direction != "out" {
+		t.Fatalf("connect fallback should store out: %+v", ps)
+	}
+}
+
+func TestRecentAdoptedBlocksFromTip(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"timestamp":"2026-12-26T12:00:00Z","level":"INFO","fields":{"message":"tip.adopt","slot":100,"block_height":10,"epoch":1},"target":"amaru::node"}`)
+	tail.ingestLine(`{"timestamp":"2026-12-26T12:00:20Z","level":"INFO","fields":{"message":"tip.adopt","slot":120,"block_height":11,"epoch":1},"target":"amaru::node"}`)
+	tail.ingestLine(`{"timestamp":"2026-12-26T12:00:40Z","level":"INFO","fields":{"message":"tip.adopt","slot":140,"block_height":12,"epoch":1},"target":"amaru::node"}`)
+	blocks := tail.blocks()
+	if len(blocks) != 3 {
+		t.Fatalf("want 3 blocks, got %d: %+v", len(blocks), blocks)
+	}
+	if blocks[0].Height == nil || *blocks[0].Height != 12 {
+		t.Fatalf("newest first: %+v", blocks[0])
+	}
+	if blocks[2].Height == nil || *blocks[2].Height != 10 {
+		t.Fatalf("oldest last: %+v", blocks[2])
+	}
+}
+
 func TestNetworkBadgeIsUnmistakable(t *testing.T) {
 	main := badgeFor("mainnet")
 	if main.Kind != "mainnet" || main.Label != "MAINNET" {

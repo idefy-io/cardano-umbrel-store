@@ -16,7 +16,7 @@
   let reducedMotion = motionQuery.matches;
 
   const rawView = (qs.get('view') || '').toLowerCase();
-  let currentView = rawView === 'orbit' ? 'orbit' : (rawView === 'blocks' || rawView === 'blockflow' ? 'blocks' : 'globe');
+  let currentView = rawView === 'orbit' ? 'orbit' : 'globe';
   let latestStatus = null;
   let lastBlockSeen = null;
   let blockPulseUntil = 0;
@@ -58,12 +58,8 @@
   const orbitSvg = document.getElementById('orbitSvg');
   const btnGlobe = document.getElementById('btnGlobe');
   const btnOrbit = document.getElementById('btnOrbit');
-  const btnBlocks = document.getElementById('btnBlocks');
   const topoTitleEl = document.getElementById('topoTitle');
   const legendEl = document.getElementById('legend');
-  const viewBlocksEl = document.getElementById('viewBlocks');
-  const sidePeersEl = document.getElementById('sidePeers');
-  const sideBlockMixEl = document.getElementById('sideBlockMix');
   const btnResetView = document.getElementById('btnResetView');
   const viewNameEl = document.getElementById('viewName');
   const hudViewEl = document.getElementById('hudView');
@@ -71,8 +67,10 @@
   const hudLinksEl = document.getElementById('hudLinks');
   const legOutCount = document.getElementById('legOutCount');
   const legInCount = document.getElementById('legInCount');
+  const legUnknownCount = document.getElementById('legUnknownCount');
   const warmingPill = document.getElementById('warmingPill');
   const warmingTxt = document.getElementById('warmingTxt');
+  const orbitCountEl = document.getElementById('orbitCount');
   const peerPopover = document.getElementById('peerPopover');
   const ppLbl = document.getElementById('ppLbl');
   const ppRtt = document.getElementById('ppRtt');
@@ -128,9 +126,14 @@
   }
   function peerStateLabel(peer){
     const s = (peer && peer.state || 'established').toLowerCase();
-    if(s === 'established' || s === 'hot' || s === 'active') return 'Hot · Active';
-    if(s === 'warm' || s === 'standby') return 'Warm · Standby';
-    return s.charAt(0).toUpperCase() + s.slice(1);
+    if(s === 'established' || s === 'hot' || s === 'active' || s === 'observed') return 'Connected';
+    if(s === 'warm' || s === 'standby') return 'Connected';
+    return 'Connected';
+  }
+  function dirLabel(dir){
+    if(dir === 'in') return 'Incoming · they reached you';
+    if(dir === 'out') return 'Outgoing · you reached them';
+    return 'Direction not known yet';
   }
 
   // Resize observer for crisp Retina canvas
@@ -238,35 +241,28 @@
   }
 
   function setView(v){
-    currentView = v === 'orbit' ? 'orbit' : (v === 'blocks' ? 'blocks' : 'globe');
-    const isBlocks = currentView === 'blocks';
+    currentView = v === 'orbit' ? 'orbit' : 'globe';
     stage.dataset.view = currentView;
-    btnGlobe.classList.toggle('on', currentView === 'globe');
-    btnOrbit.classList.toggle('on', currentView === 'orbit');
-    btnBlocks.classList.toggle('on', isBlocks);
-    btnGlobe.setAttribute('aria-selected', String(currentView === 'globe'));
-    btnOrbit.setAttribute('aria-selected', String(currentView === 'orbit'));
-    btnBlocks.setAttribute('aria-selected', String(isBlocks));
+    if(btnGlobe){
+      btnGlobe.classList.toggle('on', currentView === 'globe');
+      btnGlobe.setAttribute('aria-selected', String(currentView === 'globe'));
+    }
+    if(btnOrbit){
+      btnOrbit.classList.toggle('on', currentView === 'orbit');
+      btnOrbit.setAttribute('aria-selected', String(currentView === 'orbit'));
+    }
     stage.classList.toggle('draggable', currentView === 'globe');
-    stage.classList.toggle('bf-hidden', isBlocks);
-    legendEl.classList.toggle('bf-hidden', isBlocks);
-    viewBlocksEl.classList.toggle('active', isBlocks);
-    if(sideBlockMixEl) sideBlockMixEl.classList.toggle('active', isBlocks);
+    if(legendEl) legendEl.classList.remove('bf-hidden');
     viewGlobeEl.classList.toggle('active', currentView === 'globe');
     viewOrbitEl.classList.toggle('active', currentView === 'orbit');
-    topoTitleEl.textContent = isBlocks ? 'Block Flow' : 'Network Topology';
-    viewNameEl.textContent = currentView === 'globe'
-      ? 'SOVEREIGN EARTH · GLOBE'
-      : (currentView === 'orbit' ? 'P2P ORBIT · PEER TIERS BY RTT' : 'TIP-FOLLOWING · SEALED BLOCKS');
-    if(!isBlocks){
-      updateHUD(latestStatus);
-      updateResetVisibility();
-      if(currentView === 'orbit'){
-        buildOrbitIfNeeded(latestStatus, true);
-      }
-      updatePopover();
-    } else {
+    if(topoTitleEl) topoTitleEl.textContent = currentView === 'orbit' ? 'P2P Orbit' : 'Globe';
+    if(viewNameEl) viewNameEl.textContent = currentView === 'globe' ? 'Globe' : 'P2P Orbit';
+    updateHUD(latestStatus);
+    updateResetVisibility();
+    if(currentView === 'orbit'){
+      buildOrbitIfNeeded(latestStatus, true);
     }
+    updatePopover();
   }
 
   function isAwayFromHome(){
@@ -377,10 +373,11 @@
     if(hoveredPeerId === peerId && hoveredSource === source) return;
     hoveredPeerId = peerId;
     hoveredSource = source;
-    // Sync Live Peer Activity row highlight without rebuilding list
-    const rows = plistEl.querySelectorAll('.prow.item');
-    for(let i = 0; i < rows.length; i++){
-      rows[i].classList.toggle('active', rows[i].dataset.peerId === peerId);
+    if(plistEl){
+      const rows = plistEl.querySelectorAll('.prow.item');
+      for(let i = 0; i < rows.length; i++){
+        rows[i].classList.toggle('active', rows[i].dataset.peerId === peerId);
+      }
     }
     // Sync Orbit spoke highlight
     if(currentView === 'orbit'){
@@ -413,11 +410,12 @@
     }
     const peer = rec.peer;
     const isIn = peer.direction === 'in';
+    const isOut = peer.direction === 'out';
     ppLbl.textContent = peer.label || peer.ip || 'Peer';
     ppRtt.textContent = fmtMs(peer.rttMs);
-    ppReg.textContent = peer.region || 'Unmapped Region';
-    ppDir.className = 'pp-dir ' + (isIn ? 'in' : 'out');
-    ppDir.textContent = isIn ? 'Inbound · Peer → Relay' : 'Outbound · Relay → Peer';
+    ppReg.textContent = peer.region || 'Location unknown';
+    ppDir.className = 'pp-dir ' + (isIn ? 'in' : (isOut ? 'out' : 'unk'));
+    ppDir.textContent = dirLabel(peer.direction);
     ppState.innerHTML = '<i></i>' + escHtml(peerStateLabel(peer));
 
     // Clamp cleanly inside stage bounds (14px margin on all sides)
@@ -434,34 +432,37 @@
   }
 
   function updateHUD(st){
-    const region = (st && st.relay && st.relay.region) ? st.relay.region : 'Phoenix, US-West';
+    const region = (st && st.relay && st.relay.region) ? st.relay.region : 'Your relay';
     const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
-    const outCnt = (st && st.socketOutbound) ? st.socketOutbound : ((st && st.peers && st.peers.outbound != null) ? st.peers.outbound : peers.filter(p => p.direction !== 'in').length);
-    const inCnt = (st && st.socketInbound) ? st.socketInbound : ((st && st.peers && st.peers.inbound != null) ? st.peers.inbound : peers.filter(p => p.direction === 'in').length);
+    const outCnt = (st && st.socketOutbound != null) ? st.socketOutbound : peers.filter(p => p.direction === 'out').length;
+    const inCnt = (st && st.socketInbound != null) ? st.socketInbound : peers.filter(p => p.direction === 'in').length;
+    const unkCnt = peers.filter(p => p.direction !== 'in' && p.direction !== 'out').length;
 
-    hudViewEl.textContent = currentView === 'globe' ? 'Orthographic · Drag to rotate' : 'Concentric RTT · Hot → Warm → Cold';
-    hudRelayEl.textContent = region;
-    hudLinksEl.textContent = outCnt + ' outbound · ' + inCnt + ' inbound';
-    legOutCount.textContent = String(outCnt);
-    legInCount.textContent = String(inCnt);
+    if(hudViewEl) hudViewEl.textContent = currentView === 'globe' ? 'Drag to rotate' : 'Peers by latency';
+    if(hudRelayEl) hudRelayEl.textContent = region;
+    if(hudLinksEl) hudLinksEl.textContent = outCnt + ' outgoing · ' + inCnt + ' incoming';
+    if(legOutCount) legOutCount.textContent = String(outCnt);
+    if(legInCount) legInCount.textContent = String(inCnt);
+    if(legUnknownCount) legUnknownCount.textContent = String(unkCnt);
+    if(orbitCountEl){
+      const n = peers.length;
+      orbitCountEl.textContent = n === 1 ? '1 connected peer' : (n + ' connected peers');
+    }
 
-    // Warming / syncing pill when 0 active sockets
     const isWarming = Boolean(st) && peers.length === 0;
-    if(isWarming){
+    if(isWarming && warmingTxt){
       const state = st ? st.state : 'bootstrapping';
       if(state === 'bootstrapping'){
-        warmingTxt.textContent = 'Mithril bootstrap · Earth is live, waiting for P2P peers…';
+        warmingTxt.textContent = 'Starting up · waiting for the first peers…';
       } else if(state === 'unreachable'){
-        warmingTxt.textContent = 'P2P port not accepting TCP yet · waiting for Amaru…';
+        warmingTxt.textContent = 'The node is not accepting connections yet…';
       } else if(state === 'waiting' || state === 'starting'){
-        warmingTxt.textContent = 'Waiting for Amaru · globe is live with your relay pin…';
-      } else if(state === 'syncing' || state === 'running'){
-        warmingTxt.textContent = 'Waiting for live Amaru peer sockets…';
+        warmingTxt.textContent = 'Waiting for the node · your relay pin is live…';
       } else {
-        warmingTxt.textContent = 'Waiting for live Amaru P2P peers…';
+        warmingTxt.textContent = 'Waiting for peers to connect…';
       }
     }
-    warmingPill.classList.toggle('visible', isWarming);
+    if(warmingPill) warmingPill.classList.toggle('visible', isWarming);
   }
 
   // ---------- 60fps Canvas Sovereign Earth Globe ----------
@@ -575,10 +576,12 @@
       const peer = mapped[i];
       const peerLL = peerDisplayLL(peer);
       const isIn = peer.direction === 'in';
+      const isOut = peer.direction === 'out';
       const isHov = hoveredPeerId === peer.id;
       const anyHov = hoveredPeerId !== null;
 
-      // Direction: Outbound travels relay -> peer; Inbound travels peer -> relay
+      // Direction: Outgoing travels relay -> peer; Incoming travels peer -> relay.
+      // Unknown is drawn muted, without guessing inbound.
       const startLL = isIn ? peerLL : relayLL;
       const endLL = isIn ? relayLL : peerLL;
       const interp = d3.geoInterpolate(startLL, endLL);
@@ -615,8 +618,11 @@
         ctx.strokeStyle = 'rgba(247,247,245,' + baseAlpha.toFixed(2) + ')';
         ctx.lineWidth = isHov ? 2.2 : 1.35;
         ctx.setLineDash([5, 4]);
-        // Marching dash along travel direction (peer -> relay)
         ctx.lineDashOffset = reducedMotion ? 0 : -(tSec * 16);
+      } else if(!isOut){
+        ctx.strokeStyle = 'rgba(161,161,170,' + (baseAlpha * 0.55).toFixed(2) + ')';
+        ctx.lineWidth = isHov ? 1.8 : 1.05;
+        ctx.setLineDash([2, 5]);
       } else {
         ctx.strokeStyle = 'rgba(255,77,46,' + baseAlpha.toFixed(2) + ')';
         ctx.lineWidth = isHov ? 2.3 : 1.35;
@@ -642,7 +648,9 @@
         ctx.closePath();
         ctx.fillStyle = isIn
           ? 'rgba(247,247,245,' + Math.min(1, baseAlpha + 0.15).toFixed(2) + ')'
-          : 'rgba(255,120,94,' + Math.min(1, baseAlpha + 0.2).toFixed(2) + ')';
+          : (!isOut
+            ? 'rgba(161,161,170,' + Math.min(1, baseAlpha + 0.1).toFixed(2) + ')'
+            : 'rgba(255,120,94,' + Math.min(1, baseAlpha + 0.2).toFixed(2) + ')');
         ctx.fill();
       }
       ctx.restore();
@@ -669,7 +677,7 @@
             const alpha = (1 - ts / (tailSteps + 1)) * (anyHov && !isHov ? 0.25 : 0.72);
             ctx.beginPath();
             ctx.arc(pts[ti][0], pts[ti][1], Math.max(1, (isHov ? 2.6 : 2.0) * (1 - ts / (tailSteps + 1))), 0, Math.PI * 2);
-            ctx.fillStyle = isIn ? 'rgba(247,247,245,' + alpha.toFixed(2) + ')' : 'rgba(255,77,46,' + alpha.toFixed(2) + ')';
+            ctx.fillStyle = isIn ? 'rgba(247,247,245,' + alpha.toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + alpha.toFixed(2) + ')' : 'rgba(255,77,46,' + alpha.toFixed(2) + ')');
             ctx.fill();
           }
 
@@ -677,12 +685,12 @@
           const hAlpha = anyHov && !isHov ? 0.35 : 0.98;
           ctx.beginPath();
           ctx.arc(hx, hy, isHov ? 6.5 : 5.0, 0, Math.PI * 2);
-          ctx.fillStyle = isIn ? 'rgba(247,247,245,' + (hAlpha * 0.22).toFixed(2) + ')' : 'rgba(255,77,46,' + (hAlpha * 0.28).toFixed(2) + ')';
+          ctx.fillStyle = isIn ? 'rgba(247,247,245,' + (hAlpha * 0.22).toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + (hAlpha * 0.22).toFixed(2) + ')' : 'rgba(255,77,46,' + (hAlpha * 0.28).toFixed(2) + ')');
           ctx.fill();
 
           ctx.beginPath();
           ctx.arc(hx, hy, isHov ? 3.1 : 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = isIn ? 'rgba(255,255,255,' + hAlpha.toFixed(2) + ')' : 'rgba(255,232,224,' + hAlpha.toFixed(2) + ')';
+          ctx.fillStyle = isIn ? 'rgba(255,255,255,' + hAlpha.toFixed(2) + ')' : (!isOut ? 'rgba(228,228,231,' + hAlpha.toFixed(2) + ')' : 'rgba(255,232,224,' + hAlpha.toFixed(2) + ')');
           ctx.fill();
         }
       }
@@ -814,7 +822,7 @@
         btn.type = 'button';
         btn.className = 'peer-hit';
         btn.dataset.peerId = peer.id;
-        btn.setAttribute('aria-label', (peer.label || peer.ip) + ' ' + (peer.region || '') + ' ' + (peer.direction === 'in' ? 'Inbound' : 'Outbound') + ' ' + fmtMs(peer.rttMs));
+        btn.setAttribute('aria-label', (peer.label || peer.ip) + ' ' + (peer.region || '') + ' ' + dirLabel(peer.direction) + ' ' + fmtMs(peer.rttMs));
         btn.addEventListener('focus', () => setHoveredPeer(peer.id, 'globe'));
         btn.addEventListener('blur', () => { if(hoveredPeerId === peer.id && hoveredSource === 'globe') setHoveredPeer(null, null); });
         btn.addEventListener('mouseenter', () => setHoveredPeer(peer.id, 'globe'));
@@ -835,11 +843,11 @@
   // ---------- P2P Orbit Radar (with matching directional flow) ----------
   function buildOrbitIfNeeded(st, force){
     const peers = (st && Array.isArray(st.peerList)) ? st.peerList : [];
-    const hot = st && st.peers && st.peers.hot != null ? st.peers.hot : peers.length;
-    const warm = st && st.peers && st.peers.warm != null ? st.peers.warm : 0;
-    const cold = st && st.peers && st.peers.cold != null ? st.peers.cold : 0;
-    const block = st && st.chain && st.chain.block != null ? st.chain.block : '';
-    const delay = st && st.chain && st.chain.blockDelayMs != null ? Math.round(st.chain.blockDelayMs) : '';
+    const hot = peers.length;
+    const warm = 0;
+    const cold = 0;
+    const block = st && st.tip && st.tip.height != null ? st.tip.height : '';
+    const delay = '';
     const relayLbl = st && st.relay && st.relay.label ? st.relay.label : 'YOUR RELAY';
     const sig = JSON.stringify([hot, warm, cold, block, delay, relayLbl, peers.slice(0, 18).map(p => [p.id, p.direction, Math.round(p.rttMs || 0)])]);
     if(!force && sig === orbitStructureSig) return;
@@ -895,16 +903,10 @@
       el('circle', {cx: p[0], cy: p[1], r: 2.2, fill: GRAY, 'fill-opacity': 0.30}, orbitSvg);
     }
 
-    // Ring legend labels (left side, cleanly below HUD)
-    const rl = [
-      ['COLD · ' + cold + ' KNOWN', 20, 126, '#71717A'],
-      ['WARM · ' + warm + ' STANDBY', 20, 146, '#A1A1AA'],
-      ['HOT · ' + hot + ' ACTIVE · SCALED BY RTT', 20, 166, '#FF8A72']
-    ];
-    rl.forEach(([txt, x, y, col]) => {
-      const t = el('text', {x, y, 'text-anchor': 'start', 'font-size': 10.5, 'letter-spacing': '0.07em', fill: col}, orbitSvg);
-      t.textContent = txt;
-    });
+    if(orbitCountEl){
+      const n = peers.length;
+      orbitCountEl.textContent = n === 1 ? '1 connected peer' : (n + ' connected peers');
+    }
 
     const plotPeers = peers.slice(0, 18);
     const rttVals = plotPeers.map(p => p.rttMs).filter(v => v !== null && v !== undefined);
@@ -930,9 +932,10 @@
 
     peerNodes.forEach(({peer, deg, r, pos}, idx) => {
       const isIn = peer.direction === 'in';
+      const isOut = peer.direction === 'out';
       const line = el('line', {
         x1: cx, y1: cy, x2: pos[0], y2: pos[1],
-        stroke: isIn ? ALA : VERM,
+        stroke: isIn ? ALA : (isOut ? VERM : GRAY),
         'stroke-width': isIn ? 1.4 : 1.25,
         'stroke-opacity': isIn ? 0.78 : 0.58,
         'stroke-dasharray': isIn ? '5 4' : '',
@@ -946,7 +949,7 @@
       el('path', {
         d: 'M4 0L-3 -2.6L-1.5 0L-3 2.6Z',
         transform: 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')',
-        fill: isIn ? ALA : '#FF7B63',
+        fill: isIn ? ALA : (isOut ? '#FF7B63' : GRAY),
         'fill-opacity': isIn ? 0.85 : 0.82
       }, gSpokes);
 
@@ -955,8 +958,8 @@
         cx: isIn ? pos[0] : cx,
         cy: isIn ? pos[1] : cy,
         r: isIn ? 2.7 : 2.6,
-        fill: isIn ? '#FFFFFF' : '#FFE8E0',
-        stroke: isIn ? ALA : VERM,
+        fill: isIn ? '#FFFFFF' : (isOut ? '#FFE8E0' : '#E4E4E7'),
+        stroke: isIn ? ALA : (isOut ? VERM : GRAY),
         'stroke-width': 1.2,
         opacity: reducedMotion ? 0 : 0.95
       }, gPulses);
@@ -977,13 +980,13 @@
       el('circle', {cx: pos[0], cy: pos[1], r: 12, fill: 'transparent'}, gN);
       el('circle', {
         cx: pos[0], cy: pos[1], r: 6.5,
-        fill: isIn ? ALA : VERM,
+        fill: isIn ? ALA : (isOut ? VERM : GRAY),
         'fill-opacity': isIn ? 0.16 : 0.22
       }, gN);
       el('circle', {
         cx: pos[0], cy: pos[1], r: isIn ? 4.1 : 3.8,
-        fill: isIn ? '#0B0B0D' : VERM,
-        stroke: isIn ? ALA : '#FFF1EC',
+        fill: isIn ? '#0B0B0D' : (isOut ? VERM : '#18181B'),
+        stroke: isIn ? ALA : (isOut ? '#FFF1EC' : GRAY),
         'stroke-width': isIn ? 1.8 : 0.8,
         filter: 'url(#orbGlow)'
       }, gN);
@@ -1140,13 +1143,13 @@
     if(peers.length === 0){
       const state = st ? st.state : 'bootstrapping';
       const title = state === 'bootstrapping'
-        ? 'Mithril bootstrap in progress'
+        ? 'Starting up'
         : state === 'unreachable'
-        ? 'Waiting for the P2P listener'
-        : 'Waiting for live Amaru peers';
+        ? 'Waiting for connections'
+        : 'Waiting for peers';
       const sub = state === 'bootstrapping'
-        ? 'The globe stays up with your home pin. Peer arcs appear when kernel sockets or connect logs report real IPs.'
-        : 'Peer IPs come from live TCP sockets in the Amaru container. Nothing here is invented.';
+        ? 'Your relay pin is already on the globe. Peer arcs appear as other nodes connect.'
+        : 'These are live connections only. Nothing here is invented.';
 
       plistEl.innerHTML =
         '<div class="pwarm-wrap">' +
@@ -1159,16 +1162,14 @@
     }
 
     let html = '';
-    peers.slice(0, 14).forEach((p, i) => {
+    peers.forEach((p, i) => {
       const isIn = p.direction === 'in';
       const activeCls = hoveredPeerId === p.id ? ' active' : '';
-      const src = p.source === 'amaru.ndjson' ? 'log' : (p.source ? 'sock' : '—');
       html += '<div class="prow item' + (isIn ? ' is-in' : '') + activeCls + '" data-peer-id="' + escHtml(p.id) + '" tabindex="0">' +
         '<span class="rk">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<div class="nm"><b>' + escHtml(p.label || p.ip) + '</b><i>' + escHtml(p.region || 'Unmapped') + '</i></div>' +
-        '<span><i class="dir ' + (isIn ? 'in' : 'out') + '">' + (isIn ? 'IN' : 'OUT') + '</i></span>' +
+        '<div class="nm"><b>' + escHtml(p.label || p.ip) + '</b><i>' + escHtml(p.region || 'Location unknown') + '</i></div>' +
+        '<span><i class="dir ' + (isIn ? 'in' : (p.direction === 'out' ? 'out' : 'unk')) + '">' + (isIn ? 'In' : (p.direction === 'out' ? 'Out' : '—')) + '</i></span>' +
         '<span class="rtt">' + fmtMs(p.rttMs) + '</span>' +
-        '<span class="pp">' + escHtml(src) + '</span>' +
       '</div>';
     });
     plistEl.innerHTML = html;
