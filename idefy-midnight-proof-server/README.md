@@ -25,7 +25,7 @@ dashboard  ── GET ──►  proof-server:6300 /version
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `proof-server` | `midnightntwrk/proof-server:9.0.2` (digest-pinned in `docker-compose.yml`) | 4 GiB RAM, 2 CPU | `data/zk-params` → `/var/cache/midnight/zk-params` |
-| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.2` (tag-only until the follow-up GHCR digest pin) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
+| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.2` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
 
 The upstream proof-server entrypoint is unchanged. The dashboard polls the public telemetry endpoints and tails its own probe log. It never wraps the proving process and never reads request bodies.
 
@@ -111,9 +111,24 @@ Verified anonymously from `registry-1.docker.io` on 26 Dec 2026
 
 Also published as `ghcr.io/midnight-ntwrk/proof-server:9.0.2` with the same index digest (Midnight Ledger `proof-server-9.0.2` release).
 
-Dashboard **v0.1.2** is tag-only in `docker-compose.yml` until the follow-up
-PR pins the verified multi-arch GHCR index after publish on `main`. Do not
-invent a digest. Keep the GHCR package **public**.
+Dashboard **v0.1.2** (Settings → Connections Copy buttons for the LAN
+endpoint, Midnight.js snippet, health curl, SSH tunnel, and Windows netsh
+forward) is published and digest-pinned. Verified from
+[Publish proof-server dashboard run 51968489496](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51968489496)
+(`success` on `15d9cd9`) and an anonymous GHCR OCI index fetch
+(`Accept: application/vnd.oci.image.index.v1+json`):
+
+| | Digest |
+| --- | --- |
+| index | `sha256:c711dceb51dc68a6285f753a8c728d6671c94421ca5e21bbff3388d1aaed1d9b` |
+| linux/amd64 | `sha256:2ac3f7126788511571cf941a1c7b58d7d1f83c098bded21500e281970a775681` |
+| linux/arm64 | `sha256:24d173080a49fb348a27d918e5ef2f80702c56bdb78f51968e41c36e433d7fc0` |
+
+```
+ghcr.io/idefy-io/proof-server-dashboard:0.1.2@sha256:c711dceb51dc68a6285f753a8c728d6671c94421ca5e21bbff3388d1aaed1d9b
+```
+
+Keep the GHCR package **public**.
 
 v0.1.1 (superseded) was pinned from
 [Publish proof-server dashboard run 51961243918](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51961243918)
