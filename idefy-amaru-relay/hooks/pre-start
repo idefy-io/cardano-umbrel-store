@@ -1,0 +1,152 @@
+#!/bin/bash
+# IDEFY Amaru Relay Node - prepare data dirs and seed the entrypoint before start.
+#
+# umbrelOS renders top-level *.template files on every start and re-copies
+# *.template + hooks/ on every app update. Plain files such as config/ are only
+# copied at install. So this hook, on every start:
+#   1. creates data/amaru and data/dashboard;
+#   2. writes amaru-entrypoint.sh into config/ from the copy embedded below.
+# The entrypoint is embedded here rather than shipped as a *.template because
+# umbrelOS runs envsubst on templates, which would blank every $VAR in a script.
+# The node container mounts config/ read-only at /seed.
+set -uo pipefail
+
+APP_DIR="${APP_DATA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+SEED="${APP_DIR}/config"
+
+for d in data/amaru data/dashboard; do
+  mkdir -p "${APP_DIR}/${d}"
+  chown 1000:1000 "${APP_DIR}/${d}" 2>/dev/null || true
+done
+chmod -R u+w "${APP_DIR}/data/amaru" 2>/dev/null || true
+mkdir -p "${SEED}"
+
+cat > "${SEED}/.amaru-entrypoint.sh.tmp" <<'IDEFY_AMARU_ENTRYPOINT'
+#!/bin/bash
+# IDEFY Amaru Relay - single-container bootstrap + run supervisor.
+# Runs inside ghcr.io/pragma-org/amaru (debian stable-slim; has bash).
+#
+# Why an entrypoint instead of a separate one-shot bootstrap service:
+#   - one container, one lifecycle: bootstrap always finishes (or is skipped)
+#     before `amaru node run`, with no Compose depends_on conditions;
+#   - Amaru's own `node bootstrap` refuses to run if chain/ledger dirs already
+#     contain data, so we must gate it ourselves or first-boot crash-loops
+#     after a partial download, and upgrades would try to bootstrap again.
+#
+# Mounts:
+#   /seed           read-only: this script
+#   /var/lib/amaru  read-write: chain.<network>.db, ledger.<network>.db,
+#                   snapshots/, logs/, and IDEFY marker files
+set -euo pipefail
+
+DATA_DIR="${AMARU_DATA_DIR:-/var/lib/amaru}"
+NETWORK="${AMARU_NETWORK:-mainnet}"
+MARKER="${DATA_DIR}/.idefy-bootstrap-complete"
+BOOT_LOG="${DATA_DIR}/.idefy-bootstrap.log"
+INFO_FILE="${DATA_DIR}/.idefy-node-info.json"
+READY_FILE="${DATA_DIR}/.idefy-run-ready"
+
+log() { echo "[idefy-amaru-entrypoint] $*"; }
+
+case "${NETWORK}" in
+  mainnet|preprod|preview) ;;
+  *) log "ERROR: unsupported AMARU_NETWORK '${NETWORK}' (use mainnet, preprod, or preview)"; exit 1 ;;
+esac
+
+CHAIN_DIR="${DATA_DIR}/chain.${NETWORK}.db"
+LEDGER_DIR="${DATA_DIR}/ledger.${NETWORK}.db"
+
+mkdir -p "${DATA_DIR}/logs" "${DATA_DIR}/snapshots"
+cd "${DATA_DIR}"
+
+# Binary version for the dashboard. Clap --version is on the root command.
+AMARU_BIN_VERSION="$(/usr/local/bin/amaru --version 2>/dev/null | head -n 1 || true)"
+if [[ -z "${AMARU_BIN_VERSION}" ]]; then
+  AMARU_BIN_VERSION="unknown"
+fi
+
+iso_now() { date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo ""; }
+
+# Tiny JSON (no jq in the Amaru image). Values are env-controlled, not user input.
+write_info() {
+  local phase="$1"
+  cat > "${INFO_FILE}.tmp" <<EOF
+{"network":"${NETWORK}","amaru_bin_version":"${AMARU_BIN_VERSION}","image_tag":"${AMARU_IMAGE_TAG:-}","image_digest":"${AMARU_IMAGE_DIGEST:-}","phase":"${phase}","written_at":"$(iso_now)"}
+EOF
+  mv -f "${INFO_FILE}.tmp" "${INFO_FILE}"
+}
+
+dir_populated() {
+  local d="$1"
+  [[ -d "${d}" ]] || return 1
+  local n
+  n="$(ls -A "${d}" 2>/dev/null | wc -l | tr -d ' ')"
+  [[ "${n}" != "0" ]]
+}
+
+# RocksDB writes CURRENT (and usually IDENTITY / MANIFEST-*) when a store is
+# actually usable. A dir with leftover junk but no CURRENT is treated as an
+# interrupted bootstrap.
+rocksdb_ready() {
+  local d="$1"
+  [[ -f "${d}/CURRENT" ]] || [[ -f "${d}/IDENTITY" ]]
+}
+
+dbs_ready() {
+  rocksdb_ready "${CHAIN_DIR}" && rocksdb_ready "${LEDGER_DIR}"
+}
+
+wipe_partial_dbs() {
+  log "clearing incomplete chain/ledger dirs (snapshots/ is kept so Mithril downloads can resume)"
+  rm -rf "${CHAIN_DIR}" "${LEDGER_DIR}"
+}
+
+run_bootstrap() {
+  write_info "bootstrapping"
+  : > "${BOOT_LOG}"
+  log "chain/ledger empty; running: amaru node bootstrap --network=${NETWORK}"
+  # cwd is /var/lib/amaru so default ./chain.<network>.db and ./ledger.<network>.db apply.
+  # stdout+stderr go to the bootstrap log (dashboard) and to container logs (tee).
+  set +e
+  /usr/local/bin/amaru node bootstrap --network="${NETWORK}" 2>&1 | tee -a "${BOOT_LOG}"
+  local rc=${PIPESTATUS[0]}
+  set -e
+  if [[ "${rc}" -ne 0 ]]; then
+    log "ERROR: bootstrap exited ${rc}"
+    write_info "bootstrap_failed"
+    exit "${rc}"
+  fi
+  iso_now > "${MARKER}"
+  log "bootstrap finished; marker written"
+}
+
+# 1. Marker present: already bootstrapped (or a previous run completed). Skip.
+# 2. Both RocksDB stores look complete: write the marker if missing, skip.
+# 3. Either dir has leftover files without a ready store: wipe and bootstrap.
+# 4. Otherwise this is a fresh volume: bootstrap.
+rm -f "${READY_FILE}"
+if [[ -f "${MARKER}" ]]; then
+  log "bootstrap marker present; skipping Mithril bootstrap (data preserved across restarts/upgrades)"
+  write_info "running"
+elif dbs_ready; then
+  log "chain and ledger stores already look complete; writing marker and skipping bootstrap"
+  iso_now > "${MARKER}"
+  write_info "running"
+elif dir_populated "${CHAIN_DIR}" || dir_populated "${LEDGER_DIR}"; then
+  log "partial chain/ledger data without a complete store; recovering with a clean bootstrap"
+  wipe_partial_dbs
+  run_bootstrap
+  write_info "running"
+else
+  run_bootstrap
+  write_info "running"
+fi
+
+log "starting amaru node run --network=${NETWORK} (P2P ${AMARU_PEERS_LISTEN_ON:-0.0.0.0:3001})"
+touch "${READY_FILE}"
+# TUI is off (AMARU_TUI=false / --tui=false): stdout is not a terminal under Docker.
+exec /usr/local/bin/amaru node run --network="${NETWORK}" --tui=false
+IDEFY_AMARU_ENTRYPOINT
+mv -f "${SEED}/.amaru-entrypoint.sh.tmp" "${SEED}/amaru-entrypoint.sh"
+chmod 755 "${SEED}/amaru-entrypoint.sh" 2>/dev/null || true
+exit 0
