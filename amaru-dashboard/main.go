@@ -1,15 +1,17 @@
-// IDEFY Cardano Node Relay - status dashboard (v0.2.0).
-// Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay.
-// Zero-dependency Go HTTP server: static UI, embedded brand assets and fonts,
-// /api/status JSON from real Amaru files + a TCP probe. No mock telemetry.
+// IDEFY Cardano Node Relay - status dashboard (v0.3.0).
+// Powered by Amaru (Rust). Same Concept 4 chrome as idefy-cardano-relay:
+// Sovereign Earth globe + P2P Orbit, 100% offline GeoIP, live kernel TCP
+// peer sockets (zero fake peers), Amaru JSON logs, and a TCP probe.
 package main
 
 import (
 	"context"
 	"embed"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"log"
+	"math"
 	"mime"
 	"net"
 	"net/http"
@@ -25,7 +27,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.2.0"
+const dashboardVersion = "0.3.0"
 
 var startedAt = time.Now()
 
@@ -51,6 +53,9 @@ type config struct {
 	imageDigest string
 	dashVer     string
 	dataDir     string
+	dashDataDir string
+	peersPath   string
+	listenPort  int
 	p2pAddr     string
 	hostP2P     int
 	budgetGB    float64
@@ -62,10 +67,15 @@ func loadConfig() config {
 	if err != nil || hostPort <= 0 || hostPort > 65535 {
 		hostPort = 30002
 	}
+	listenPort, err := strconv.Atoi(envOr("NODE_P2P_LISTEN_PORT", "3001"))
+	if err != nil || listenPort <= 0 || listenPort > 65535 {
+		listenPort = 3001
+	}
 	b, err := strconv.ParseFloat(envOr("DISK_BUDGET_GB", "30"), 64)
 	if err != nil || b <= 0 {
 		b = 30
 	}
+	dataDir := envOr("AMARU_DATA_DIR", "/amaru-data")
 	return config{
 		port:        envOr("PORT", "3204"),
 		network:     strings.ToLower(envOr("CARDANO_NETWORK", "mainnet")),
@@ -73,11 +83,31 @@ func loadConfig() config {
 		imageTag:    envOr("AMARU_IMAGE_TAG", "v10.11.20261224"),
 		imageDigest: envOr("AMARU_IMAGE_DIGEST", ""),
 		dashVer:     envOr("DASHBOARD_VERSION", dashboardVersion),
-		dataDir:     envOr("AMARU_DATA_DIR", "/amaru-data"),
+		dataDir:     dataDir,
+		dashDataDir: envOr("DASHBOARD_DATA_DIR", ""),
+		peersPath:   envOr("PEERS_SNAPSHOT_PATH", filepath.Join(dataDir, "peers-snapshot.json")),
+		listenPort:  listenPort,
 		p2pAddr:     envOr("NODE_P2P_ADDR", "node:3001"),
 		hostP2P:     hostPort,
 		budgetGB:    b,
 		httpTimeout: 2 * time.Second,
+	}
+}
+
+type relaySettings struct {
+	RelayLabel  string  `json:"relay_label"`
+	RelayRegion string  `json:"relay_region"`
+	RelayLat    float64 `json:"relay_lat"`
+	RelayLon    float64 `json:"relay_lon"`
+	UpdatedAt   string  `json:"updated_at,omitempty"`
+}
+
+func defaultRelaySettings() relaySettings {
+	return relaySettings{
+		RelayLabel:  "YOUR RELAY",
+		RelayRegion: "Local Relay",
+		RelayLat:    33.45,
+		RelayLon:    -112.07,
 	}
 }
 
@@ -121,6 +151,7 @@ type p2pInfo struct {
 	Outbound       *int64 `json:"outbound,omitempty"`
 	PeerNote       string `json:"peer_note"`
 	SharingDefault string `json:"sharing_default"`
+	Source         string `json:"source,omitempty"`
 }
 
 type capabilityInfo struct {
@@ -154,16 +185,25 @@ type status struct {
 	Capabilities     capabilityInfo `json:"capabilities"`
 	RecentLogLines   []string       `json:"recent_log_lines"`
 	Notes            []string       `json:"notes"`
+	Relay            relayLoc       `json:"relay"`
+	PeerList         []peerEntry    `json:"peerList"`
+	Peers            peersSummary   `json:"peers"`
+	MedianRttMs      *float64       `json:"medianRttMs"`
+	SocketOutbound   int            `json:"socketOutbound"`
+	SocketInbound    int            `json:"socketInbound"`
+	PeersSnapshotAge *int64         `json:"peersSnapshotAgeSeconds"`
+	PeersSource      string         `json:"peersSource,omitempty"`
 }
 
 type server struct {
-	cfg    config
-	disk   *diskCache
-	logs   *logTailer
-	mu     sync.Mutex
-	p2pAt  time.Time
-	p2pOK  bool
-	p2pErr string
+	cfg        config
+	disk       *diskCache
+	logs       *logTailer
+	mu         sync.Mutex
+	p2pAt      time.Time
+	p2pOK      bool
+	p2pErr     string
+	settingsMu sync.Mutex
 }
 
 func (s *server) readNodeInfo() nodeInfoFile {
@@ -255,6 +295,10 @@ func (s *server) buildStatus() status {
 	recent := s.logs.recent()
 	p2pOK, p2pErr := s.probeP2P()
 	disk := s.disk.snapshot()
+	rset := s.loadSettings()
+	snap := loadPeerSnapshot(s.cfg.peersPath, s.cfg.listenPort)
+	fromLogs := enrichLogPeers(s.logs.peers())
+	bundle := mergePeerBundles(snap, fromLogs)
 
 	amaruVer := s.cfg.amaruVer
 	binVer := strings.TrimSpace(info.AmaruBinVersion)
@@ -293,26 +337,44 @@ func (s *server) buildStatus() status {
 		detail = "Amaru is running. No tip line has been observed in JSON logs yet — the dashboard will not invent one."
 	}
 
+	inFromLogs := s.logs.inbound()
+	outFromLogs := s.logs.outbound()
+	inVal, outVal := inFromLogs, outFromLogs
+	if len(bundle.List) > 0 || bundle.Source != "" {
+		inVal = ptrInt64(bundle.In)
+		outVal = ptrInt64(bundle.Out)
+	}
+
 	p2p := p2pInfo{
 		ListenAddr:     "0.0.0.0:3001",
 		HostPort:       s.cfg.hostP2P,
 		Reachable:      p2pOK,
 		ProbeError:     p2pErr,
 		ProbedAt:       time.Now().UTC().Format(time.RFC3339),
-		Inbound:        s.logs.inbound(),
-		Outbound:       s.logs.outbound(),
+		Inbound:        inVal,
+		Outbound:       outVal,
+		PeerNote:       bundle.Note,
 		SharingDefault: "Amaru peer-sharing defaults to on (AMARU_PEERS_SHARING=true).",
+		Source:         bundle.Source,
 	}
-	if p2p.Inbound == nil && p2p.Outbound == nil {
-		p2p.PeerNote = "Amaru does not expose a peer-count HTTP API in this release. This card reports a TCP probe of the P2P port only, plus any inbound/outbound counts that appear in JSON logs."
-	} else {
-		p2p.PeerNote = "Peer counts below were read from Amaru JSON logs. They are omitted when the logs do not include them."
+	if p2p.PeerNote == "" {
+		p2p.PeerNote = "Live peer IPs come from kernel TCP sockets in the Amaru node container (peers-snapshot.json) and, if that file is missing, from Amaru connect log lines. RTT is shown only when ss reports it; otherwise —."
 	}
 
 	notes := []string{
-		"Telemetry is read from the Amaru data volume and a TCP probe of node:3001. Empty fields mean the value has not been observed, not zero.",
+		"Telemetry is read from the Amaru data volume, a kernel TCP peer snapshot, and a TCP probe of node:3001. Empty fields mean the value has not been observed, not zero.",
+		"Peer arcs are real remote endpoints only. RTT and LocalChainSync CBOR are omitted (—) when Amaru does not expose them.",
 		"RAM for the Amaru process is not published on an HTTP endpoint in this release, so it is not shown.",
 		"OpenTelemetry/Prometheus scraping is off in this app (no collector sidecar). Enable AMARU_LOG_OTLP later if you add a collector.",
+	}
+
+	hot := ptrInt64(len(bundle.List))
+	peers := peersSummary{
+		Hot:      hot,
+		Warm:     ptrInt64(0),
+		Cold:     ptrInt64(0),
+		Inbound:  inVal,
+		Outbound: outVal,
 	}
 
 	return status{
@@ -344,7 +406,169 @@ func (s *server) buildStatus() status {
 		},
 		RecentLogLines: recent,
 		Notes:          notes,
+		Relay: relayLoc{
+			Label:  rset.RelayLabel,
+			Region: rset.RelayRegion,
+			Lat:    rset.RelayLat,
+			Lon:    rset.RelayLon,
+		},
+		PeerList:         bundle.List,
+		Peers:            peers,
+		MedianRttMs:      bundle.Median,
+		SocketOutbound:   bundle.Out,
+		SocketInbound:    bundle.In,
+		PeersSnapshotAge: bundle.AgeSec,
+		PeersSource:      bundle.Source,
 	}
+}
+
+func (s *server) settingsPath() string {
+	dir := strings.TrimSpace(s.cfg.dashDataDir)
+	if dir == "" {
+		return ""
+	}
+	return filepath.Join(dir, "relay-settings.json")
+}
+
+func (s *server) loadSettings() relaySettings {
+	def := defaultRelaySettings()
+	s.settingsMu.Lock()
+	defer s.settingsMu.Unlock()
+	path := s.settingsPath()
+	if path == "" {
+		return def
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return def
+	}
+	var st relaySettings
+	if err := json.Unmarshal(b, &st); err != nil {
+		return def
+	}
+	st.RelayLabel = strings.TrimSpace(st.RelayLabel)
+	if st.RelayLabel == "" {
+		st.RelayLabel = def.RelayLabel
+	}
+	st.RelayRegion = strings.TrimSpace(st.RelayRegion)
+	if st.RelayRegion == "" {
+		st.RelayRegion = def.RelayRegion
+	}
+	if math.IsNaN(st.RelayLat) || st.RelayLat < -90 || st.RelayLat > 90 {
+		st.RelayLat = def.RelayLat
+	}
+	if math.IsNaN(st.RelayLon) || st.RelayLon < -180 || st.RelayLon > 180 {
+		st.RelayLon = def.RelayLon
+	}
+	return st
+}
+
+func atomicWriteFile(dst string, data []byte, perm os.FileMode) error {
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	tmp := dst + ".tmp"
+	if err := os.WriteFile(tmp, data, perm); err != nil {
+		return err
+	}
+	return os.Rename(tmp, dst)
+}
+
+type settingsPatch struct {
+	RelayLabel  *string  `json:"relay_label"`
+	RelayRegion *string  `json:"relay_region"`
+	RelayLat    *float64 `json:"relay_lat"`
+	RelayLon    *float64 `json:"relay_lon"`
+}
+
+func (s *server) handleGetSettings(w http.ResponseWriter, _ *http.Request) {
+	st := s.loadSettings()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"relay_label":   st.RelayLabel,
+		"relay_region":  st.RelayRegion,
+		"relay_lat":     st.RelayLat,
+		"relay_lon":     st.RelayLon,
+		"host_p2p_port": s.cfg.hostP2P,
+		"listen_port":   s.cfg.listenPort,
+		"writable":      s.settingsPath() != "",
+		"updated_at":    st.UpdatedAt,
+	})
+}
+
+func (s *server) handlePostSettings(w http.ResponseWriter, r *http.Request) {
+	path := s.settingsPath()
+	if path == "" {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "DASHBOARD_DATA_DIR is not mounted; beacon location cannot be saved"})
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, 16*1024))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "failed to read request body"})
+		return
+	}
+	var patch settingsPatch
+	if err := json.Unmarshal(body, &patch); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON: " + err.Error()})
+		return
+	}
+
+	s.settingsMu.Lock()
+	defer s.settingsMu.Unlock()
+
+	cur := defaultRelaySettings()
+	if b, err := os.ReadFile(path); err == nil {
+		_ = json.Unmarshal(b, &cur)
+	}
+	if patch.RelayLabel != nil {
+		lbl := strings.TrimSpace(*patch.RelayLabel)
+		if len(lbl) > 48 {
+			lbl = lbl[:48]
+		}
+		if lbl != "" {
+			cur.RelayLabel = lbl
+		}
+	}
+	if patch.RelayRegion != nil {
+		reg := strings.TrimSpace(*patch.RelayRegion)
+		if len(reg) > 48 {
+			reg = reg[:48]
+		}
+		if reg != "" {
+			cur.RelayRegion = reg
+		}
+	}
+	if patch.RelayLat != nil {
+		if math.IsNaN(*patch.RelayLat) || *patch.RelayLat < -90 || *patch.RelayLat > 90 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "relay_lat must be between -90 and 90"})
+			return
+		}
+		cur.RelayLat = math.Round(*patch.RelayLat*10000) / 10000
+	}
+	if patch.RelayLon != nil {
+		if math.IsNaN(*patch.RelayLon) || *patch.RelayLon < -180 || *patch.RelayLon > 180 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "relay_lon must be between -180 and 180"})
+			return
+		}
+		cur.RelayLon = math.Round(*patch.RelayLon*10000) / 10000
+	}
+	cur.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	raw, err := json.MarshalIndent(cur, "", "  ")
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "encode failed"})
+		return
+	}
+	if err := atomicWriteFile(path, raw, 0o644); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "write failed: " + err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":           true,
+		"relay_label":  cur.RelayLabel,
+		"relay_region": cur.RelayRegion,
+		"relay_lat":    cur.RelayLat,
+		"relay_lon":    cur.RelayLon,
+	})
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -383,6 +607,16 @@ func main() {
 	})
 	mux.HandleFunc("/api/status", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, s.buildStatus())
+	})
+	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			s.handleGetSettings(w, r)
+		case http.MethodPost:
+			s.handlePostSettings(w, r)
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
 	})
 
 	sub, err := fs.Sub(webFS, "web")

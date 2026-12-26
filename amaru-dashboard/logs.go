@@ -20,6 +20,13 @@ const (
 	recentLogChars = 240
 )
 
+type observedPeer struct {
+	IP        string
+	Port      int
+	Direction string
+	SeenAt    time.Time
+}
+
 type logTailer struct {
 	path string
 
@@ -29,10 +36,11 @@ type logTailer struct {
 	outCount    *int64
 	recentLines []string
 	offset      int64
+	livePeers   map[string]observedPeer
 }
 
 func newLogTailer(path string) *logTailer {
-	return &logTailer{path: path}
+	return &logTailer{path: path, livePeers: make(map[string]observedPeer)}
 }
 
 func (t *logTailer) loop(ctx context.Context) {
@@ -96,6 +104,16 @@ func (t *logTailer) recent() []string {
 	defer t.mu.Unlock()
 	out := make([]string, len(t.recentLines))
 	copy(out, t.recentLines)
+	return out
+}
+
+func (t *logTailer) peers() []observedPeer {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	out := make([]observedPeer, 0, len(t.livePeers))
+	for _, p := range t.livePeers {
+		out = append(out, p)
+	}
 	return out
 }
 
@@ -211,12 +229,82 @@ func (t *logTailer) ingestLine(line string) {
 		t.outCount = v
 		t.mu.Unlock()
 	}
+
+	t.ingestPeerEvent(strings.ToLower(msg+" "+target), flat, line)
+}
+
+func (t *logTailer) ingestPeerEvent(hay string, flat map[string]any, rawLine string) {
+	kind := classifyPeerLog(hay)
+	if kind == peerLogIgnore {
+		return
+	}
+	addr := firstString(flat, "peer", "fields.peer", "remote", "fields.remote", "addr", "fields.addr", "endpoint", "fields.endpoint")
+	if addr == "" {
+		addr = peerAddrFromText(rawLine)
+	}
+	ip, port, ok := parsePeerEndpoint(addr)
+	if !ok || skipPeerIP(ip) {
+		return
+	}
+	dir := "out"
+	if strings.Contains(hay, "inbound") || strings.Contains(hay, "incoming") || strings.Contains(hay, "accepted") || strings.Contains(hay, "accept") {
+		dir = "in"
+	}
+	key := ip + ":" + strconv.Itoa(port) + ":" + dir
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.livePeers == nil {
+		t.livePeers = make(map[string]observedPeer)
+	}
+	if kind == peerLogDown {
+		delete(t.livePeers, key)
+		return
+	}
+	t.livePeers[key] = observedPeer{IP: ip, Port: port, Direction: dir, SeenAt: time.Now().UTC()}
+}
+
+type peerLogKind int
+
+const (
+	peerLogIgnore peerLogKind = iota
+	peerLogUp
+	peerLogDown
+)
+
+func classifyPeerLog(hay string) peerLogKind {
+	if hay == "" {
+		return peerLogIgnore
+	}
+	// Gossiped addresses are not live sockets.
+	if strings.Contains(hay, "sharing.sent") || strings.Contains(hay, "sharing.received") || strings.Contains(hay, "peer.added") {
+		return peerLogIgnore
+	}
+	if strings.Contains(hay, "connect_failed") || strings.Contains(hay, "connect.failed") ||
+		strings.Contains(hay, "disconnect") || strings.Contains(hay, "disconnected") ||
+		strings.Contains(hay, "peer.closed") || strings.Contains(hay, "connection_closed") ||
+		strings.Contains(hay, "peer.dropped") {
+		return peerLogDown
+	}
+	if strings.Contains(hay, "manager.peer.connect") || strings.Contains(hay, "peer.connect") ||
+		strings.Contains(hay, "peer.connected") || strings.Contains(hay, "peer.established") ||
+		strings.Contains(hay, "inbound.connected") {
+		return peerLogUp
+	}
+	return peerLogIgnore
+}
+
+func peerAddrFromText(line string) string {
+	if m := rePeerQuoted.FindStringSubmatch(line); len(m) == 2 {
+		return m[1]
+	}
+	return ""
 }
 
 var (
-	reSlot   = regexp.MustCompile(`\bslot[=: ]+(\d+)`)
-	reHeight = regexp.MustCompile(`\b(?:block_height|blockHeight|height)[=: ]+(\d+)`)
-	reEpoch  = regexp.MustCompile(`\bepoch[=: ]+(\d+)`)
+	reSlot       = regexp.MustCompile(`\bslot[=: ]+(\d+)`)
+	reHeight     = regexp.MustCompile(`\b(?:block_height|blockHeight|height)[=: ]+(\d+)`)
+	reEpoch      = regexp.MustCompile(`\bepoch[=: ]+(\d+)`)
+	rePeerQuoted = regexp.MustCompile(`peer="([^"]+)"`)
 )
 
 func (t *logTailer) ingestTextTip(line string) {

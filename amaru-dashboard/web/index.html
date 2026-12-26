@@ -113,9 +113,44 @@ button,input{font-family:inherit;color:inherit}
 .toggle button.on{background:var(--verm);color:var(--obs);font-weight:600}
 
 .topo{height:calc(100vh - 248px);min-height:620px;max-height:708px}
-.stage{position:relative;flex:1;min-height:480px;background:var(--obs);overflow:hidden}
-.view-layer{position:absolute;inset:0;opacity:0;transform:scale(.988);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;padding:16px;overflow:auto}
+.stage{position:relative;flex:1;min-height:480px;background:var(--obs);user-select:none;overflow:hidden;touch-action:none}
+.stage.draggable{cursor:grab}
+.stage.dragging{cursor:grabbing}
+.view-layer{position:absolute;inset:0;opacity:0;transform:scale(.988);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}
 .view-layer.active{opacity:1;transform:scale(1);pointer-events:auto}
+#globeCanvas{width:100%;height:100%;display:block}
+#orbitSvg{width:100%;height:100%;display:block}
+#orbitSvg text{font-family:'Geist Mono',monospace}
+#globeFocusLayer{position:absolute;inset:0;pointer-events:none}
+.peer-hit{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:transparent;border:none;cursor:pointer;pointer-events:auto;outline:none;padding:0}
+.peer-hit:focus-visible{box-shadow:0 0 0 2px var(--obs),0 0 0 4px var(--ala)}
+.hud-info{position:absolute;top:16px;left:18px;pointer-events:none;display:grid;grid-template-columns:54px auto;gap:5px 8px;font-family:'Geist Mono',monospace;font-size:11px;line-height:1.35;z-index:4}
+.hud-info .hk{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.hud-info .hv{color:#C4C4CB;font-variant-numeric:tabular-nums}
+.btn-reset{position:absolute;top:14px;right:16px;z-index:6;height:28px;padding:0 11px;border-radius:999px;border:1px solid #303036;background:rgba(24,24,27,.86);backdrop-filter:blur(8px);color:#D4D4D8;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;cursor:pointer;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,border-color .15s ease,color .15s ease,background .15s ease}
+.btn-reset.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.btn-reset:hover{border-color:rgba(247,247,245,.45);color:var(--ala);background:rgba(32,32,36,.95)}
+.btn-reset:focus-visible{outline:2px solid var(--ala);outline-offset:2px}
+.btn-reset svg{width:12px;height:12px;opacity:.85}
+.peer-pop{position:absolute;left:0;top:0;z-index:8;width:276px;padding:11px 13px;border-radius:12px;border:1px solid #323238;background:rgba(16,16,19,.94);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s ease,transform .16s ease}
+.peer-pop.visible{opacity:1;transform:translateY(0) scale(1)}
+.peer-pop .pp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.peer-pop .pp-lbl{font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peer-pop .pp-rtt{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;color:var(--ala);font-variant-numeric:tabular-nums;white-space:nowrap}
+.peer-pop .pp-reg{font-size:11.5px;color:var(--gray);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peer-pop .pp-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #26262B;font-family:'Geist Mono',monospace;font-size:10.5px}
+.peer-pop .pp-dir{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.peer-pop .pp-dir.out{color:#FF7B63;border:1px solid rgba(255,77,46,.42);background:rgba(255,77,46,.09)}
+.peer-pop .pp-dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.52);background:rgba(247,247,245,.06)}
+.peer-pop .pp-st{color:#A1A1AA;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.peer-pop .pp-st i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+.warm-pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%) translateY(6px);z-index:5;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;border:1px solid #2E2E35;background:rgba(18,18,22,.88);backdrop-filter:blur(8px);font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease}
+.warm-pill.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+.warm-pill .wdot{width:7px;height:7px;border-radius:50%;background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.65);animation:wpulse 2.2s ease-in-out infinite}
+@keyframes wpulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.bf-hidden{display:none !important}
+.bf-view{display:none;flex:1;min-height:0;padding:14px 16px 16px;flex-direction:column;gap:12px;overflow-y:auto}
+.bf-view.active{display:flex}
 
 /* Honest empty / warming panels (Block Flow treatment, no fake telemetry) */
 .bf-warm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 24px;background:var(--sub);border:1px solid var(--hair);border-radius:12px;gap:14px}
@@ -148,7 +183,7 @@ button,input{font-family:inherit;color:inherit}
 .progress{height:8px;border-radius:99px;background:#111114;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
 .progress > span{display:block;height:100%;width:0%;background:var(--verm);transition:width .4s ease}
 
-.logs{margin-top:10px;background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;max-height:220px;overflow:auto;flex:1}
+.logs{margin-top:10px;background:#111114;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;max-height:220px;overflow:auto;flex:0 0 auto}
 .logs pre{margin:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:#D4D4D8;white-space:pre-wrap;word-break:break-word}
 .empty{color:var(--muted);font-style:italic}
 
@@ -158,6 +193,40 @@ button,input{font-family:inherit;color:inherit}
 .legend .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
 .legend .lc.in{border-color:rgba(247,247,245,.32);color:var(--ala)}
 .legend .lc.off{color:var(--muted)}
+.legend svg{display:block;flex-shrink:0}
+
+.plist{flex:1 1 auto;overflow-y:auto;padding:2px 0;scrollbar-width:thin;scrollbar-color:#2E2E36 transparent;min-height:168px}
+.plist::-webkit-scrollbar{width:6px}
+.plist::-webkit-scrollbar-thumb{background:#2E2E36;border-radius:999px}
+.prow{display:grid;grid-template-columns:26px minmax(0,1fr) 48px 60px 60px;align-items:center;padding:0 16px;min-height:50px;border-bottom:1px solid #202023;gap:4px;transition:background .14s ease}
+.prow.item{cursor:pointer}
+.prow.item:hover,.prow.item.active{background:rgba(247,247,245,.045)}
+.prow.item.active{box-shadow:inset 2px 0 0 var(--verm)}
+.prow.item.active.is-in{box-shadow:inset 2px 0 0 var(--ala)}
+.prow.hd{min-height:34px;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bd)}
+.prow .rk{font-family:'Geist Mono',monospace;font-size:12px;color:#52525B;font-variant-numeric:tabular-nums}
+.prow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13.5px;color:var(--ala);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
+.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
+.prow .rtt,.prow .pp{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prow .pp{color:var(--gray);font-size:12px}
+.prow.hd .rtt,.prow.hd .pp{font-size:10.5px;color:var(--muted)}
+.pwarm-wrap{padding:14px 16px}
+.pwarm-note{padding:11px 13px;border-radius:10px;border:1px solid #26262C;background:rgba(11,11,13,.65);margin-bottom:10px}
+.pwarm-note b{display:block;font-family:'Outfit',sans-serif;font-weight:500;font-size:13.5px;color:#E4E4E7}
+.pwarm-note span{display:block;margin-top:3px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5}
+.pwarm-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #1E1E22;gap:12px}
+.pwarm-row:last-child{border-bottom:none}
+.pwarm-sk{height:9px;border-radius:999px;background:#232329}
+.health-strip{padding:0 16px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}
+.health-strip .status-block{padding:10px 12px}
+.health-strip .status-block h3{font-size:13px;margin-bottom:4px}
+.health-strip .status-block p{font-size:11px;margin-top:6px !important;line-height:1.4}
+.health-strip .kv{padding:4px 0;font-size:10.5px}
+.side .logs{max-height:96px;flex:0 0 auto}
 #viewBlocks{flex:1;min-height:0;flex-direction:column;gap:12px;overflow-y:auto}
 
 /* Right panel */
@@ -188,6 +257,16 @@ button,input{font-family:inherit;color:inherit}
 .mblock{background:var(--obs);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
 .mrow h3{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
 .mrow p{font-size:12.5px;color:var(--gray);margin-top:4px;line-height:1.5}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase}
+.field input{height:34px;border-radius:8px;border:1px solid #323238;background:#111115;padding:0 10px;font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--ala)}
+.field input:focus{outline:none;border-color:var(--verm)}
+.mmsg{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--ok);min-height:16px}
+.mmsg.err{color:var(--err)}
+.mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mbtns{display:flex;gap:8px}
+.btn-sec{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:var(--obs);color:#D4D4D8;font-size:13px;font-weight:500;cursor:pointer}
 .mcode{margin-top:11px;padding:9px 11px;border-radius:8px;background:#111115;border:1px solid #232329;font-family:'Geist Mono',monospace;font-size:11.5px;color:#C4C4CB;line-height:1.55}
 .mcode b{color:var(--ala);font-weight:500}
 .mftr{padding:14px 20px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:flex-end}
@@ -196,11 +275,13 @@ button,input{font-family:inherit;color:inherit}
 @media (prefers-reduced-motion: reduce){
   .view-layer,.kpi .bar i{transition:none}
   .bf-pulse::after{animation:none}
+  .warm-pill .wdot{animation:none}
 }
 @media (max-width: 1120px){
   .main{grid-template-columns:1fr}
   .topo,.side{height:auto;max-height:none;min-height:0}
   .stage{min-height:420px}
+  .plist{max-height:380px}
 }
 @media (max-width: 720px){
   .frame{padding:12px 12px 20px}
@@ -267,7 +348,7 @@ button,input{font-family:inherit;color:inherit}
       <div class="val"><span id="kpiBlock">—</span><small id="kpiAge"></small></div>
     </div>
     <div class="kpi">
-      <div class="lbl">P2P Probe</div>
+      <div class="lbl">P2P Peers</div>
       <div class="val">
         <span class="n" id="kpiHot">—</span><small style="color:var(--verm)">In</small>
         <span class="n" id="kpiWarm">—</span><small>Out</small>
@@ -294,54 +375,67 @@ button,input{font-family:inherit;color:inherit}
         </div>
       </div>
 
-      <div class="stage" id="stage" data-view="globe">
+      <div class="stage draggable" id="stage" data-view="globe">
+        <div class="hud-info" id="hudInfo" aria-hidden="true">
+          <span class="hk">VIEW</span><span class="hv" id="hudView">Orthographic · Drag to rotate</span>
+          <span class="hk">RELAY</span><span class="hv" id="hudRelay">Local Relay</span>
+          <span class="hk">LINKS</span><span class="hv" id="hudLinks">0 outbound · 0 inbound</span>
+        </div>
+
+        <button class="btn-reset" id="btnResetView" type="button" aria-label="Reset globe view to home relay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset view
+        </button>
+
         <div class="view-layer active" id="viewGlobe">
-          <div class="status-grid">
-            <div class="status-block">
-              <h3>Node health</h3>
-              <div class="kv"><span>State</span><b id="stState">—</b></div>
-              <div class="kv"><span>Phase</span><b id="stPhase">—</b></div>
-              <div class="kv"><span>P2P TCP</span><b id="stP2P">—</b></div>
-              <div class="kv"><span>Uptime</span><b id="stUp">—</b></div>
-              <p id="stateDetail" style="margin-top:10px">Waiting for /api/status</p>
-            </div>
-            <div class="status-block">
-              <h3>Mithril bootstrap</h3>
-              <div class="kv"><span>Phase</span><b id="bootPhase">—</b></div>
-              <div class="kv"><span>Marker</span><b id="bootMark">—</b></div>
-              <div class="kv"><span>Percent</span><b id="bootPct">—</b></div>
-              <div class="progress" id="bootBarWrap"><span id="bootBar"></span></div>
-              <p id="bootHint" style="margin-top:10px"></p>
-            </div>
-          </div>
-          <div class="status-block" style="margin-top:12px">
-            <h3>Sovereign Earth</h3>
-            <p>The Haskell Cardano Relay Node draws a globe from live peer IPs. Amaru does not expose a per-peer IP list in this release, so this view is not faked. Live values are the KPI row, the TCP probe of <span style="font-family:'Geist Mono',monospace">node:3001</span>, and JSON logs.</p>
-          </div>
+          <canvas id="globeCanvas"></canvas>
+          <div id="globeFocusLayer" aria-label="Active peer nodes"></div>
         </div>
 
         <div class="view-layer" id="viewOrbit">
-          <div class="bf-warm" id="orbitWarm">
-            <div class="bf-warm-badge"><span class="bf-pulse"></span><span>P2P Orbit · TCP probe</span></div>
-            <h3 id="orbitTitle">Listening on node-to-node P2P</h3>
-            <p id="orbitDesc">Amaru does not publish a per-peer breakdown (IP, RTT, region) for a radar. This panel reports a live TCP probe of the P2P port plus inbound/outbound counts only when they appear in JSON logs.</p>
-            <div class="bf-warm-meta">
-              <span class="bf-warm-chip" id="orbitListen">Listen: 0.0.0.0:3001</span>
-              <span class="bf-warm-chip" id="orbitHost">Host: TCP 30002</span>
-              <span class="bf-warm-chip" id="orbitReach">Probe: —</span>
-            </div>
+          <svg id="orbitSvg" viewBox="0 0 1040 580" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="peer-pop" id="peerPopover" role="status" aria-live="polite">
+          <div class="pp-top">
+            <span class="pp-lbl" id="ppLbl">—</span>
+            <span class="pp-rtt" id="ppRtt">—</span>
           </div>
+          <div class="pp-reg" id="ppReg">—</div>
+          <div class="pp-meta">
+            <span class="pp-dir out" id="ppDir">Outbound · Relay → Peer</span>
+            <span class="pp-st" id="ppState"><i></i>Hot · Active</span>
+          </div>
+        </div>
+
+        <div class="warm-pill" id="warmingPill">
+          <i class="wdot"></i>
+          <span id="warmingTxt">Waiting for live Amaru P2P peers…</span>
         </div>
       </div>
 
       <div class="legend" id="legend">
-        <div class="li">Outbound (logged)<span class="lc out" id="legOutCount">—</span></div>
-        <div class="li">Inbound (logged)<span class="lc in" id="legInCount">—</span></div>
-        <div class="li">Per-peer GeoIP<span class="lc off">not exposed</span></div>
-        <div class="li">Median RTT<span class="lc off">not exposed</span></div>
+        <div class="li">
+          <svg width="30" height="10" aria-hidden="true">
+            <line x1="0" y1="5" x2="23" y2="5" stroke="#FF4D2E" stroke-width="1.8"/>
+            <path d="M21 2l6 3-6 3z" fill="#FF4D2E"/>
+          </svg>
+          <span>Outbound · Relay &rarr; Peer</span>
+          <span class="lc out" id="legOutCount">0</span>
+        </div>
+        <div class="li">
+          <svg width="30" height="10" aria-hidden="true">
+            <path d="M9 2L3 5l6 3z" fill="#F7F7F5"/>
+            <line x1="8" y1="5" x2="30" y2="5" stroke="#F7F7F5" stroke-width="1.6" stroke-dasharray="4 3"/>
+          </svg>
+          <span>Inbound · Peer &rarr; Relay</span>
+          <span class="lc in" id="legInCount">0</span>
+        </div>
+        <div class="li">Median RTT<span class="lc off" id="legRtt">—</span></div>
+        <div class="li">LocalChainSync<span class="lc off">not shipped</span></div>
       </div>
 
-      <div class="bf-view view-layer" id="viewBlocks" aria-label="Block Flow" style="position:relative;inset:auto;opacity:1;transform:none;display:none;padding:14px 16px 16px">
+      <div class="bf-view" id="viewBlocks" aria-label="Block Flow">
         <div class="bf-hero" id="bfHero" hidden>
           <div class="l">
             <div class="bf-hlabel"><span class="bf-pulse"></span>Live log pulse</div>
@@ -363,30 +457,47 @@ button,input{font-family:inherit;color:inherit}
     </section>
 
     <aside class="card side">
-      <div class="chdr">
-        <div class="ctitle"><h2>What this node is</h2></div>
-        <div class="cbadge" id="peerCountBadge">P2P relay</div>
-      </div>
-      <div class="sbody">
-        <div class="cap-pills">
+      <div id="sidePeers" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="chdr">
+          <div class="ctitle"><h2>Live Peer Activity</h2></div>
+          <div class="cbadge" id="peerCountBadge">0 active sockets</div>
+        </div>
+        <div class="cap-pills" style="padding:10px 16px 0">
           <span class="cap-pill on">P2P relay</span>
           <span class="cap-pill off">Block producer · not in this app</span>
           <span class="cap-pill off">node.socket · not shipped yet</span>
-          <span class="cap-pill off">Submit API · off</span>
         </div>
-        <p id="capSummary" style="font-size:13.5px;line-height:1.55;color:var(--ala)">Pure P2P Cardano relay. Not a stake pool. No signing keys on this box.</p>
-        <p id="capNotes" style="font-size:12.5px;line-height:1.5;color:var(--gray)"></p>
-        <div>
+        <div class="health-strip">
+          <div class="status-block">
+            <h3>Node health</h3>
+            <div class="kv"><span>State</span><b id="stState">—</b></div>
+            <div class="kv"><span>Phase</span><b id="stPhase">—</b></div>
+            <div class="kv"><span>P2P TCP</span><b id="stP2P">—</b></div>
+            <div class="kv"><span>Uptime</span><b id="stUp">—</b></div>
+            <p id="stateDetail" style="margin-top:8px;font-size:12px;color:var(--gray);line-height:1.45">Waiting for /api/status</p>
+          </div>
+          <div class="status-block">
+            <h3>Mithril bootstrap</h3>
+            <div class="kv"><span>Phase</span><b id="bootPhase">—</b></div>
+            <div class="kv"><span>Marker</span><b id="bootMark">—</b></div>
+            <div class="kv"><span>Percent</span><b id="bootPct">—</b></div>
+            <div class="progress" id="bootBarWrap"><span id="bootBar"></span></div>
+            <p id="bootHint" style="margin-top:8px;font-size:12px;color:var(--gray);line-height:1.45"></p>
+          </div>
+        </div>
+        <div class="prow hd"><span>#</span><span>Peer · Region</span><span>Dir</span><span class="rtt">RTT</span><span class="pp">Src</span></div>
+        <div class="plist" id="plist"></div>
+        <div style="padding:8px 16px 4px;flex-shrink:0">
           <div class="bf-hlabel">Recent Amaru log lines</div>
           <div class="logs"><pre id="logs" class="empty">No log lines observed yet.</pre></div>
         </div>
-      </div>
-      <div class="sfoot">
-        <div class="lbl">Observed peers · logs + TCP probe</div>
-        <div class="tiers">
-          <div class="tier"><div class="k">TCP PROBE</div><div class="v"><i id="tierProbeDot" style="background:var(--muted)"></i><span id="tierProbe">—</span></div></div>
-          <div class="tier"><div class="k">IN · LOGGED</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierIn">—</span></div></div>
-          <div class="tier"><div class="k">OUT · LOGGED</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierOut">—</span></div></div>
+        <div class="sfoot">
+          <div class="lbl">Live sockets · kernel snapshot + TCP probe</div>
+          <div class="tiers">
+            <div class="tier"><div class="k">TCP PROBE</div><div class="v"><i id="tierProbeDot" style="background:var(--muted)"></i><span id="tierProbe">—</span></div></div>
+            <div class="tier"><div class="k">IN</div><div class="v"><i style="background:var(--ala);opacity:.7"></i><span id="tierIn">—</span></div></div>
+            <div class="tier"><div class="k">OUT</div><div class="v"><i style="background:var(--verm);box-shadow:0 0 8px rgba(255,77,46,.7)"></i><span id="tierOut">—</span></div></div>
+          </div>
         </div>
       </div>
     </aside>
@@ -396,7 +507,7 @@ button,input{font-family:inherit;color:inherit}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.2.0</span></h2>
+      <h2 id="modalTitle">Relay Settings<span class="mver" id="modalVer">v0.3.0</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mbody">
@@ -406,7 +517,7 @@ button,input{font-family:inherit;color:inherit}
           <p id="mIntro">Powered by Amaru (Rust). About 2 GiB RAM on Mainnet. This relay follows Cardano Mainnet. Treat it as the real network. This app is a pure P2P relay — not a stake pool, and it holds no signing keys.</p>
         </div>
         <div class="mcode">
-          <div>Engine: <b id="mEngine">PRAGMA Amaru</b> · Dashboard <b id="mDash">v0.2.0</b></div>
+          <div>Engine: <b id="mEngine">PRAGMA Amaru</b> · Dashboard <b id="mDash">v0.3.0</b></div>
           <div>Image: <b id="mImage">—</b></div>
           <div>Digest: <b id="mDigest">—</b></div>
           <div>Network: <b id="mNet">—</b></div>
@@ -424,17 +535,36 @@ button,input{font-family:inherit;color:inherit}
       </div>
       <div class="mblock">
         <div class="mrow">
+          <h3>Relay Beacon Location (Local Only)</h3>
+          <p>Where your relay pin sits on Sovereign Earth. Stored in <code>relay-settings.json</code> on this Umbrel. Zero external GeoIP requests.</p>
+        </div>
+        <div class="fgrid">
+          <div class="field"><label for="optLabel">Relay Label</label><input id="optLabel" type="text" maxlength="48" placeholder="YOUR RELAY"></div>
+          <div class="field"><label for="optRegion">Region Subtitle</label><input id="optRegion" type="text" maxlength="48" placeholder="Phoenix, US-West"></div>
+          <div class="field"><label for="optLat">Latitude (-90 to 90)</label><input id="optLat" type="number" step="0.01" min="-90" max="90"></div>
+          <div class="field"><label for="optLon">Longitude (-180 to 180)</label><input id="optLon" type="number" step="0.01" min="-180" max="180"></div>
+        </div>
+      </div>
+      <div class="mblock">
+        <div class="mrow">
           <h3>Telemetry honesty</h3>
-          <p id="mNotes">Empty fields mean the value has not been observed, not zero. RAM is not published on an HTTP endpoint in this Amaru release, so it is not shown. OpenTelemetry scraping is off (no collector sidecar).</p>
+          <p id="mNotes">Empty fields mean the value has not been observed, not zero. Peer arcs are live remote IPs. RTT is — unless ss reports it. RAM is not published on an HTTP endpoint in this Amaru release. OpenTelemetry scraping is off.</p>
         </div>
       </div>
     </div>
     <div class="mftr">
-      <button class="btn-pri" id="btnCloseModal2" type="button">Close</button>
+      <div class="mmsg" id="modalMsg"></div>
+      <div class="mbtns">
+        <button class="btn-sec" id="btnCloseModal2" type="button">Cancel</button>
+        <button class="btn-pri" id="btnSaveSettings" type="button">Save</button>
+      </div>
     </div>
   </div>
 </div>
 
+<script src="/vendor/d3.min.js"></script>
+<script src="/vendor/topojson-client.min.js"></script>
+<script src="/globe.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const fmtN = (n) => (n == null ? null : Number(n).toLocaleString("en-US"));
@@ -456,36 +586,71 @@ const dash = (v) => (v == null || v === "" ? "—" : v);
 let view = "globe";
 function setView(next) {
   view = next;
-  const map = {globe: "btnGlobe", orbit: "btnOrbit", blocks: "btnBlocks"};
-  ["btnGlobe","btnOrbit","btnBlocks"].forEach((id) => {
-    const on = id === map[next];
-    $(id).classList.toggle("on", on);
-    $(id).setAttribute("aria-selected", on ? "true" : "false");
-  });
-  $("viewGlobe").classList.toggle("active", next === "globe");
-  $("viewOrbit").classList.toggle("active", next === "orbit");
-  $("viewBlocks").style.display = next === "blocks" ? "flex" : "none";
-  $("stage").style.display = next === "blocks" ? "none" : "";
-  $("legend").style.display = next === "blocks" ? "none" : "flex";
+  if (window.IDEFYGlobe) window.IDEFYGlobe.setView(next);
   $("viewName").textContent =
-    next === "globe" ? "LIVE TELEMETRY · AMARU LOGS" :
-    next === "orbit" ? "P2P ORBIT · TCP PROBE" :
+    next === "globe" ? "SOVEREIGN EARTH · GLOBE" :
+    next === "orbit" ? "P2P ORBIT · LIVE SOCKETS" :
     "BLOCK FLOW · LOG PULSE";
-  $("topoTitle").textContent =
-    next === "blocks" ? "Block Flow" :
-    next === "orbit" ? "P2P Orbit" : "Network Status";
 }
 $("btnGlobe").addEventListener("click", () => setView("globe"));
 $("btnOrbit").addEventListener("click", () => setView("orbit"));
 $("btnBlocks").addEventListener("click", () => setView("blocks"));
 
-function openModal(){ $("settingsModal").classList.add("open"); }
+function openModal(){ $("settingsModal").classList.add("open"); loadSettingsForm(); }
 function closeModal(){ $("settingsModal").classList.remove("open"); }
 $("btnSettings").addEventListener("click", openModal);
 $("btnCloseModal").addEventListener("click", closeModal);
 $("btnCloseModal2").addEventListener("click", closeModal);
 $("settingsModal").addEventListener("click", (e) => { if (e.target.id === "settingsModal") closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+async function loadSettingsForm() {
+  const msg = $("modalMsg");
+  msg.textContent = "";
+  msg.className = "mmsg";
+  try {
+    const r = await fetch("/api/settings", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    $("optLabel").value = d.relay_label || "";
+    $("optRegion").value = d.relay_region || "";
+    $("optLat").value = d.relay_lat != null ? d.relay_lat : 33.45;
+    $("optLon").value = d.relay_lon != null ? d.relay_lon : -112.07;
+  } catch (_e) {}
+}
+
+$("btnSaveSettings").addEventListener("click", async () => {
+  const msg = $("modalMsg");
+  const btn = $("btnSaveSettings");
+  btn.disabled = true;
+  msg.textContent = "Saving…";
+  msg.className = "mmsg";
+  try {
+    const r = await fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        relay_label: $("optLabel").value.trim(),
+        relay_region: $("optRegion").value.trim(),
+        relay_lat: parseFloat($("optLat").value),
+        relay_lon: parseFloat($("optLon").value)
+      })
+    });
+    const res = await r.json();
+    if (!r.ok) {
+      msg.textContent = res.error || "Failed to save";
+      msg.className = "mmsg err";
+    } else {
+      msg.textContent = "Saved.";
+      tick();
+    }
+  } catch (_e) {
+    msg.textContent = "Network error saving settings";
+    msg.className = "mmsg err";
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 async function tick() {
   try {
@@ -506,8 +671,7 @@ function render(d) {
   const tip = d.tip || {};
   const b = d.bootstrap || {};
   const disk = d.disk || {};
-  const cap = d.capabilities || {};
-  const ver = d.dashboard_version || "0.2.0";
+  const ver = d.dashboard_version || "0.3.0";
 
   $("modalVer").textContent = "v" + ver;
   $("mDash").textContent = "v" + ver;
@@ -591,14 +755,9 @@ function render(d) {
   $("tierOut").textContent = outC == null ? "—" : fmtN(outC);
   $("tierProbe").textContent = p2p.reachable ? "up" : "down";
   $("tierProbeDot").style.background = p2p.reachable ? "var(--ok)" : "var(--err)";
-  $("peerCountBadge").textContent = p2p.reachable ? "P2P reachable" : "P2P waiting";
-
-  $("orbitListen").textContent = "Listen: " + (p2p.listen_addr || "0.0.0.0:3001");
-  $("orbitHost").textContent = "Host: TCP " + (p2p.host_port || 30002);
-  $("orbitReach").textContent = "Probe: " + (p2p.reachable ? "reachable" : "not reachable");
-  $("orbitTitle").textContent = p2p.reachable ? "Node-to-node port is accepting TCP" : "Waiting for the P2P listener";
-  $("orbitDesc").textContent = p2p.peer_note ||
-    "Amaru does not publish a per-peer breakdown (IP, RTT, region) for a radar. This panel reports a live TCP probe of the P2P port plus inbound/outbound counts only when they appear in JSON logs.";
+  const nPeers = Array.isArray(d.peerList) ? d.peerList.length : 0;
+  $("peerCountBadge").textContent = nPeers + (nPeers === 1 ? " active socket" : " active sockets");
+  $("legRtt").textContent = d.medianRttMs != null ? (Math.round(d.medianRttMs) + " ms") : "—";
 
   $("bootPhase").textContent = b.phase || "—";
   $("bootMark").textContent = b.complete ? "present (skip on restart)" : (b.in_progress ? "in progress" : "absent");
@@ -619,9 +778,6 @@ function render(d) {
   $("kpiDiskHint").textContent = extra[0] || disk.error || "";
   $("kpiDiskBar").style.width = disk.percent_of_budget != null ? Math.max(0, Math.min(100, disk.percent_of_budget)) + "%" : "0%";
 
-  $("capSummary").textContent = cap.summary || "";
-  $("capNotes").textContent = [cap.block_producer_note, cap.node_socket_note].filter(Boolean).join(" ");
-
   const lines = d.recent_log_lines || [];
   if (!lines.length) {
     $("logs").className = "empty";
@@ -630,8 +786,12 @@ function render(d) {
     $("logs").className = "";
     $("logs").textContent = lines.join("\n");
   }
+
+  if (window.IDEFYGlobe) window.IDEFYGlobe.applyStatus(d);
 }
 
+if (window.IDEFYGlobe) window.IDEFYGlobe.init();
+setView((window.IDEFYGlobe && window.IDEFYGlobe.currentView) ? window.IDEFYGlobe.currentView() : "globe");
 tick();
 setInterval(tick, 2000);
 </script>

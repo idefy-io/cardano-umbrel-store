@@ -51,6 +51,35 @@ func TestIngestPeerCounts(t *testing.T) {
 	}
 }
 
+func TestIngestLivePeerConnectAndDisconnect(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"timestamp":"2026-12-26T00:00:00Z","level":"INFO","fields":{"message":"manager.peer.connect","peer":"138.201.10.22:3001"},"target":"amaru::protocols"}`)
+	ps := tail.peers()
+	if len(ps) != 1 || ps[0].IP != "138.201.10.22" || ps[0].Port != 3001 || ps[0].Direction != "out" {
+		t.Fatalf("connect: %+v", ps)
+	}
+	tail.ingestLine(`{"fields":{"message":"manager.peer.connect_failed","peer":"138.201.10.22:3001"},"target":"amaru::protocols"}`)
+	if len(tail.peers()) != 0 {
+		t.Fatalf("failed connect should drop the live peer, got %+v", tail.peers())
+	}
+}
+
+func TestIngestIgnoresPeerSharingGossip(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"fields":{"message":"peer_selection.sharing.received","peer":"185.182.53.112:7002","peers":"136.243.34.178:8001, 127.0.0.1:7002"},"target":"amaru::protocols"}`)
+	if len(tail.peers()) != 0 {
+		t.Fatalf("gossip must not become live peers: %+v", tail.peers())
+	}
+}
+
+func TestIngestSkipsPrivatePeer(t *testing.T) {
+	tail := newLogTailer("")
+	tail.ingestLine(`{"fields":{"message":"manager.peer.connect","peer":"192.168.90.173:9045"},"target":"amaru::protocols"}`)
+	if len(tail.peers()) != 0 {
+		t.Fatalf("private connect is not a public live peer: %+v", tail.peers())
+	}
+}
+
 func TestBootstrapPercentFromLog(t *testing.T) {
 	dir := t.TempDir()
 	body := "Downloading snapshots\n  12.5%  100MiB / 800MiB\nImporting epoch 650\n"
