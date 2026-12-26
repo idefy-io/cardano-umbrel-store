@@ -63,7 +63,7 @@ for name in sorted(os.listdir(root)):
     if re.search(r"^\s*PROXY_AUTH_ADD:", ctext, re.M):
         errors.append(f"{name}: PROXY_AUTH_ADD override found (Umbrel login should stay on)")
     for img in re.findall(r"image:\s*(\S+)", ctext):
-        if img.startswith(("ghcr.io/pragma-org/", "ghcr.io/intersectmbo/", "ghcr.io/txpipe/")):
+        if img.startswith(("ghcr.io/pragma-org/", "ghcr.io/intersectmbo/", "ghcr.io/txpipe/", "midnightntwrk/")):
             if "@sha256:" not in img:
                 errors.append(f"{name}: node image is not digest-pinned: {img}")
             else:

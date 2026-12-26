@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    environment:
+      # Umbrel login protection is on by default (no PROXY_AUTH_ADD override).
+      APP_HOST: idefy-midnight-proof-server_dashboard_1
+      APP_PORT: 3205
+
+  # Midnight Network proof server 9.0.2 (Ledger 9). Official multi-arch image
+  # from docker.io/midnightntwrk/proof-server (linux/amd64 + linux/arm64).
+  # Verified anonymously on Docker Hub / registry-1.docker.io 26 Dec 2026:
+  # index sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64
+  #   linux/amd64 sha256:fe574d008ba220d63bd0f2ad1969b85b21da9a7ee29e79406271404432a2c0f2
+  #   linux/arm64 sha256:aa9a984102f3ba0d2de1c63ee36ea91f2129a20ed8c74d16475141d5545b7ba9
+  # Matches midnightntwrk/midnight-ledger release proof-server-9.0.2.
+  #
+  # The image sets MIDNIGHT_PP=/var/cache/midnight/zk-params. That path is
+  # bind-mounted so public ZK parameters persist across restarts and upgrades.
+  # Upstream entrypoint is left alone (no wrapper); the dashboard probes
+  # /health, /ready, /version, and /proof-versions over container DNS.
+  proof-server:
+    image: midnightntwrk/proof-server:9.0.2@sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    # 4 GiB cap fits a 16 GB Umbrel that also runs Bitcoin Core, Bassin,
+    # Electrs, and Cardano Node Relay. Default job capacity is 10; default
+    # proving workers is 2.
+    mem_limit: 4g
+    cpus: 2.0
+    environment:
+      MIDNIGHT_PROOF_SERVER_PORT: "6300"
+      MIDNIGHT_PROOF_SERVER_JOB_CAPACITY: "10"
+      MIDNIGHT_PP: /var/cache/midnight/zk-params
+    ports:
+      # Host port 6300 is the proof-server HTTP API (wallets / dApps).
+      # Dashboard UI is 3205 behind Umbrel login — do not confuse the two.
+      - "6300:6300"
+    volumes:
+      - ${APP_DATA_DIR}/data/zk-params:/var/cache/midnight/zk-params
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6300'",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 8
+      start_period: 15m
+
+  dashboard:
+    # Proof Server dashboard v0.1.0. Built by
+    # .github/workflows/publish-proof-server-dashboard.yml
+    # Pin the verified multi-arch index digest from that workflow's job
+    # summary after the first publish on main (same chicken-egg as the
+    # initial idefy-amaru-relay scaffold in PR #33).
+    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.0
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      PORT: "3205"
+      DASHBOARD_VERSION: "0.1.0"
+      PROOF_SERVER_URL: http://proof-server:6300
+      PROOF_SERVER_VERSION: "9.0.2"
+      PROOF_SERVER_IMAGE_TAG: "9.0.2"
+      PROOF_SERVER_IMAGE_DIGEST: sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64
+      ZK_PARAMS_DIR: /var/cache/midnight/zk-params
+      HOST_PROOF_PORT: "6300"
+      LAN_HOST: umbrel.local
+      LEDGER: "9"
+    volumes:
+      # ZK parameter cache: read-only. The proof-server owns writes.
+      - ${APP_DATA_DIR}/data/zk-params:/var/cache/midnight/zk-params:ro

@@ -1,0 +1,74 @@
+manifestVersion: 1
+id: idefy-midnight-proof-server
+storage:
+  dataRoot: data
+category: crypto
+name: Midnight Proof Server
+version: "9.0.2-1"
+tagline: Prove Midnight transactions on your Umbrel. Private data stays at home.
+description: >-
+  Midnight Proof Server builds the zero-knowledge proofs that Midnight wallets
+  and dApps need — on this Umbrel, on your home network. Private transaction
+  data never leaves the box. It does not hold wallet keys and it does not earn
+  rewards.
+
+
+  What you get:
+
+  - Proof Server 9.0.2 (Ledger 9), the version Midnight lists for Mainnet,
+  Preview, and Preprod.
+
+  - A calm status dashboard: proving readiness, worker queue, proof versions,
+  and the size of the ZK parameter cache on this Umbrel.
+
+  - A local HTTP API on port 6300 for Lace and dApps, plus a one-click copy of
+  the LAN URL and a Lace SSH tunnel command.
+
+
+  First start:
+
+  - The first launch downloads public ZK parameters (the same files everyone
+  uses). That can take a few minutes. Later restarts reuse the cache on disk.
+
+
+  Setup and hardware:
+
+  - CPU: 2+ cores, x86_64 or ARM64.
+
+  - RAM: this app caps the proof-server container at 4 GiB so it can share a
+  16 GB Umbrel with Bitcoin Core, Bassin, Electrs, and Cardano Node Relay.
+
+  - Disk: fast SSD. The parameter cache grows with the circuits you prove;
+  plan on a few hundred MB to a couple of GB.
+
+
+  Good to know: the proof server has no built-in authentication or TLS. Keep
+  it on your home LAN or Tailscale — never port-forward port 6300 to the
+  public internet. This app generates proofs locally. It is not a Midnight
+  node, not a wallet, and it holds no keys.
+releaseNotes: >-
+  First IDEFY store release of Midnight Proof Server 9.0.2 (Ledger 9).
+
+  - Pins docker.io/midnightntwrk/proof-server:9.0.2 by multi-arch index digest
+  (linux/amd64 + linux/arm64).
+
+  - Persists public ZK parameters at data/zk-params (MIDNIGHT_PP).
+
+  - Host HTTP API on TCP 6300; dashboard on Umbrel port 3205 behind login.
+
+  - Companion dashboard v0.1.0 (tag-only until the first GHCR publish on
+  main; a follow-up PR will pin the verified digest).
+developer: IDEFY
+website: https://docs.midnight.network/guides/local-proving
+dependencies: []
+repo: https://github.com/idefy-io/cardano-umbrel-store
+support: https://github.com/idefy-io/cardano-umbrel-store/issues
+port: 3205
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/zk-params/*
+submitter: IDEFY
+submission: https://github.com/idefy-io/cardano-umbrel-store

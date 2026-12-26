@@ -1,0 +1,13 @@
+#!/bin/bash
+# IDEFY Midnight Proof Server — create the ZK parameter cache dir before start.
+#
+# The 9.0.2 image sets MIDNIGHT_PP=/var/cache/midnight/zk-params. Keeping that
+# path on the Umbrel data volume means public parameters survive restarts and
+# image upgrades, so first-boot downloads are not repeated.
+set -uo pipefail
+
+APP_DIR="${APP_DATA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
+mkdir -p "${APP_DIR}/data/zk-params"
+chown 1000:1000 "${APP_DIR}/data" "${APP_DIR}/data/zk-params" 2>/dev/null || true
+chmod -R u+w "${APP_DIR}/data/zk-params" 2>/dev/null || true
