@@ -66,12 +66,11 @@ services:
       start_period: 45m
 
   dashboard:
-    # Amaru status dashboard v0.1.0. Built by
+    # Amaru status dashboard v0.1.0. Pins the verified 0.1.0 multi-arch GHCR
+    # index (linux/amd64 + linux/arm64) from
     # .github/workflows/publish-amaru-dashboard.yml
-    # Pin the verified multi-arch index digest from that workflow's job
-    # summary after the first publish on main (scripts/update-amaru.sh can
-    # also refresh this pin).
-    image: ghcr.io/idefy-io/amaru-dashboard:0.1.0
+    # (https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51869128545)
+    image: ghcr.io/idefy-io/amaru-dashboard:0.1.0@sha256:cca4add1d33f33324fa835cbcb2a1ac292570bb20940db20ced752bbdad2b5e2
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
