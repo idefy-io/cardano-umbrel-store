@@ -74,7 +74,7 @@ func newTestServer(t *testing.T, proofURL, zkDir string) *server {
 	return &server{
 		cfg: config{
 			port:        "0",
-			dashVer:     "0.1.1",
+			dashVer:     "0.1.2",
 			serverURL:   proofURL,
 			imageTag:    "9.0.2",
 			imageDigest: "sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64",
@@ -245,7 +245,7 @@ func TestDiagnosticsBundleOmitsSecrets(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &bundle); err != nil {
 		t.Fatal(err)
 	}
-	if bundle["dashboard_version"] != "0.1.1" {
+	if bundle["dashboard_version"] != "0.1.2" {
 		t.Fatalf("dashboard_version %+v", bundle["dashboard_version"])
 	}
 	if bundle["proof_server_version"] != "9.0.2" {
@@ -316,13 +316,21 @@ func TestHomeServesConcept4Chrome(t *testing.T) {
 		"Proof Versions",
 		"Worker Queue",
 		"ZK Params Cache",
-		"How wallets reach you",
+		"Midnight.js and scripts",
+		"Lace Local mode",
 		"id=\"btnCopyLan\"",
+		"id=\"btnCopyMidnightJs\"",
+		"id=\"btnCopyHealth\"",
 		"id=\"btnCopyLace\"",
+		"id=\"btnCopyNetsh\"",
 		"http://umbrel.local:6300",
+		"httpClientProofProvider('http://umbrel.local:6300', zkConfigProvider)",
+		"curl http://umbrel.local:6300/ready",
 		"ssh -N -L 6300:localhost:6300",
+		"netsh interface portproxy add v4tov4",
+		"hardcodes",
 		"never port-forward port 6300",
-		"v0.1.1",
+		"v0.1.2",
 	} {
 		if !strings.Contains(html, needle) {
 			t.Fatalf("home missing %q", needle)
@@ -336,5 +344,49 @@ func TestHomeServesConcept4Chrome(t *testing.T) {
 	}
 	if strings.Contains(html, "fonts.googleapis.com") || strings.Contains(html, "cdn.jsdelivr.net") {
 		t.Fatal("must not load remote fonts or CDN scripts")
+	}
+}
+
+func TestEndpointsUseLanHostAndPort(t *testing.T) {
+	s := newTestServer(t, "http://127.0.0.1:1", t.TempDir())
+	s.cfg.lanHost = "192.168.4.20"
+	s.cfg.hostPort = 6300
+	st := s.buildStatus()
+	ep := st.Endpoints
+	wantLan := "http://192.168.4.20:6300"
+	if ep.LANURL != wantLan {
+		t.Fatalf("lan_url %q", ep.LANURL)
+	}
+	wantJS := "httpClientProofProvider('http://192.168.4.20:6300', zkConfigProvider)"
+	if ep.MidnightJSSnippet != wantJS {
+		t.Fatalf("midnight_js_snippet %q", ep.MidnightJSSnippet)
+	}
+	if ep.HealthCurl != "curl http://192.168.4.20:6300/ready" {
+		t.Fatalf("health_curl %q", ep.HealthCurl)
+	}
+	if ep.LaceTunnel != "ssh -N -L 6300:localhost:6300 umbrel@192.168.4.20" {
+		t.Fatalf("lace_tunnel %q", ep.LaceTunnel)
+	}
+	wantNetsh := "netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=6300 connectaddress=192.168.4.20 connectport=6300"
+	if ep.LaceNetsh != wantNetsh {
+		t.Fatalf("lace_netsh %q", ep.LaceNetsh)
+	}
+
+	_, obj, raw := getJSON(t, s.routes(), "/api/status")
+	endpoints, _ := obj["endpoints"].(map[string]any)
+	if endpoints == nil {
+		t.Fatalf("missing endpoints: %s", raw)
+	}
+	if endpoints["lan_url"] != wantLan {
+		t.Fatalf("json lan_url %+v", endpoints["lan_url"])
+	}
+	if endpoints["midnight_js_snippet"] != wantJS {
+		t.Fatalf("json midnight_js_snippet %+v", endpoints["midnight_js_snippet"])
+	}
+	if endpoints["health_curl"] != "curl http://192.168.4.20:6300/ready" {
+		t.Fatalf("json health_curl %+v", endpoints["health_curl"])
+	}
+	if endpoints["lace_netsh"] != wantNetsh {
+		t.Fatalf("json lace_netsh %+v", endpoints["lace_netsh"])
 	}
 }

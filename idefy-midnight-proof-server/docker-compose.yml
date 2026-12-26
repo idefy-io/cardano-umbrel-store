@@ -33,7 +33,7 @@ services:
       MIDNIGHT_PROOF_SERVER_JOB_CAPACITY: "10"
       MIDNIGHT_PP: /var/cache/midnight/zk-params
     ports:
-      # Host port 6300 is the proof-server HTTP API (wallets / dApps).
+      # Host port 6300 is the proof-server HTTP API (Midnight.js / scripts).
       # Dashboard UI is 3205 behind Umbrel login — do not confuse the two.
       - "6300:6300"
     volumes:
@@ -50,22 +50,19 @@ services:
       start_period: 15m
 
   dashboard:
-    # Proof Server dashboard v0.1.1 (Home without the Connect card; copy
-    # buttons live in Settings → Connections). Pins the verified 0.1.1
-    # multi-arch GHCR index (linux/amd64 + linux/arm64) from
-    # .github/workflows/publish-proof-server-dashboard.yml
-    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51961243918
-    # index sha256:b01c4ad859e6fcf55224ea6f9c0d71f8cd0cd428d7c4c2177fc54627e0392639
-    #   linux/amd64 sha256:59f1517a38fef5b94ffd7e12c9715727d344ec74aba9a094bf75e3a60e8d86ed
-    #   linux/arm64 sha256:1a958039d06d66173d7c9b0e0e25383cda216d6e628f36ec6d7791cfe4746b3b
-    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.1@sha256:b01c4ad859e6fcf55224ea6f9c0d71f8cd0cd428d7c4c2177fc54627e0392639
+    # Proof Server dashboard v0.1.2 (Settings → Connections: LAN endpoint,
+    # Midnight.js snippet, health curl, Lace SSH tunnel, Windows netsh).
+    # Tag-only until the 0.1.2 multi-arch GHCR index is published on main,
+    # then pin steps.build.outputs.digest here and bump umbrel-app.yml
+    # to 9.0.2-3. Do not invent a digest.
+    image: ghcr.io/idefy-io/proof-server-dashboard:0.1.2
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
     cpus: 0.25
     environment:
       PORT: "3205"
-      DASHBOARD_VERSION: "0.1.1"
+      DASHBOARD_VERSION: "0.1.2"
       PROOF_SERVER_URL: http://proof-server:6300
       PROOF_SERVER_VERSION: "9.0.2"
       PROOF_SERVER_IMAGE_TAG: "9.0.2"

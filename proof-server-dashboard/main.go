@@ -1,4 +1,4 @@
-// IDEFY Midnight Proof Server - status dashboard (v0.1.1).
+// IDEFY Midnight Proof Server - status dashboard (v0.1.2).
 // Calm Bitcoin Node / Bassin-style chrome matching amaru-dashboard v0.4.0:
 // Concept 4 palette, single-column Home, tabbed Settings, live /ready probe.
 package main
@@ -21,7 +21,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.1.1"
+const dashboardVersion = "0.1.2"
 
 var startedAt = time.Now()
 
@@ -76,9 +76,25 @@ func loadConfig() config {
 }
 
 type endpointsInfo struct {
-	HostPort   int    `json:"host_port"`
-	LANURL     string `json:"lan_url"`
-	LaceTunnel string `json:"lace_tunnel"`
+	HostPort          int    `json:"host_port"`
+	LANURL            string `json:"lan_url"`
+	MidnightJSSnippet string `json:"midnight_js_snippet"`
+	HealthCurl        string `json:"health_curl"`
+	LaceTunnel        string `json:"lace_tunnel"`
+	LaceNetsh         string `json:"lace_netsh"`
+}
+
+func (c config) endpoints() endpointsInfo {
+	port := strconv.Itoa(c.hostPort)
+	lan := "http://" + c.lanHost + ":" + port
+	return endpointsInfo{
+		HostPort:          c.hostPort,
+		LANURL:            lan,
+		MidnightJSSnippet: "httpClientProofProvider('" + lan + "', zkConfigProvider)",
+		HealthCurl:        "curl " + lan + "/ready",
+		LaceTunnel:        "ssh -N -L " + port + ":localhost:" + port + " umbrel@" + c.lanHost,
+		LaceNetsh:         "netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=" + port + " connectaddress=" + c.lanHost + " connectport=" + port,
+	}
 }
 
 type status struct {
@@ -192,11 +208,10 @@ func (s *server) buildStatus() status {
 		logs = []string{}
 	}
 
-	lan := "http://" + s.cfg.lanHost + ":" + strconv.Itoa(s.cfg.hostPort)
-	tunnel := "ssh -N -L " + strconv.Itoa(s.cfg.hostPort) + ":localhost:" + strconv.Itoa(s.cfg.hostPort) + " umbrel@" + s.cfg.lanHost
-
 	notes := []string{
 		"The proof server has no built-in authentication or TLS. Keep it on your home LAN or Tailscale—never port-forward port 6300 to the public internet.",
+		"Midnight.js, headless scripts, and home-lab clients connect directly to the LAN HTTP endpoint.",
+		"Lace Local mode hardcodes http://localhost:6300 and needs a local bridge (SSH tunnel recommended, or Windows netsh on a trusted LAN).",
 		"This app generates zero-knowledge proofs locally. It does not hold wallet keys or earn rewards.",
 		"Empty fields mean the value has not been observed yet, not zero.",
 	}
@@ -226,15 +241,11 @@ func (s *server) buildStatus() status {
 		HealthHTTP:         pr.HealthHTTP,
 		ProofVersions:      versions,
 		ZKParams:           disk,
-		Endpoints: endpointsInfo{
-			HostPort:   s.cfg.hostPort,
-			LANURL:     lan,
-			LaceTunnel: tunnel,
-		},
-		Samples:        pr.Samples,
-		RecentLogLines: logs,
-		Warming:        warming,
-		Notes:          notes,
+		Endpoints:          s.cfg.endpoints(),
+		Samples:            pr.Samples,
+		RecentLogLines:     logs,
+		Warming:            warming,
+		Notes:              notes,
 	}
 }
 

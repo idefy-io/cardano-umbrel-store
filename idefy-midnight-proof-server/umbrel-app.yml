@@ -5,24 +5,29 @@ storage:
 category: crypto
 name: Midnight Proof Server
 version: "9.0.2-2"
-tagline: Prove Midnight transactions on your Umbrel. Private data stays at home.
+tagline: Local ZK proofs for Midnight.js, scripts, and home labs.
 description: >-
-  Midnight Proof Server builds the zero-knowledge proofs that Midnight wallets
-  and dApps need — on this Umbrel, on your home network. Private transaction
-  data never leaves the box. It does not hold wallet keys and it does not earn
-  rewards.
+  Midnight Proof Server is a local proving HTTP API for Midnight.js
+  developers, headless scripts, and home-lab builders. Point your client at
+  http://umbrel.local:6300 and generate zero-knowledge proofs on this Umbrel
+  — Mainnet, Preprod, and Preview — so private transaction data never leaves
+  your hardware. It does not hold wallet keys and it does not earn rewards.
 
 
   What you get:
 
   - Proof Server 9.0.2 (Ledger 9), the version Midnight lists for Mainnet,
-  Preview, and Preprod.
+  Preprod, and Preview.
 
   - A calm status dashboard: proving readiness, worker queue, proof versions,
   and the size of the ZK parameter cache on this Umbrel.
 
-  - A local HTTP API on port 6300 for Lace and dApps, plus a one-click copy of
-  the LAN URL and a Lace SSH tunnel command.
+  - Direct LAN HTTP on port 6300 for Midnight.js and scripts, with one-click
+  copy of the endpoint, a provider snippet, and a health-check command.
+
+  - Lace wallet Local mode hardcodes http://localhost:6300, so it cannot use
+  the LAN URL. Use a local bridge: an SSH tunnel (recommended, encrypted) or
+  a Windows netsh port forward on a trusted LAN (unencrypted).
 
 
   First start:
@@ -49,12 +54,15 @@ description: >-
 releaseNotes: >-
   Midnight Proof Server 9.0.2 store update 9.0.2-2.
 
-  - Companion dashboard v0.1.1, pinned by verified multi-arch GHCR index
-  digest (linux/amd64 + linux/arm64).
+  - Repositions the store listing for Midnight.js developers, headless
+  scripts, and home-lab builders who connect to http://umbrel.local:6300.
 
-  - Simplified Home: proving readiness plus the three metric cards. The
-  duplicate Connect card is gone; LAN URL and Lace SSH tunnel Copy buttons
-  live in Settings → Connections.
+  - Lace Local mode hardcodes http://localhost:6300 and needs a local
+  bridge (SSH tunnel recommended, or Windows netsh on a trusted LAN).
+
+  - Companion dashboard v0.1.2: Settings → Connections copy buttons for the
+  LAN endpoint, Midnight.js snippet, health check, SSH tunnel, and Windows
+  netsh forward. Tag-only until the follow-up GHCR digest pin (9.0.2-3).
 
   - Proof-server 9.0.2 digest pin is unchanged.
 developer: IDEFY
