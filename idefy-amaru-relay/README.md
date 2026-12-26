@@ -67,7 +67,7 @@ Amaru does not expose a native Prometheus HTTP port. Metrics go out over OpenTel
 | What | Where | Notes |
 | --- | --- | --- |
 | Dashboard (Umbrel UI) | host / app **3204** | Behind Umbrel login via `app_proxy` |
-| Cardano P2P (node-to-node) | host **30002** → container **3001** | Default Amaru listen address `0.0.0.0:3001`. Host 3001 is Ride The Lightning; host 30001 is `idefy-cardano-relay` |
+| Cardano P2P (node-to-node) | host **30002** → container **3001** | Default Amaru listen address `0.0.0.0:3001`. Host 3001 is Ride The Lightning; host 30001 is archived `idefy-cardano-relay` |
 | Submit API | off | Set `AMARU_SUBMIT_API_LISTEN_ON` only if you know you need it |
 | Node-to-Client `node.socket` | not shipped | Future Amaru work; the dashboard says so plainly |
 

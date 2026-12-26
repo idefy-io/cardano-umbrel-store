@@ -1,6 +1,8 @@
 # IDEFY Cardano Relay Node
 
-Status: **Live and installable** on UmbrelOS via the [IDEFY Cardano Umbrel Community App Store](../README.md) (manifest `11.2.4-3`, dashboard `v0.1.2` in this release).
+Status: **Archived** 26 December 2026. Not listed in the IDEFY Umbrel store.
+See [`ARCHIVED.md`](ARCHIVED.md) and [`../README.md`](../README.md). Last live
+manifest was `11.2.4-7` (dashboard `v0.2.1`).
 
 This app runs the official Haskell `cardano-node` (`11.2.4`) as a standalone P2P Cardano Relay Node on Umbrel port **3202** with a Concept 4 operational dashboard (`Sovereign Earth` globe + `P2P Orbit` radar, live Prometheus + kernel TCP socket RTT metrics, 100% offline GeoIP, and an in-app Inbound P2P Settings toggle).
 
@@ -76,9 +78,11 @@ Home connections behind CGNAT cannot accept inbound peers even with port forward
 ## Build & Test the Dashboard
 
 ```bash
-cd idefy-cardano-relay/relay-dashboard
+cd archive/relay-dashboard
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tmp/relay-dash .
 bash smoke-test.sh
 ```
 
-The multi-arch GHCR publish workflow is [`.github/workflows/publish-relay-dashboard.yml`](../.github/workflows/publish-relay-dashboard.yml). After a dashboard release builds on `main`, pin the published multi-arch digest in `docker-compose.yml` and bump `version` in `umbrel-app.yml`.
+The multi-arch GHCR publish workflow is [`.github/workflows/publish-relay-dashboard.yml`](../../.github/workflows/publish-relay-dashboard.yml)
+(`workflow_dispatch` only). After a dashboard rebuild, pin the published
+multi-arch digest in `docker-compose.yml`.

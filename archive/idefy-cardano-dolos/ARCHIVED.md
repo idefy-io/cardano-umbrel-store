@@ -13,11 +13,10 @@ wants to take Cardano on Umbrel.
 
 ## What carries forward
 
-Active Cardano development is focused on **`idefy-cardano-relay`** (Haskell
-cardano-node, Umbrel port 3202):
-
-- **Round 1** — relay topology polish (carries forward independently)
-- **Round 2** — token-flow visual dashboard (carries forward independently)
+Active Cardano development is focused on **`idefy-amaru-relay`** (Cardano Node
+Relay, powered by Amaru (Rust), Umbrel port 3204). The Haskell
+`idefy-cardano-relay` that followed this Dolos package is itself archived; see
+[`../README.md`](../README.md).
 
 Files in this directory, including `umbrel-app.yml` version `1.6.6-4`, are
 unchanged from the last live release.

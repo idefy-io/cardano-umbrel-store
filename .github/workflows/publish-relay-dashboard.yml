@@ -1,11 +1,11 @@
+# Publishes ghcr.io/idefy-io/cardano-relay-dashboard for the archived Haskell
+# Cardano Relay Node at archive/idefy-cardano-relay/. Source lives at
+# archive/relay-dashboard/. Automatic push triggers are disabled so the
+# archived dashboard is not rebuilt on every main push; use workflow_dispatch
+# if a historical pin must be rebuilt.
 name: Publish relay dashboard
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "relay-dashboard/**"
-      - ".github/workflows/publish-relay-dashboard.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          context: ./relay-dashboard
+          context: ./archive/relay-dashboard
           platforms: linux/amd64,linux/arm64
           push: true
           # Clean multi-arch image index (no attestation wrapper) so the
@@ -68,7 +68,7 @@ jobs:
             echo "${DIGEST}"
             echo "\`\`\`"
             echo
-            echo "Pin in \`idefy-cardano-relay/docker-compose.yml\`:"
+            echo "Pin in \`archive/idefy-cardano-relay/docker-compose.yml\`:"
             echo
             echo "\`\`\`yaml"
             echo "image: ghcr.io/idefy-io/cardano-relay-dashboard:0.2.1@${DIGEST}"
