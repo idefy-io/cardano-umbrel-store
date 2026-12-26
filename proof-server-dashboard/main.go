@@ -1,4 +1,4 @@
-// IDEFY Midnight Proof Server - status dashboard (v0.1.0).
+// IDEFY Midnight Proof Server - status dashboard (v0.1.1).
 // Calm Bitcoin Node / Bassin-style chrome matching amaru-dashboard v0.4.0:
 // Concept 4 palette, single-column Home, tabbed Settings, live /ready probe.
 package main
@@ -21,7 +21,7 @@ import (
 //go:embed all:web
 var webFS embed.FS
 
-const dashboardVersion = "0.1.0"
+const dashboardVersion = "0.1.1"
 
 var startedAt = time.Now()
 
