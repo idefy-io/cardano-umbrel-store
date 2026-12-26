@@ -2,7 +2,7 @@
 
 Status: **Installable** from the [IDEFY Cardano Umbrel Community App Store](../README.md). Store id is `idefy-midnight-proof-server`. The dashboard image is published and digest-pinned.
 
-This app runs [Midnight Proof Server 9.0.2](https://docs.midnight.network/guides/local-proving) (Ledger 9) on Umbrel port **3205**, with the proving HTTP API on host **TCP 6300**.
+This app runs [Midnight Proof Server 9.0.2](https://docs.midnight.network/guides/local-proving) (Ledger 9) on Umbrel port **3205**, with the proving HTTP API on host **TCP 6300**. It is for **Midnight.js developers, headless scripts, and home-lab builders** whose clients connect directly to `http://umbrel.local:6300`. Zero-knowledge proving stays on this hardware for Mainnet, Preprod, and Preview.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ dashboard  ── GET ──►  proof-server:6300 /version
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `proof-server` | `midnightntwrk/proof-server:9.0.2` (digest-pinned in `docker-compose.yml`) | 4 GiB RAM, 2 CPU | `data/zk-params` → `/var/cache/midnight/zk-params` |
-| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.1` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
+| `dashboard` | `ghcr.io/idefy-io/proof-server-dashboard:0.1.2` (tag-only until the follow-up GHCR digest pin) | 128 MiB RAM, 0.25 CPU | `data/zk-params` read-only |
 
 The upstream proof-server entrypoint is unchanged. The dashboard polls the public telemetry endpoints and tails its own probe log. It never wraps the proving process and never reads request bodies.
 
@@ -48,16 +48,41 @@ These files are public and the same for everyone. Your wallet keys and proof req
 | What | Where | Notes |
 | --- | --- | --- |
 | Dashboard (Umbrel UI) | host / app **3205** | Behind Umbrel login via `app_proxy` |
-| Proof server HTTP API | host **6300** → container **6300** | Lace / Midnight.js default. No auth, no TLS |
+| Proof server HTTP API | host **6300** → container **6300** | Midnight.js / scripts. No auth, no TLS |
 
-### Connect a wallet or dApp
+### Connect Midnight.js, scripts, and home-lab clients
 
-- LAN URL: `http://umbrel.local:6300`
-- Lace expects `http://localhost:6300`. From a computer on your LAN:
+Clients on your LAN talk to the proving HTTP API directly:
 
-  ```
-  ssh -N -L 6300:localhost:6300 umbrel@umbrel.local
-  ```
+```
+http://umbrel.local:6300
+```
+
+Midnight.js provider snippet:
+
+```
+httpClientProofProvider('http://umbrel.local:6300', zkConfigProvider)
+```
+
+Health check:
+
+```
+curl http://umbrel.local:6300/ready
+```
+
+**Lace wallet Local mode** hardcodes `http://localhost:6300`, so a LAN URL will not work. Run a local bridge on the machine that runs Lace.
+
+SSH tunnel (recommended, encrypted):
+
+```
+ssh -N -L 6300:localhost:6300 umbrel@umbrel.local
+```
+
+Windows `netsh` forward (Admin PowerShell, persistent, unencrypted LAN-only):
+
+```
+netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=6300 connectaddress=umbrel.local connectport=6300
+```
 
 The proof server has **no built-in authentication or TLS**. Keep it on your home LAN or Tailscale — **never port-forward port 6300 to the public internet**.
 
@@ -86,7 +111,11 @@ Verified anonymously from `registry-1.docker.io` on 26 Dec 2026
 
 Also published as `ghcr.io/midnight-ntwrk/proof-server:9.0.2` with the same index digest (Midnight Ledger `proof-server-9.0.2` release).
 
-Dashboard **v0.1.1** is published and digest-pinned. Verified from
+Dashboard **v0.1.2** is tag-only in `docker-compose.yml` until the follow-up
+PR pins the verified multi-arch GHCR index after publish on `main`. Do not
+invent a digest. Keep the GHCR package **public**.
+
+v0.1.1 (superseded) was pinned from
 [Publish proof-server dashboard run 51961243918](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51961243918)
 (`success` on `69d397e`) and an anonymous GHCR OCI index fetch
 (`Accept: application/vnd.oci.image.index.v1+json`):
@@ -100,8 +129,6 @@ Dashboard **v0.1.1** is published and digest-pinned. Verified from
 ```
 ghcr.io/idefy-io/proof-server-dashboard:0.1.1@sha256:b01c4ad859e6fcf55224ea6f9c0d71f8cd0cd428d7c4c2177fc54627e0392639
 ```
-
-Index digest matches `steps.build.outputs.digest`. Keep the GHCR package **public**.
 
 v0.1.0 (superseded) was pinned from [Publish proof-server dashboard run 51959802088](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51959802088):
 

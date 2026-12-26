@@ -42,10 +42,12 @@ pull requests by
 [`idefy-amaru-relay/README.md`](idefy-amaru-relay/README.md).
 
 Midnight Proof Server (`idefy-midnight-proof-server`) runs Midnight’s
-`proof-server` 9.0.2 (Ledger 9) so wallets and dApps can prove locally on this
-Umbrel. The dashboard is served at port **3205** behind Umbrel login. The proving
-HTTP API is on host **TCP 6300** (Lace’s default). Do not port-forward 6300 to
-the public internet.
+`proof-server` 9.0.2 (Ledger 9) so Midnight.js developers, headless scripts,
+and home-lab builders can prove locally on this Umbrel. Clients connect
+directly to `http://umbrel.local:6300`. The dashboard is served at port
+**3205** behind Umbrel login. Lace Local mode hardcodes
+`http://localhost:6300` and needs a local bridge. Do not port-forward 6300
+to the public internet.
 
 ## Layout
 

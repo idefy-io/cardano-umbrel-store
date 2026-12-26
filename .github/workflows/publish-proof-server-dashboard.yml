@@ -45,13 +45,13 @@ jobs:
           provenance: false
           sbom: false
           tags: |
-            ghcr.io/idefy-io/proof-server-dashboard:0.1.1
+            ghcr.io/idefy-io/proof-server-dashboard:0.1.2
             ghcr.io/idefy-io/proof-server-dashboard:latest
           labels: |
             org.opencontainers.image.source=https://github.com/idefy-io/cardano-umbrel-store
             org.opencontainers.image.title=IDEFY Midnight Proof Server dashboard
             org.opencontainers.image.description=Status dashboard for the IDEFY Midnight Proof Server Umbrel app
-            org.opencontainers.image.version=0.1.1
+            org.opencontainers.image.version=0.1.2
 
       - name: Write digest to job summary
         env:
@@ -71,6 +71,6 @@ jobs:
             echo "Pin in \`idefy-midnight-proof-server/docker-compose.yml\`:"
             echo
             echo "\`\`\`yaml"
-            echo "image: ghcr.io/idefy-io/proof-server-dashboard:0.1.1@${DIGEST}"
+            echo "image: ghcr.io/idefy-io/proof-server-dashboard:0.1.2@${DIGEST}"
             echo "\`\`\`"
           } >> "${GITHUB_STEP_SUMMARY}"
