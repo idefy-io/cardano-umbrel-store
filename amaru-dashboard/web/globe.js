@@ -131,8 +131,8 @@
     return 'Connected';
   }
   function dirLabel(dir){
-    if(dir === 'in') return 'Incoming · you serve them';
-    if(dir === 'out') return 'Outgoing · they feed you';
+    if(dir === 'in') return 'Incoming · they reached you';
+    if(dir === 'out') return 'Outgoing · you reached them';
     return 'Direction not known yet';
   }
 
@@ -580,12 +580,11 @@
       const isHov = hoveredPeerId === peer.id;
       const anyHov = hoveredPeerId !== null;
 
-      // Block data flow (not who dialed): outgoing/upstream travels peer ->
-      // relay (you pull blocks); incoming/downstream travels relay -> peer
-      // (you serve them). Unknown is muted, peer -> relay, without claiming
-      // inbound or outbound.
-      const startLL = isIn ? relayLL : peerLL;
-      const endLL = isIn ? peerLL : relayLL;
+      // Connection direction: incoming travels peer -> relay (they reached
+      // you); outgoing travels relay -> peer (you reached them). Unknown is
+      // muted gray, without claiming inbound or outbound.
+      const startLL = isIn ? peerLL : relayLL;
+      const endLL = isIn ? relayLL : peerLL;
       const interp = d3.geoInterpolate(startLL, endLL);
       const distRad = d3.geoDistance(startLL, endLL);
 
@@ -607,7 +606,7 @@
       }
 
       // Draw arc polyline
-      const baseAlpha = anyHov ? (isHov ? 0.96 : 0.22) : (isIn ? 0.72 : 0.56);
+      const baseAlpha = anyHov ? (isHov ? 0.96 : 0.22) : (isOut ? 0.72 : 0.56);
       ctx.save();
       ctx.beginPath();
       let started = false;
@@ -617,18 +616,18 @@
         else ctx.lineTo(pts[s][0], pts[s][1]);
       }
       if(isIn){
-        ctx.strokeStyle = 'rgba(247,247,245,' + baseAlpha.toFixed(2) + ')';
-        ctx.lineWidth = isHov ? 2.2 : 1.35;
-        ctx.setLineDash([5, 4]);
-        ctx.lineDashOffset = reducedMotion ? 0 : -(tSec * 16);
+        ctx.strokeStyle = 'rgba(255,77,46,' + baseAlpha.toFixed(2) + ')';
+        ctx.lineWidth = isHov ? 2.3 : 1.35;
+        ctx.setLineDash([]);
       } else if(!isOut){
         ctx.strokeStyle = 'rgba(161,161,170,' + (baseAlpha * 0.55).toFixed(2) + ')';
         ctx.lineWidth = isHov ? 1.8 : 1.05;
         ctx.setLineDash([2, 5]);
       } else {
-        ctx.strokeStyle = 'rgba(255,77,46,' + baseAlpha.toFixed(2) + ')';
-        ctx.lineWidth = isHov ? 2.3 : 1.35;
-        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(247,247,245,' + baseAlpha.toFixed(2) + ')';
+        ctx.lineWidth = isHov ? 2.2 : 1.35;
+        ctx.setLineDash([5, 4]);
+        ctx.lineDashOffset = reducedMotion ? 0 : -(tSec * 16);
       }
       ctx.stroke();
       ctx.setLineDash([]);
@@ -649,10 +648,10 @@
         ctx.lineTo(-sz * 0.8, sz * 0.65);
         ctx.closePath();
         ctx.fillStyle = isIn
-          ? 'rgba(247,247,245,' + Math.min(1, baseAlpha + 0.15).toFixed(2) + ')'
+          ? 'rgba(255,120,94,' + Math.min(1, baseAlpha + 0.2).toFixed(2) + ')'
           : (!isOut
             ? 'rgba(161,161,170,' + Math.min(1, baseAlpha + 0.1).toFixed(2) + ')'
-            : 'rgba(255,120,94,' + Math.min(1, baseAlpha + 0.2).toFixed(2) + ')');
+            : 'rgba(247,247,245,' + Math.min(1, baseAlpha + 0.15).toFixed(2) + ')');
         ctx.fill();
       }
       ctx.restore();
@@ -679,7 +678,7 @@
             const alpha = (1 - ts / (tailSteps + 1)) * (anyHov && !isHov ? 0.25 : 0.72);
             ctx.beginPath();
             ctx.arc(pts[ti][0], pts[ti][1], Math.max(1, (isHov ? 2.6 : 2.0) * (1 - ts / (tailSteps + 1))), 0, Math.PI * 2);
-            ctx.fillStyle = isIn ? 'rgba(247,247,245,' + alpha.toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + alpha.toFixed(2) + ')' : 'rgba(255,77,46,' + alpha.toFixed(2) + ')');
+            ctx.fillStyle = isIn ? 'rgba(255,77,46,' + alpha.toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + alpha.toFixed(2) + ')' : 'rgba(247,247,245,' + alpha.toFixed(2) + ')');
             ctx.fill();
           }
 
@@ -687,12 +686,12 @@
           const hAlpha = anyHov && !isHov ? 0.35 : 0.98;
           ctx.beginPath();
           ctx.arc(hx, hy, isHov ? 6.5 : 5.0, 0, Math.PI * 2);
-          ctx.fillStyle = isIn ? 'rgba(247,247,245,' + (hAlpha * 0.22).toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + (hAlpha * 0.22).toFixed(2) + ')' : 'rgba(255,77,46,' + (hAlpha * 0.28).toFixed(2) + ')');
+          ctx.fillStyle = isIn ? 'rgba(255,77,46,' + (hAlpha * 0.28).toFixed(2) + ')' : (!isOut ? 'rgba(161,161,170,' + (hAlpha * 0.22).toFixed(2) + ')' : 'rgba(247,247,245,' + (hAlpha * 0.22).toFixed(2) + ')');
           ctx.fill();
 
           ctx.beginPath();
           ctx.arc(hx, hy, isHov ? 3.1 : 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = isIn ? 'rgba(255,255,255,' + hAlpha.toFixed(2) + ')' : (!isOut ? 'rgba(228,228,231,' + hAlpha.toFixed(2) + ')' : 'rgba(255,232,224,' + hAlpha.toFixed(2) + ')');
+          ctx.fillStyle = isIn ? 'rgba(255,232,224,' + hAlpha.toFixed(2) + ')' : (!isOut ? 'rgba(228,228,231,' + hAlpha.toFixed(2) + ')' : 'rgba(255,255,255,' + hAlpha.toFixed(2) + ')');
           ctx.fill();
         }
       }
@@ -706,30 +705,7 @@
         ctx.save();
         ctx.globalAlpha = dotAlpha;
         if(isIn){
-          // Inbound: crisp Alabaster hollow ring + subtle halo
-          ctx.beginPath();
-          ctx.arc(pp[0], pp[1], isHov ? 9.5 : 6.8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(247,247,245,0.16)';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(pp[0], pp[1], isHov ? 4.8 : 3.7, 0, Math.PI * 2);
-          ctx.fillStyle = '#0B0B0D';
-          ctx.fill();
-          ctx.strokeStyle = ALA;
-          ctx.lineWidth = isHov ? 2.1 : 1.7;
-          ctx.stroke();
-        } else if(!isOut){
-          // Unknown direction: muted gray, no inbound/outbound claim
-          ctx.beginPath();
-          ctx.arc(pp[0], pp[1], isHov ? 8 : 5.6, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(161,161,170,0.16)';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(pp[0], pp[1], isHov ? 3.6 : 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = GRAY;
-          ctx.fill();
-        } else {
-          // Outbound: solid Vermilion beacon + soft halo
+          // Incoming: solid Vermilion beacon + soft halo
           ctx.beginPath();
           ctx.arc(pp[0], pp[1], isHov ? 10 : 7, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255,77,46,0.22)';
@@ -743,6 +719,29 @@
             ctx.lineWidth = 1.3;
             ctx.stroke();
           }
+        } else if(!isOut){
+          // Unknown direction: muted gray, no inbound/outbound claim
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 8 : 5.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(161,161,170,0.16)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 3.6 : 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = GRAY;
+          ctx.fill();
+        } else {
+          // Outgoing: crisp Alabaster hollow ring + subtle halo
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 9.5 : 6.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(247,247,245,0.16)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pp[0], pp[1], isHov ? 4.8 : 3.7, 0, Math.PI * 2);
+          ctx.fillStyle = '#0B0B0D';
+          ctx.fill();
+          ctx.strokeStyle = ALA;
+          ctx.lineWidth = isHov ? 2.1 : 1.7;
+          ctx.stroke();
         }
         ctx.restore();
       }
@@ -947,33 +946,33 @@
       const isOut = peer.direction === 'out';
       const line = el('line', {
         x1: cx, y1: cy, x2: pos[0], y2: pos[1],
-        stroke: isIn ? ALA : (isOut ? VERM : GRAY),
-        'stroke-width': isIn ? 1.4 : 1.25,
-        'stroke-opacity': isIn ? 0.78 : 0.58,
-        'stroke-dasharray': isIn ? '5 4' : '',
+        stroke: isIn ? VERM : (isOut ? ALA : GRAY),
+        'stroke-width': isOut ? 1.4 : 1.25,
+        'stroke-opacity': isOut ? 0.78 : 0.58,
+        'stroke-dasharray': isOut ? '5 4' : (isIn ? '' : '2 5'),
         'data-peer-id': peer.id
       }, gSpokes);
 
-      // Mid-spoke chevron follows block flow: inbound hub -> peer,
-      // outbound/unknown peer -> hub.
+      // Mid-spoke chevron follows connection direction: incoming peer -> hub,
+      // outgoing hub -> peer.
       const mx = cx + (pos[0] - cx) * 0.55;
       const my = cy + (pos[1] - cy) * 0.55;
-      const ang = Math.atan2(isIn ? pos[1] - cy : cy - pos[1], isIn ? pos[0] - cx : cx - pos[0]) * 180 / Math.PI;
+      const ang = Math.atan2(isIn ? cy - pos[1] : pos[1] - cy, isIn ? cx - pos[0] : pos[0] - cx) * 180 / Math.PI;
       el('path', {
         d: 'M4 0L-3 -2.6L-1.5 0L-3 2.6Z',
         transform: 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')',
-        fill: isIn ? ALA : (isOut ? '#FF7B63' : GRAY),
-        'fill-opacity': isIn ? 0.85 : 0.82
+        fill: isIn ? '#FF7B63' : (isOut ? ALA : GRAY),
+        'fill-opacity': isOut ? 0.85 : 0.82
       }, gSpokes);
 
-      // Traveling pulse on spoke: inbound hub -> peer (you serve them);
-      // outbound/unknown peer -> hub (blocks coming in).
+      // Traveling pulse on spoke: incoming peer -> hub (they reached you);
+      // outgoing hub -> peer (you reached them).
       const pulseDot = el('circle', {
-        cx: isIn ? cx : pos[0],
-        cy: isIn ? cy : pos[1],
-        r: isIn ? 2.7 : 2.6,
-        fill: isIn ? '#FFFFFF' : (isOut ? '#FFE8E0' : '#E4E4E7'),
-        stroke: isIn ? ALA : (isOut ? VERM : GRAY),
+        cx: isIn ? pos[0] : cx,
+        cy: isIn ? pos[1] : cy,
+        r: isIn ? 2.6 : 2.7,
+        fill: isIn ? '#FFE8E0' : (isOut ? '#FFFFFF' : '#E4E4E7'),
+        stroke: isIn ? VERM : (isOut ? ALA : GRAY),
         'stroke-width': 1.2,
         opacity: reducedMotion ? 0 : 0.95
       }, gPulses);
@@ -982,10 +981,10 @@
         lineEl: line,
         peer,
         isIn,
-        x0: isIn ? cx : pos[0],
-        y0: isIn ? cy : pos[1],
-        x1: isIn ? pos[0] : cx,
-        y1: isIn ? pos[1] : cy,
+        x0: isIn ? pos[0] : cx,
+        y0: isIn ? pos[1] : cy,
+        x1: isIn ? cx : pos[0],
+        y1: isIn ? cy : pos[1],
         phase: (idx * 0.27) % 1
       });
 
@@ -994,14 +993,14 @@
       el('circle', {cx: pos[0], cy: pos[1], r: 12, fill: 'transparent'}, gN);
       el('circle', {
         cx: pos[0], cy: pos[1], r: 6.5,
-        fill: isIn ? ALA : (isOut ? VERM : GRAY),
-        'fill-opacity': isIn ? 0.16 : 0.22
+        fill: isIn ? VERM : (isOut ? ALA : GRAY),
+        'fill-opacity': isIn ? 0.22 : 0.16
       }, gN);
       el('circle', {
-        cx: pos[0], cy: pos[1], r: isIn ? 4.1 : 3.8,
-        fill: isIn ? '#0B0B0D' : (isOut ? VERM : '#18181B'),
-        stroke: isIn ? ALA : (isOut ? '#FFF1EC' : GRAY),
-        'stroke-width': isIn ? 1.8 : 0.8,
+        cx: pos[0], cy: pos[1], r: isOut ? 4.1 : 3.8,
+        fill: isOut ? '#0B0B0D' : (isIn ? VERM : '#18181B'),
+        stroke: isOut ? ALA : (isIn ? '#FFF1EC' : GRAY),
+        'stroke-width': isOut ? 1.8 : 0.8,
         filter: 'url(#orbGlow)'
       }, gN);
 
@@ -1070,8 +1069,9 @@
     for(let i = 0; i < orbitPulseEls.length; i++){
       const o = orbitPulseEls[i];
       const isHov = o.peer.id === hoveredPeerId;
-      o.lineEl.setAttribute('stroke-opacity', anyHov ? (isHov ? '1' : '0.18') : (o.isIn ? '0.78' : '0.58'));
-      o.lineEl.setAttribute('stroke-width', isHov ? '2.3' : (o.isIn ? '1.4' : '1.25'));
+      const isOut = o.peer.direction === 'out';
+      o.lineEl.setAttribute('stroke-opacity', anyHov ? (isHov ? '1' : '0.18') : (isOut ? '0.78' : '0.58'));
+      o.lineEl.setAttribute('stroke-width', isHov ? '2.3' : (isOut ? '1.4' : '1.25'));
     }
   }
 
