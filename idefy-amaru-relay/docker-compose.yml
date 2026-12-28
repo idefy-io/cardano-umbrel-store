@@ -70,12 +70,17 @@ services:
       start_period: 45m
 
   dashboard:
-    # Cardano Node Relay dashboard v0.4.3 (globe/orbit/legend colors and
-    # pulses follow connection direction: incoming vermilion inward,
-    # outgoing alabaster outward). Tag-only until the 0.4.3 multi-arch GHCR
-    # index is published on main, then pin steps.build.outputs.digest here
-    # and bump umbrel-app.yml to 10.11.20261224-7. Amaru node pin is unchanged.
-    image: ghcr.io/idefy-io/amaru-dashboard:0.4.3
+    # Cardano Node Relay dashboard v0.4.3 (globe, orbit, legend, and
+    # peer-list direction indicators now show incoming peers in Vermilion
+    # (solid lines/dots pulsing inward) and outgoing connections in
+    # Alabaster (white dashed lines pulsing outward)). Pins the verified
+    # 0.4.3 multi-arch GHCR index (linux/amd64 + linux/arm64) from
+    # .github/workflows/publish-amaru-dashboard.yml
+    # https://github.com/idefy-io/cardano-umbrel-store/actions/runs/52306146044
+    # index sha256:e707e7a1cfcefb7a2090b2e3a3140a28602c905dddd50da56ad92ec9f0b63c64
+    #   linux/amd64 sha256:4174b1758e8e3b1b9369744d3f7f0f047b0e789ac81cf1aad2db19214286fd77
+    #   linux/arm64 sha256:e7175f6e77cf969ac617adc3ac269b6732b4153537b197ff546708050a8d7f7b
+    image: ghcr.io/idefy-io/amaru-dashboard:0.4.3@sha256:e707e7a1cfcefb7a2090b2e3a3140a28602c905dddd50da56ad92ec9f0b63c64
     user: "1000:1000"
     restart: on-failure
     mem_limit: 128m
