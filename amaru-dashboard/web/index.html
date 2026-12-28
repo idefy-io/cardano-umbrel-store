@@ -101,8 +101,8 @@ button{cursor:pointer}
 .legend-pop h3{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;margin-bottom:8px}
 .legend-pop .li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#C4C4CB;padding:4px 0}
 .legend-pop .lc{font-family:'Geist Mono',monospace;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--bd)}
-.legend-pop .lc.out{border-color:rgba(255,77,46,.38);color:#FF9E8C}
-.legend-pop .lc.in{border-color:rgba(247,247,245,.32)}
+.legend-pop .lc.in{border-color:rgba(255,77,46,.38);color:#FF9E8C}
+.legend-pop .lc.out{border-color:rgba(247,247,245,.32);color:var(--ala)}
 .legend-pop .note{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45}
 
 .peer-pop{position:absolute;left:0;top:0;z-index:8;width:276px;padding:11px 13px;border-radius:12px;border:1px solid #323238;background:rgba(16,16,19,.94);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s ease,transform .16s ease}
@@ -113,8 +113,8 @@ button{cursor:pointer}
 .peer-pop .pp-reg{font-size:11.5px;color:var(--gray);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .peer-pop .pp-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #26262B;font-size:10.5px}
 .peer-pop .pp-dir{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap;font-family:'Geist Mono',monospace}
-.peer-pop .pp-dir.out{color:#FF7B63;border:1px solid rgba(255,77,46,.42);background:rgba(255,77,46,.09)}
-.peer-pop .pp-dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.52);background:rgba(247,247,245,.06)}
+.peer-pop .pp-dir.in{color:#FF7B63;border:1px solid rgba(255,77,46,.42);background:rgba(255,77,46,.09)}
+.peer-pop .pp-dir.out{color:var(--ala);border:1px dashed rgba(247,247,245,.52);background:rgba(247,247,245,.06)}
 .peer-pop .pp-dir.unk{color:var(--gray);border:1px solid #2A2A30}
 .peer-pop .pp-st{color:#A1A1AA;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-family:'Geist Mono',monospace}
 .peer-pop .pp-st i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
@@ -197,8 +197,8 @@ button{cursor:pointer}
 .prow .nm b{font-family:'Geist Mono',monospace;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow .nm i{font-style:normal;font-size:11.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dir{font-family:'Geist Mono',monospace;font-size:10.5px;width:40px;height:21px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
-.dir.out{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
-.dir.in{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
+.dir.in{color:var(--verm);border:1px solid rgba(255,77,46,.45);background:rgba(255,77,46,.08)}
+.dir.out{color:var(--ala);border:1px dashed rgba(247,247,245,.55);background:rgba(247,247,245,.05)}
 .dir.unk{color:var(--muted);border:1px solid var(--bd)}
 .prow .rtt{font-family:'Geist Mono',monospace;font-size:13px;text-align:right;color:#E4E4E7;font-variant-numeric:tabular-nums}
 .pwarm-wrap{padding:8px}
@@ -290,7 +290,7 @@ button{cursor:pointer}
               <div class="li"><span>Outgoing</span><span class="lc out" id="legOutCount">0</span></div>
               <div class="li"><span>Incoming</span><span class="lc in" id="legInCount">0</span></div>
               <div class="li"><span>Not known yet</span><span class="lc" id="legUnknownCount">0</span></div>
-              <p class="note">Vermilion lines are connections you opened. White dashed lines are peers that reached you. Pulses travel with block flow, not who dialed. Drag the globe to look around.</p>
+              <p class="note">Vermilion solid lines are incoming peers that reached you (pulses travel inward). White dashed lines are outgoing connections you opened (pulses travel outward). Drag the globe to look around.</p>
             </div>
           </div>
         </div>
@@ -313,7 +313,7 @@ button{cursor:pointer}
           </div>
           <div class="pp-reg" id="ppReg">—</div>
           <div class="pp-meta">
-            <span class="pp-dir out" id="ppDir">Outgoing · they feed you</span>
+            <span class="pp-dir out" id="ppDir">Outgoing · you reached them</span>
             <span class="pp-st" id="ppState"><i></i>Connected</span>
           </div>
         </div>
@@ -356,7 +356,7 @@ button{cursor:pointer}
 <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="mhdr">
-      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.4.2</span></h2>
+      <h2 id="modalTitle">Settings<span class="mver" id="modalVer">v0.4.3</span></h2>
       <button class="mclose" id="btnCloseModal" type="button" aria-label="Close">&times;</button>
     </div>
     <div class="mlayout">
@@ -377,7 +377,7 @@ button{cursor:pointer}
             <div class="kv"><span>Amaru</span><b id="mEngine">—</b></div>
             <div class="kv"><span>Image</span><b id="mImage">—</b></div>
             <div class="kv"><span>Digest</span><b id="mDigest">—</b></div>
-            <div class="kv"><span>Dashboard</span><b id="mDash">v0.4.2</b></div>
+            <div class="kv"><span>Dashboard</span><b id="mDash">v0.4.3</b></div>
             <div class="kv"><span>Network</span><b id="mNet">—</b></div>
             <div class="kv"><span>Uptime</span><b id="mUp">—</b></div>
             <div class="kv"><span>Node state</span><b id="mState">—</b></div>
@@ -709,7 +709,7 @@ function render(d) {
   const tip = d.tip || {};
   const b = d.bootstrap || {};
   const disk = d.disk || {};
-  const ver = d.dashboard_version || "0.4.2";
+  const ver = d.dashboard_version || "0.4.3";
   const peers = Array.isArray(d.peerList) ? d.peerList : [];
 
   $("modalVer").textContent = "v" + ver;

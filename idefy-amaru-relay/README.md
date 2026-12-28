@@ -27,7 +27,7 @@ node network namespace (dashboard uses network_mode: service:node)
 | Service | Image | Limits | Storage |
 | --- | --- | --- | --- |
 | `node` | `ghcr.io/pragma-org/amaru:v10.11.20261224` (digest-pinned in `docker-compose.yml`) | 3 GiB RAM, 1.5 CPU | `data/amaru` → `/var/lib/amaru` |
-| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.2` (digest-pinned in `docker-compose.yml`) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
+| `dashboard` | `ghcr.io/idefy-io/amaru-dashboard:0.4.3` (tag-only until the follow-up digest pin) | 128 MiB RAM, 0.25 CPU | `data/amaru` read-only + `data/dashboard` |
 
 There are **no API sidecars**: no Ogmios, no Kupo, no submit API, no Blockfrost. Amaru's HTTP submit API stays off (`AMARU_SUBMIT_API_LISTEN_ON` unset).
 
@@ -125,18 +125,16 @@ Optional weekly schedule is in [`.github/workflows/update-amaru.yml`](../.github
 
 Source: [`amaru-dashboard/`](../amaru-dashboard/). Publish workflow: [`.github/workflows/publish-amaru-dashboard.yml`](../.github/workflows/publish-amaru-dashboard.yml).
 
-Dashboard **v0.4.2** (live kernel TCP RTT latency via `NETLINK_SOCK_DIAG`
-over the shared node network namespace so peer and median latency display
-accurately for outbound and inbound peers) is published and digest-pinned.
-Verified from
-[Publish Amaru dashboard run 51996534857](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51996534857)
-(`success` on `b150e96`):
+Dashboard **v0.4.3** is tag-only in `docker-compose.yml` until it is published
+on `main`. After publish, copy `steps.build.outputs.digest` from the job
+summary into `docker-compose.yml` and bump `umbrel-app.yml` to **10.11.20261224-7**.
+Keep the GHCR package **public**.
+
+v0.4.2 (superseded) was pinned from [Publish Amaru dashboard run 51996534857](https://github.com/idefy-io/cardano-umbrel-store/actions/runs/51996534857):
 
 ```
 ghcr.io/idefy-io/amaru-dashboard:0.4.2@sha256:e1568a9a4394d6481fd4d62126a09911f8d9df63106e4450d099c467b64b49c4
 ```
-
-Keep the GHCR package **public**.
 
 Local checks:
 
